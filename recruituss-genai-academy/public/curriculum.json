@@ -1,0 +1,1139 @@
+{
+  "academy": {
+    "name": "RecruitUSS GenAI Academy",
+    "version": "0.1.0",
+    "status": "Phase 1 foundation",
+    "principles": [
+      "Excel-independent source of truth",
+      "Learning objectives are measurable",
+      "Project-led learning",
+      "Evidence-based assessment",
+      "Versioned content and review"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "name": "Foundations"
+      },
+      {
+        "level": 2,
+        "name": "Application Engineering"
+      },
+      {
+        "level": 3,
+        "name": "Advanced Systems"
+      },
+      {
+        "level": 4,
+        "name": "Production Engineering"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "id": "M01",
+      "level": 1,
+      "level_name": "Foundations",
+      "title": "AI, Machine Learning and Deep Learning Foundations",
+      "prerequisites": [],
+      "objective": "Explain how modern AI and LLM systems work, identify their limits, and select appropriate evaluation concepts.",
+      "topics": [
+        "AI vs ML vs deep learning",
+        "Supervised and unsupervised learning",
+        "Neural networks and transformers",
+        "Attention, tokens, embeddings and context windows",
+        "Training vs inference",
+        "Loss, overfitting and evaluation metrics",
+        "GPU and inference basics"
+      ],
+      "outcome": "Explain an LLM workflow and identify where deterministic software or conventional ML is a better fit.",
+      "tracks": [
+        "AI/LLM Engineering",
+        "Testing & Quality"
+      ],
+      "project_ids": [
+        "P01"
+      ]
+    },
+    {
+      "id": "M02",
+      "level": 1,
+      "level_name": "Foundations",
+      "title": "LLMs and Prompt Engineering",
+      "prerequisites": [
+        "M01"
+      ],
+      "objective": "Create reusable, testable prompts and validate structured model outputs.",
+      "topics": [
+        "Model selection and capabilities",
+        "Instruction hierarchy and context",
+        "Zero-shot and few-shot prompting",
+        "Structured JSON outputs",
+        "Sampling parameters",
+        "Prompt versioning and regression tests",
+        "Hallucinations and prompt injection"
+      ],
+      "outcome": "Build a prompt that produces validated, repeatable outputs on a test set.",
+      "tracks": [
+        "AI/LLM Engineering",
+        "Frontend Engineering",
+        "Testing & Quality"
+      ],
+      "project_ids": [
+        "P01",
+        "P02"
+      ]
+    },
+    {
+      "id": "M03",
+      "level": 1,
+      "level_name": "Foundations",
+      "title": "Python, APIs and LLM Integration",
+      "prerequisites": [
+        "M01"
+      ],
+      "objective": "Build a reliable API endpoint that calls an LLM and validates the result.",
+      "topics": [
+        "Python essentials and type hints",
+        "JSON, HTTP and REST",
+        "Environment variables and secret handling",
+        "LLM API integration and streaming",
+        "Async, timeouts, retries and rate limits",
+        "Pydantic and FastAPI",
+        "Logging, exception handling and tests"
+      ],
+      "outcome": "Implement a tested API endpoint with validation, error handling and safe secret management.",
+      "tracks": [
+        "Backend Engineering",
+        "Testing & Quality",
+        "Cloud & DevOps"
+      ],
+      "project_ids": [
+        "P01",
+        "P02",
+        "P03"
+      ]
+    },
+    {
+      "id": "M04",
+      "level": 2,
+      "level_name": "Application Engineering",
+      "title": "Embeddings, Vector Databases and Search",
+      "prerequisites": [
+        "M01",
+        "M03"
+      ],
+      "objective": "Build a searchable knowledge collection and measure retrieval relevance.",
+      "topics": [
+        "Embedding models",
+        "Vector similarity and indexes",
+        "Metadata filters",
+        "Keyword retrieval and BM25",
+        "Hybrid search",
+        "Reranking",
+        "Recall, precision and retrieval latency"
+      ],
+      "outcome": "Compare retrieval configurations against a labeled query set.",
+      "tracks": [
+        "AI/LLM Engineering",
+        "Database & Storage",
+        "Data Engineering"
+      ],
+      "project_ids": [
+        "P01",
+        "P04"
+      ]
+    },
+    {
+      "id": "M05",
+      "level": 2,
+      "level_name": "Application Engineering",
+      "title": "Retrieval-Augmented Generation (RAG)",
+      "prerequisites": [
+        "M02",
+        "M03",
+        "M04"
+      ],
+      "objective": "Build a grounded document Q&A system with source citations and access controls.",
+      "topics": [
+        "Document parsing and ingestion",
+        "Chunking strategies",
+        "Metadata and document versions",
+        "Retrieval and context assembly",
+        "Citations and abstention",
+        "Query rewriting",
+        "Permission-aware retrieval",
+        "RAG failure analysis"
+      ],
+      "outcome": "Deliver a RAG assistant with source evidence and an evaluation baseline.",
+      "tracks": [
+        "AI/LLM Engineering",
+        "Backend Engineering",
+        "Data Engineering",
+        "Database & Storage"
+      ],
+      "project_ids": [
+        "P01",
+        "P02",
+        "P05"
+      ]
+    },
+    {
+      "id": "M06",
+      "level": 2,
+      "level_name": "Application Engineering",
+      "title": "Agents and Workflow Orchestration",
+      "prerequisites": [
+        "M03",
+        "M05"
+      ],
+      "objective": "Implement a bounded tool-using workflow with validation, state and safe recovery.",
+      "topics": [
+        "Function and tool calling",
+        "State and memory",
+        "Planning and workflow graphs",
+        "LangChain and LangGraph concepts",
+        "Deterministic workflow vs autonomous agent",
+        "Retries and idempotency",
+        "Human approval gates",
+        "Tool permission boundaries"
+      ],
+      "outcome": "Build a stateful agent workflow that handles errors and gates sensitive actions.",
+      "tracks": [
+        "AI/LLM Engineering",
+        "Backend Engineering",
+        "Security & Governance"
+      ],
+      "project_ids": [
+        "P03",
+        "P05"
+      ]
+    },
+    {
+      "id": "M07",
+      "level": 2,
+      "level_name": "Application Engineering",
+      "title": "Evaluation, RAGAS and Observability",
+      "prerequisites": [
+        "M04",
+        "M05"
+      ],
+      "objective": "Measure system quality and compare versions using reproducible evaluation evidence.",
+      "topics": [
+        "Golden datasets",
+        "Retrieval precision and recall",
+        "Answer relevance and faithfulness",
+        "Citation correctness",
+        "RAGAS and evaluator limitations",
+        "Tracing and logging",
+        "Latency, token usage and cost",
+        "Regression evaluation"
+      ],
+      "outcome": "Produce a repeatable evaluation report and a regression test gate.",
+      "tracks": [
+        "Testing & Quality",
+        "AI/LLM Engineering",
+        "Cloud & DevOps"
+      ],
+      "project_ids": [
+        "P04",
+        "P05"
+      ]
+    },
+    {
+      "id": "M08",
+      "level": 3,
+      "level_name": "Advanced Systems",
+      "title": "Advanced RAG and Knowledge Systems",
+      "prerequisites": [
+        "M04",
+        "M05",
+        "M07"
+      ],
+      "objective": "Improve retrieval quality and freshness using measured, targeted changes.",
+      "topics": [
+        "Hybrid retrieval tuning",
+        "Reranking",
+        "Query decomposition",
+        "Multi-hop retrieval",
+        "Hierarchical indexing",
+        "Knowledge graphs where useful",
+        "Incremental updates and deletions",
+        "Freshness and stale embedding diagnosis"
+      ],
+      "outcome": "Improve a baseline RAG system and explain quality, latency and cost trade-offs.",
+      "tracks": [
+        "AI/LLM Engineering",
+        "Data Engineering",
+        "Database & Storage"
+      ],
+      "project_ids": [
+        "P04",
+        "P05"
+      ]
+    },
+    {
+      "id": "M09",
+      "level": 3,
+      "level_name": "Advanced Systems",
+      "title": "Fine-Tuning and Model Adaptation",
+      "prerequisites": [
+        "M01",
+        "M07"
+      ],
+      "objective": "Choose and evaluate prompting, RAG or fine-tuning for a defined business requirement.",
+      "topics": [
+        "Prompting vs RAG vs fine-tuning",
+        "Supervised fine-tuning",
+        "LoRA and QLoRA",
+        "Dataset preparation and splits",
+        "Overfitting and contamination",
+        "Model evaluation",
+        "Deployment and maintenance trade-offs"
+      ],
+      "outcome": "Design an adaptation experiment or justify why fine-tuning is not warranted.",
+      "tracks": [
+        "AI/LLM Engineering",
+        "Data Engineering",
+        "Testing & Quality"
+      ],
+      "project_ids": [
+        "P04",
+        "P05"
+      ]
+    },
+    {
+      "id": "M10",
+      "level": 3,
+      "level_name": "Advanced Systems",
+      "title": "Multimodal GenAI",
+      "prerequisites": [
+        "M01",
+        "M03",
+        "M07"
+      ],
+      "objective": "Build a validated workflow using at least one non-text modality.",
+      "topics": [
+        "Image understanding",
+        "OCR and document vision",
+        "Audio transcription and speech generation",
+        "Video processing",
+        "Multimodal embeddings and retrieval",
+        "Privacy and file constraints",
+        "Modality-specific evaluation"
+      ],
+      "outcome": "Demonstrate a multimodal workflow with quality checks and documented limits.",
+      "tracks": [
+        "AI/LLM Engineering",
+        "Backend Engineering",
+        "Data Engineering"
+      ],
+      "project_ids": [
+        "P01",
+        "P05"
+      ]
+    },
+    {
+      "id": "M11",
+      "level": 3,
+      "level_name": "Advanced Systems",
+      "title": "Advanced Agent Systems",
+      "prerequisites": [
+        "M06",
+        "M07"
+      ],
+      "objective": "Design a recoverable multi-step or multi-agent workflow and justify its complexity.",
+      "topics": [
+        "Supervisor and worker patterns",
+        "Agent coordination",
+        "Persistent state and long-running tasks",
+        "Tool selection and planning",
+        "Recovery and compensation",
+        "Failure containment",
+        "Human intervention",
+        "Agent evaluation"
+      ],
+      "outcome": "Compare a multi-agent design with a simpler deterministic alternative.",
+      "tracks": [
+        "AI/LLM Engineering",
+        "Backend Engineering",
+        "Security & Governance"
+      ],
+      "project_ids": [
+        "P03",
+        "P05"
+      ]
+    },
+    {
+      "id": "M12",
+      "level": 4,
+      "level_name": "Production Engineering",
+      "title": "Production GenAI Architecture",
+      "prerequisites": [
+        "M03",
+        "M05",
+        "M07"
+      ],
+      "objective": "Deploy a modular GenAI service with resilience, identity, CI/CD and operational checks.",
+      "topics": [
+        "Service boundaries and API design",
+        "Docker and cloud deployment",
+        "CI/CD and environment promotion",
+        "Model gateways and caching",
+        "Async jobs and concurrency",
+        "Resilience and graceful degradation",
+        "Identity and secrets",
+        "Scaling and rollback"
+      ],
+      "outcome": "Deploy a service with repeatable builds, health checks and a documented recovery plan.",
+      "tracks": [
+        "Backend Engineering",
+        "Cloud & DevOps",
+        "Testing & Quality"
+      ],
+      "project_ids": [
+        "P05"
+      ]
+    },
+    {
+      "id": "M13",
+      "level": 4,
+      "level_name": "Production Engineering",
+      "title": "AI Security, Governance and Responsible AI",
+      "prerequisites": [
+        "M03",
+        "M05",
+        "M06",
+        "M12"
+      ],
+      "objective": "Threat-model a GenAI application and test its main authorization and data-leakage risks.",
+      "topics": [
+        "Threat modeling",
+        "Prompt injection",
+        "Data leakage and insecure tool use",
+        "Least privilege",
+        "RBAC and tenant isolation",
+        "Privacy and retention",
+        "Audit trails",
+        "Safety tests and incident response"
+      ],
+      "outcome": "Deliver a threat model with executable security checks and mitigation priorities.",
+      "tracks": [
+        "Security & Governance",
+        "Backend Engineering",
+        "Cloud & DevOps"
+      ],
+      "project_ids": [
+        "P02",
+        "P03",
+        "P05"
+      ]
+    },
+    {
+      "id": "M14",
+      "level": 4,
+      "level_name": "Production Engineering",
+      "title": "GenAI Operations and Cost Optimization",
+      "prerequisites": [
+        "M07",
+        "M12",
+        "M13"
+      ],
+      "objective": "Operate and optimize a GenAI service using explicit quality, reliability, latency and cost targets.",
+      "topics": [
+        "SLIs and SLOs",
+        "Tracing and alerting",
+        "Load and stress tests",
+        "Token economics",
+        "Model routing and caching",
+        "Quality monitoring and drift",
+        "Incident response and rollback",
+        "Operational reviews"
+      ],
+      "outcome": "Present an operations review with baseline metrics and prioritized improvements.",
+      "tracks": [
+        "Cloud & DevOps",
+        "Testing & Quality",
+        "AI/LLM Engineering"
+      ],
+      "project_ids": [
+        "P04",
+        "P05"
+      ]
+    }
+  ],
+  "technology_tracks": [
+    {
+      "id": "T01",
+      "name": "Frontend Engineering",
+      "core_stack": [
+        "React",
+        "TypeScript",
+        "HTML/CSS"
+      ],
+      "optional_stack": [
+        "Next.js"
+      ],
+      "purpose": "Build chat, upload, citation, progress, admin and evaluation interfaces.",
+      "modules": [
+        "M02",
+        "M03",
+        "M05",
+        "M07",
+        "M12"
+      ],
+      "projects": [
+        "P01",
+        "P02",
+        "P04",
+        "P05"
+      ]
+    },
+    {
+      "id": "T02",
+      "name": "Backend Engineering",
+      "core_stack": [
+        "Python",
+        "FastAPI",
+        "REST",
+        "Pydantic",
+        "async I/O"
+      ],
+      "optional_stack": [
+        "Node.js"
+      ],
+      "purpose": "Expose secure APIs, validate requests, orchestrate workflows and manage reliability.",
+      "modules": [
+        "M03",
+        "M05",
+        "M06",
+        "M11",
+        "M12",
+        "M13"
+      ],
+      "projects": [
+        "P01",
+        "P02",
+        "P03",
+        "P05"
+      ]
+    },
+    {
+      "id": "T03",
+      "name": "AI / LLM Engineering",
+      "core_stack": [
+        "LLM APIs",
+        "Prompt engineering",
+        "Embeddings",
+        "RAG",
+        "Agent orchestration",
+        "Evaluation"
+      ],
+      "optional_stack": [
+        "LangChain",
+        "LangGraph",
+        "RAGAS"
+      ],
+      "purpose": "Design, retrieve, generate, orchestrate and evaluate model-backed behavior.",
+      "modules": [
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M11",
+        "M14"
+      ],
+      "projects": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05"
+      ]
+    },
+    {
+      "id": "T04",
+      "name": "Data Engineering",
+      "core_stack": [
+        "Python",
+        "SQL",
+        "ETL/ELT",
+        "Data quality",
+        "Incremental processing"
+      ],
+      "optional_stack": [
+        "PySpark",
+        "Azure Data Factory",
+        "Azure Databricks",
+        "Kafka"
+      ],
+      "purpose": "Ingest, validate, deduplicate, version and refresh knowledge from enterprise data sources.",
+      "modules": [
+        "M03",
+        "M04",
+        "M05",
+        "M08",
+        "M09",
+        "M10",
+        "M12",
+        "M14"
+      ],
+      "projects": [
+        "P01",
+        "P02",
+        "P05"
+      ]
+    },
+    {
+      "id": "T05",
+      "name": "Database & Storage",
+      "core_stack": [
+        "PostgreSQL",
+        "Object storage",
+        "SQL migrations"
+      ],
+      "optional_stack": [
+        "pgvector",
+        "Redis",
+        "Dedicated vector DB"
+      ],
+      "purpose": "Store users, metadata, embeddings, conversations, audit records and cache data.",
+      "modules": [
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M08",
+        "M12",
+        "M13"
+      ],
+      "projects": [
+        "P01",
+        "P02",
+        "P03",
+        "P05"
+      ]
+    },
+    {
+      "id": "T06",
+      "name": "Cloud & DevOps",
+      "core_stack": [
+        "Docker",
+        "CI/CD",
+        "Identity",
+        "Secrets",
+        "Monitoring"
+      ],
+      "optional_stack": [
+        "Azure/AWS/GCP",
+        "Terraform"
+      ],
+      "purpose": "Deploy, secure, observe and operate services across environments.",
+      "modules": [
+        "M03",
+        "M07",
+        "M12",
+        "M13",
+        "M14"
+      ],
+      "projects": [
+        "P04",
+        "P05"
+      ]
+    },
+    {
+      "id": "T07",
+      "name": "Testing & Quality",
+      "core_stack": [
+        "Git",
+        "pytest",
+        "API tests",
+        "Golden datasets",
+        "Regression tests"
+      ],
+      "optional_stack": [
+        "Jest",
+        "Load testing tools"
+      ],
+      "purpose": "Validate code, model behavior, retrieval quality, performance and regressions.",
+      "modules": [
+        "M02",
+        "M03",
+        "M07",
+        "M08",
+        "M09",
+        "M12",
+        "M14"
+      ],
+      "projects": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05"
+      ]
+    },
+    {
+      "id": "T08",
+      "name": "Security & Governance",
+      "core_stack": [
+        "RBAC",
+        "Least privilege",
+        "Audit logs",
+        "Threat modeling"
+      ],
+      "optional_stack": [
+        "Policy-as-code"
+      ],
+      "purpose": "Protect data, tools, tenants and users; create evidence for responsible operations.",
+      "modules": [
+        "M03",
+        "M05",
+        "M06",
+        "M12",
+        "M13",
+        "M14"
+      ],
+      "projects": [
+        "P02",
+        "P03",
+        "P05"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "P01",
+      "title": "Enterprise Document Q&A Assistant",
+      "level": "Beginner to intermediate",
+      "business_goal": "Employees ask questions about internal documents and receive evidence-backed answers.",
+      "modules": [
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M07"
+      ],
+      "stack": [
+        "React",
+        "TypeScript",
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "pgvector",
+        "Object storage"
+      ],
+      "milestones": [
+        {
+          "id": "P01-MS01",
+          "title": "Document ingestion",
+          "deliverable": "Upload, parse, validate and version documents."
+        },
+        {
+          "id": "P01-MS02",
+          "title": "Knowledge indexing",
+          "deliverable": "Chunk documents, store metadata and create embeddings."
+        },
+        {
+          "id": "P01-MS03",
+          "title": "Retrieval and answers",
+          "deliverable": "Retrieve relevant chunks and generate cited answers with abstention behavior."
+        },
+        {
+          "id": "P01-MS04",
+          "title": "User interface",
+          "deliverable": "Chat UI with source previews and loading/error states."
+        },
+        {
+          "id": "P01-MS05",
+          "title": "Quality baseline",
+          "deliverable": "Golden question set, retrieval evaluation and documented limitations."
+        }
+      ],
+      "acceptance": [
+        "Citations resolve to permitted source documents.",
+        "Unsupported questions are handled explicitly.",
+        "Evaluation can be rerun on a fixed dataset.",
+        "Secrets are not exposed in frontend code."
+      ]
+    },
+    {
+      "id": "P02",
+      "title": "Intelligent Customer Support Assistant",
+      "level": "Intermediate",
+      "business_goal": "Classify tickets, retrieve relevant policies and draft consistent responses with escalation controls.",
+      "modules": [
+        "M02",
+        "M03",
+        "M05",
+        "M07",
+        "M13"
+      ],
+      "stack": [
+        "React",
+        "FastAPI",
+        "SQL",
+        "RAG",
+        "Structured outputs",
+        "Data ingestion"
+      ],
+      "milestones": [
+        {
+          "id": "P02-MS01",
+          "title": "Ticket data pipeline",
+          "deliverable": "Load sample tickets and validate fields."
+        },
+        {
+          "id": "P02-MS02",
+          "title": "Intent and priority",
+          "deliverable": "Classify ticket intent and priority against labeled examples."
+        },
+        {
+          "id": "P02-MS03",
+          "title": "Policy retrieval",
+          "deliverable": "Ground drafts in relevant support policies."
+        },
+        {
+          "id": "P02-MS04",
+          "title": "Review dashboard",
+          "deliverable": "Display rationale, sources and escalation options."
+        },
+        {
+          "id": "P02-MS05",
+          "title": "Safety checks",
+          "deliverable": "Test access control, escalation and unsupported answers."
+        }
+      ],
+      "acceptance": [
+        "Classification is evaluated against labeled examples.",
+        "Escalation rules are deterministic and testable.",
+        "Customer data access is restricted.",
+        "Sensitive actions require appropriate human review."
+      ]
+    },
+    {
+      "id": "P03",
+      "title": "Tool-Using AI Agent",
+      "level": "Intermediate to advanced",
+      "business_goal": "Automate a bounded multi-step workflow while retaining human approval for sensitive actions.",
+      "modules": [
+        "M03",
+        "M06",
+        "M07",
+        "M11",
+        "M13"
+      ],
+      "stack": [
+        "Python",
+        "FastAPI",
+        "LangGraph or equivalent",
+        "SQL persistence",
+        "Background jobs",
+        "React"
+      ],
+      "milestones": [
+        {
+          "id": "P03-MS01",
+          "title": "Tool contracts",
+          "deliverable": "Define typed inputs, outputs, permissions and side effects."
+        },
+        {
+          "id": "P03-MS02",
+          "title": "Workflow state",
+          "deliverable": "Implement persisted state and transitions."
+        },
+        {
+          "id": "P03-MS03",
+          "title": "Recovery controls",
+          "deliverable": "Add timeout, retry, idempotency and failure handling."
+        },
+        {
+          "id": "P03-MS04",
+          "title": "Approval interface",
+          "deliverable": "Require human approval for sensitive actions."
+        },
+        {
+          "id": "P03-MS05",
+          "title": "Adversarial testing",
+          "deliverable": "Test prompt injection, malformed tool calls and duplicate actions."
+        }
+      ],
+      "acceptance": [
+        "Authorization is enforced server-side.",
+        "Retries cannot cause duplicate side effects.",
+        "Failed tasks can recover or fail safely.",
+        "Approval and audit history are retained."
+      ]
+    },
+    {
+      "id": "P04",
+      "title": "GenAI Evaluation and Quality Platform",
+      "level": "Advanced",
+      "business_goal": "Measure system quality and compare prompt, model and retrieval versions reproducibly.",
+      "modules": [
+        "M04",
+        "M07",
+        "M08",
+        "M09",
+        "M14"
+      ],
+      "stack": [
+        "Python",
+        "SQL",
+        "Evaluation framework such as RAGAS",
+        "Tracing",
+        "React dashboard",
+        "CI pipeline"
+      ],
+      "milestones": [
+        {
+          "id": "P04-MS01",
+          "title": "Evaluation dataset",
+          "deliverable": "Create versioned queries, reference evidence and rubrics."
+        },
+        {
+          "id": "P04-MS02",
+          "title": "Baseline metrics",
+          "deliverable": "Measure retrieval and answer quality with documented definitions."
+        },
+        {
+          "id": "P04-MS03",
+          "title": "Trace collection",
+          "deliverable": "Record latency, token usage, errors and retrieval details."
+        },
+        {
+          "id": "P04-MS04",
+          "title": "Comparison dashboard",
+          "deliverable": "Compare configurations on the same evaluation set."
+        },
+        {
+          "id": "P04-MS05",
+          "title": "Regression gate",
+          "deliverable": "Fail a test pipeline when agreed quality thresholds regress."
+        }
+      ],
+      "acceptance": [
+        "Runs are reproducible and versioned.",
+        "Comparisons use the same test dataset.",
+        "Metrics and limitations are documented.",
+        "Regressions produce actionable evidence."
+      ]
+    },
+    {
+      "id": "P05",
+      "title": "Production-Ready Enterprise GenAI Platform",
+      "level": "Expert capstone",
+      "business_goal": "Integrate document Q&A, support workflows, controlled tools and evaluation into a secure deployable platform.",
+      "modules": [
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M11",
+        "M12",
+        "M13",
+        "M14"
+      ],
+      "stack": [
+        "React",
+        "TypeScript",
+        "FastAPI",
+        "PostgreSQL/pgvector",
+        "Object storage",
+        "Docker",
+        "Cloud identity",
+        "CI/CD",
+        "Observability"
+      ],
+      "milestones": [
+        {
+          "id": "P05-MS01",
+          "title": "Architecture and threat model",
+          "deliverable": "Document boundaries, data flow, trust boundaries and failure modes."
+        },
+        {
+          "id": "P05-MS02",
+          "title": "Integrated application",
+          "deliverable": "Combine RAG, ticket workflows and controlled tools."
+        },
+        {
+          "id": "P05-MS03",
+          "title": "Data lifecycle",
+          "deliverable": "Support incremental ingestion, version updates, deletion propagation and permissions."
+        },
+        {
+          "id": "P05-MS04",
+          "title": "Delivery pipeline",
+          "deliverable": "Automate tests, build, deploy and rollback steps."
+        },
+        {
+          "id": "P05-MS05",
+          "title": "Operational readiness",
+          "deliverable": "Define SLOs, alerts, cost budgets and incident runbooks."
+        },
+        {
+          "id": "P05-MS06",
+          "title": "Release evidence",
+          "deliverable": "Provide security, load, quality and recovery test results."
+        }
+      ],
+      "acceptance": [
+        "Automated tests pass in the release pipeline.",
+        "Access and tenant boundaries are verified.",
+        "Ingestion can recover and handle updates/deletions.",
+        "Quality, latency, error rate and cost are measured.",
+        "Deployment, rollback and incident procedures are documented."
+      ]
+    }
+  ],
+  "schemas": {
+    "lesson": [
+      "lesson_id",
+      "module_id",
+      "sequence_no",
+      "title",
+      "learning_objective",
+      "prerequisites",
+      "concept_notes",
+      "diagram_ref",
+      "worked_example",
+      "code_or_data_assets",
+      "common_mistakes",
+      "exercise_ids",
+      "question_ids",
+      "scenario_ids",
+      "estimated_minutes",
+      "mastery_criteria",
+      "content_version",
+      "review_status"
+    ],
+    "question": [
+      "question_id",
+      "module_id",
+      "lesson_id",
+      "question_type",
+      "difficulty",
+      "question_text",
+      "context_or_input",
+      "expected_answer_format",
+      "reference_solution_id",
+      "follow_up_questions",
+      "tags",
+      "estimated_minutes",
+      "rubric_id",
+      "review_status"
+    ],
+    "practice_exercise": [
+      "exercise_id",
+      "module_id",
+      "lesson_id",
+      "exercise_type",
+      "problem_statement",
+      "starter_assets",
+      "requirements",
+      "constraints",
+      "expected_artifact",
+      "test_cases",
+      "rubric_id",
+      "hints",
+      "solution_id",
+      "difficulty",
+      "estimated_minutes",
+      "project_id"
+    ],
+    "scenario": [
+      "scenario_id",
+      "module_id",
+      "scenario_type",
+      "difficulty",
+      "business_context",
+      "system_architecture",
+      "symptoms_and_evidence",
+      "constraints",
+      "learner_task",
+      "response_template",
+      "acceptable_solution_criteria",
+      "rubric_id",
+      "reference_solution_id",
+      "related_exercise_ids",
+      "project_id"
+    ],
+    "rubric": [
+      "rubric_id",
+      "criterion_id",
+      "criterion_name",
+      "weight",
+      "score_levels",
+      "evidence_required",
+      "pass_threshold",
+      "review_method",
+      "feedback_template"
+    ],
+    "submission": [
+      "submission_id",
+      "learner_id",
+      "content_type",
+      "content_id",
+      "attempt_no",
+      "response_text",
+      "code_or_artifact_ref",
+      "submitted_at",
+      "automated_test_results",
+      "rubric_score",
+      "review_feedback",
+      "reviewer_id",
+      "status",
+      "revision_no"
+    ]
+  },
+  "assessment_rubric": [
+    {
+      "criterion": "Functional correctness and requirements",
+      "weight": 25
+    },
+    {
+      "criterion": "Architecture and engineering decisions",
+      "weight": 15
+    },
+    {
+      "criterion": "Testing and evaluation evidence",
+      "weight": 15
+    },
+    {
+      "criterion": "Data quality and reliability",
+      "weight": 15
+    },
+    {
+      "criterion": "Security and privacy",
+      "weight": 10
+    },
+    {
+      "criterion": "Observability, latency and cost awareness",
+      "weight": 10
+    },
+    {
+      "criterion": "Documentation and demonstration",
+      "weight": 10
+    }
+  ],
+  "workbook_sheets": [
+    "00_Readme_Config",
+    "01_Curriculum_Master",
+    "02_Technology_Track_Map",
+    "03_Lesson_Bank",
+    "04_Question_Bank",
+    "05_Practice_Lab_Bank",
+    "06_Scenario_Bank",
+    "07_Assessments_Rubrics",
+    "08_Project_Master",
+    "09_Project_Milestones",
+    "10_Content_Link_Map",
+    "11_Reference_Solutions",
+    "12_Review_QA"
+  ]
+}
