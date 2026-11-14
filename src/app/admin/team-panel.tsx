@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { ArrowLeft, Loader2, Mail, RefreshCw, Shield, UserRound, UserX } from "lucide-react";
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
 
 type Member = { id: string; email: string | null; full_name: string | null; role: string; created_at: string; banned_until: string | null };
 
@@ -18,10 +19,11 @@ export default function AdminTeamPanel() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/admin/members", { cache: "no-store" });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Unable to load team members.");
-      setMembers(payload.members || []);
+      const supabase = createClient();
+      const { data, error } = await supabase.functions.invoke("academy-team-admin", { method: "GET" });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setMembers(data?.members || []);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to load team members.");
     } finally {
@@ -35,13 +37,13 @@ export default function AdminTeamPanel() {
     event.preventDefault();
     setBusy(true); setError(""); setMessage("");
     try {
-      const response = await fetch("/api/admin/members", {
+      const supabase = createClient();
+      const { data, error } = await supabase.functions.invoke("academy-team-admin", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: { email },
       });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Invitation could not be sent.");
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
       setMessage(`Invitation sent to ${email}. They will receive learner access by default.`);
       setEmail("");
       await loadMembers();
@@ -56,14 +58,14 @@ export default function AdminTeamPanel() {
     if (!window.confirm(`Suspend access for ${member.email || "this member"}? Their academy data will be retained.`)) return;
     setBusy(true); setError(""); setMessage("");
     try {
-      const response = await fetch("/api/admin/members", {
+      const supabase = createClient();
+      const { data, error } = await supabase.functions.invoke("academy-team-admin", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: member.id, action: member.banned_until ? "restore" : "suspend" }),
+        body: { userId: member.id, action: member.banned_until ? "restore" : "suspend" },
       });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Member access could not be updated.");
-      setMessage(payload.message || "Member access updated.");
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setMessage(data?.message || "Member access updated.");
       await loadMembers();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Member access could not be updated.");
