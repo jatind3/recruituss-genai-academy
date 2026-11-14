@@ -36,6 +36,7 @@
   ],
   "exclude": [
     "node_modules",
-    "recruituss-genai-academy"
+    "recruituss-genai-academy",
+    "supabase/functions"
   ]
 }
