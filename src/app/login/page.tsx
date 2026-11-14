@@ -32,7 +32,9 @@ export default function LoginPage() {
       if (mode === "login") {
         const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
         if (authError) throw authError;
-        router.replace(new URLSearchParams(window.location.search).get("next") || "/");
+        const requestedNext = new URLSearchParams(window.location.search).get("next");
+        const safeNext = requestedNext?.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/";
+        router.replace(safeNext);
         router.refresh();
       } else {
         const { data, error: authError } = await supabase.auth.signUp({
