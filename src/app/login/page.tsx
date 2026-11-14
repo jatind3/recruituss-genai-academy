@@ -2,13 +2,17 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { BrainCircuit, Loader2, LockKeyhole, Mail } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const [callbackError, setCallbackError] = useState(false);
+
+  useEffect(() => {
+    setCallbackError(new URLSearchParams(window.location.search).get("error") === "auth_callback");
+  }, []);
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,7 +32,7 @@ export default function LoginPage() {
       if (mode === "login") {
         const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
         if (authError) throw authError;
-        router.replace(searchParams.get("next") || "/");
+        router.replace(new URLSearchParams(window.location.search).get("next") || "/");
         router.refresh();
       } else {
         const { data, error: authError } = await supabase.auth.signUp({
@@ -72,7 +76,7 @@ export default function LoginPage() {
           <label className="block text-xs text-[#b7adc7]"><LockKeyhole size={13} className="mr-1 inline"/> Password<input required minLength={8} type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete={mode==="login"?"current-password":"new-password"} className="mt-2 w-full rounded-xl border border-white/10 bg-white/[.04] px-4 py-3 text-sm outline-none focus:border-violet-400/50"/></label>
           {error && <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-xs text-red-200">{error}</p>}
           {message && <p role="status" className="rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3 text-xs text-emerald-200">{message}</p>}
-          {searchParams.get("error") && <p role="alert" className="text-xs text-red-200">Email confirmation failed. Please try signing in again.</p>}
+          {callbackError && <p role="alert" className="text-xs text-red-200">Email confirmation failed. Please try signing in again.</p>}
           <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-500 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-violet-400 disabled:opacity-60">
             {busy && <Loader2 size={16} className="animate-spin"/>}{mode==="login"?"Sign in":"Create account"}
           </button>
