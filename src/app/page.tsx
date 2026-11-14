@@ -1,136 +1,164 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { motion } from "framer-motion";
 import {
-  Activity, ArrowUpRight, Award, BookOpen, BrainCircuit, CheckCircle2,
-  ChevronLeft, ChevronRight, CircleHelp, Code2, Compass, Cpu, Flame,
-  GraduationCap, LayoutDashboard, LockKeyhole, Menu, PanelLeftClose,
-  PanelLeftOpen, Play, Search, Settings2, Sparkles, Target, Trophy,
-  Users, Zap
+  Activity, ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, BrainCircuit,
+  Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Code2, Compass,
+  Cpu, Flame, GraduationCap, LayoutDashboard, LockKeyhole, Menu, PanelLeftClose,
+  PanelLeftOpen, Play, Search, Settings2, Sparkles, Target, Trophy, Users, Zap,
+  X, BookMarked, Clock3, ListChecks, Lightbulb, ShieldCheck, BarChart3
 } from "lucide-react";
 
-const modules = [
-  ["M01","AI, Machine Learning and Deep Learning Foundations","Build a clear foundation in AI and implement your first ML workflows.","12 units","Foundations",true],
-  ["M02","LLMs and Prompt Engineering","Understand language models and design reliable prompts.","In development","Foundations",false],
-  ["M03","Python, APIs and LLM Integration","Connect applications to models using Python and APIs.","In development","Foundations",false],
-  ["M04","Embeddings, Vector Databases and Search","Turn information into searchable semantic representations.","In development","Application",false],
-  ["M05","Retrieval-Augmented Generation (RAG)","Build grounded generation systems over trusted knowledge.","In development","Application",false],
-  ["M06","Agents and Workflow Orchestration","Coordinate tools, state and multi-step AI workflows.","In development","Application",false],
-  ["M07","Evaluation, RAGAS and Observability","Measure quality, trace behavior and improve reliability.","In development","Application",false],
-  ["M08","Advanced RAG and Knowledge Systems","Design advanced retrieval and knowledge architectures.","In development","Advanced",false],
-  ["M09","Fine-Tuning and Model Adaptation","Adapt foundation models to domain-specific needs.","In development","Advanced",false],
-  ["M10","Multimodal GenAI","Work with models that understand and generate across modalities.","In development","Advanced",false],
-  ["M11","Advanced Agent Systems","Engineer robust agentic systems and collaborative workflows.","In development","Advanced",false],
-  ["M12","Production GenAI Architecture","Design scalable, secure production GenAI platforms.","In development","Production",false],
-  ["M13","AI Security, Governance and Responsible AI","Manage risk, privacy, safety and responsible deployment.","In development","Production",false],
-  ["M14","GenAI Operations and Cost Optimization","Monitor, optimize and operate GenAI systems efficiently.","In development","Production",false]
-] as const;
+type Module = { id: string; title: string; description: string; units: number; level: string; available: boolean };
+type NavItem = { label: string; Icon: LucideIcon };
+
+const modules: Module[] = [
+  {id:"M01",title:"AI, Machine Learning and Deep Learning Foundations",description:"Build a clear foundation in AI and implement your first ML workflows.",units:12,level:"Foundations",available:true},
+  {id:"M02",title:"LLMs and Prompt Engineering",description:"Understand language models and design reliable prompts.",units:0,level:"Foundations",available:false},
+  {id:"M03",title:"Python, APIs and LLM Integration",description:"Connect applications to models using Python and APIs.",units:0,level:"Foundations",available:false},
+  {id:"M04",title:"Embeddings, Vector Databases and Search",description:"Turn information into searchable semantic representations.",units:0,level:"Application",available:false},
+  {id:"M05",title:"Retrieval-Augmented Generation (RAG)",description:"Build grounded generation systems over trusted knowledge.",units:0,level:"Application",available:false},
+  {id:"M06",title:"Agents and Workflow Orchestration",description:"Coordinate tools, state and multi-step AI workflows.",units:0,level:"Application",available:false},
+  {id:"M07",title:"Evaluation, RAGAS and Observability",description:"Measure quality, trace behavior and improve reliability.",units:0,level:"Application",available:false},
+  {id:"M08",title:"Advanced RAG and Knowledge Systems",description:"Design advanced retrieval and knowledge architectures.",units:0,level:"Advanced",available:false},
+  {id:"M09",title:"Fine-Tuning and Model Adaptation",description:"Adapt foundation models to domain-specific needs.",units:0,level:"Advanced",available:false},
+  {id:"M10",title:"Multimodal GenAI",description:"Work with models that understand and generate across modalities.",units:0,level:"Advanced",available:false},
+  {id:"M11",title:"Advanced Agent Systems",description:"Engineer robust agentic systems and collaborative workflows.",units:0,level:"Advanced",available:false},
+  {id:"M12",title:"Production GenAI Architecture",description:"Design scalable, secure production GenAI platforms.",units:0,level:"Production",available:false},
+  {id:"M13",title:"AI Security, Governance and Responsible AI",description:"Manage risk, privacy, safety and responsible deployment.",units:0,level:"Production",available:false},
+  {id:"M14",title:"GenAI Operations and Cost Optimization",description:"Monitor, optimize and operate GenAI systems efficiently.",units:0,level:"Production",available:false}
+];
 
 const levels = [
-  {name:"Level 1 · Foundations",desc:"Start with the essential building blocks",range:"M01 – M03",color:"from-violet-500/20"},
-  {name:"Level 2 · Application Engineering",desc:"Build practical AI applications",range:"M04 – M07",color:"from-fuchsia-500/15"},
-  {name:"Level 3 · Advanced Systems",desc:"Engineer complex GenAI systems",range:"M08 – M11",color:"from-indigo-500/20"},
-  {name:"Level 4 · Production & Expert Practice",desc:"Ship, govern and optimize at scale",range:"M12 – M14",color:"from-purple-500/15"}
+  {name:"Level 1 · Foundations",desc:"Start with the essential building blocks",range:"M01 – M03",key:"Foundations"},
+  {name:"Level 2 · Application Engineering",desc:"Build practical AI applications",range:"M04 – M07",key:"Application"},
+  {name:"Level 3 · Advanced Systems",desc:"Engineer complex GenAI systems",range:"M08 – M11",key:"Advanced"},
+  {name:"Level 4 · Production & Expert Practice",desc:"Ship, govern and optimize at scale",range:"M12 – M14",key:"Production"}
 ];
+
+const units = [
+  "AI foundations",
+  "AI vs ML vs DL vs Generative AI",
+  "Data foundations",
+  "Mathematics for machine learning",
+  "Python for AI",
+  "Data preparation",
+  "Machine learning algorithms",
+  "Model training and optimization",
+  "Model evaluation",
+  "Deep learning and neural networks",
+  "NLP, transformers and LLM foundations",
+  "Responsible and applied AI"
+];
+
+const navGroups: {label:string;items:NavItem[]}[] = [
+  {label:"LEARN",items:[{label:"Overview",Icon:LayoutDashboard},{label:"Learning paths",Icon:Compass},{label:"My learning",Icon:BookOpen},{label:"Practice lab",Icon:Code2}]},
+  {label:"PROGRESS",items:[{label:"Achievements",Icon:Trophy},{label:"Skill progress",Icon:Activity},{label:"Leaderboard",Icon:Users}]}
+];
+
+function SectionTitle({eyebrow,title,description}:{eyebrow:string;title:string;description:string}) {
+  return <div className="mb-7"><div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-300">{eyebrow}</div><h1 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">{title}</h1><p className="mt-2 text-sm text-[#948aa5]">{description}</p></div>;
+}
+
+function EmptyState({icon:Icon,title,description}:{icon:LucideIcon;title:string;description:string}) {
+  return <div className="glass rounded-2xl px-6 py-14 text-center"><div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-violet-500/15 text-violet-200"><Icon size={25}/></div><h3 className="mt-4 text-base font-semibold">{title}</h3><p className="mx-auto mt-2 max-w-md text-xs leading-5 text-[#948aa5]">{description}</p></div>;
+}
 
 export default function Home() {
   const [collapsed,setCollapsed] = useState(false);
+  const [mobileNav,setMobileNav] = useState(false);
   const [active,setActive] = useState("Overview");
   const [query,setQuery] = useState("");
-  const filtered = modules.filter(m => (m[0]+" "+m[1]+" "+m[2]).toLowerCase().includes(query.toLowerCase()));
-  const nav: { label: string; items: { label: string; Icon: LucideIcon }[] }[] = [
-    {label:"LEARN",items:[{label:"Overview",Icon:LayoutDashboard},{label:"Learning paths",Icon:Compass},{label:"My learning",Icon:BookOpen},{label:"Practice lab",Icon:Code2}]},
-    {label:"PROGRESS",items:[{label:"Achievements",Icon:Trophy},{label:"Skill progress",Icon:Activity},{label:"Leaderboard",Icon:Users}]}
-  ];
-  return (
-    <main className="ambient min-h-screen overflow-hidden">
-      <div className="pointer-events-none fixed inset-0 grid-glow opacity-70" />
-      <div className="relative flex min-h-screen">
-        <aside className={`glass fixed inset-y-0 left-0 z-30 flex flex-col border-y-0 border-l-0 transition-all duration-300 ${collapsed?"w-[82px]":"w-[264px]"} `}>
-          <div className="flex h-[82px] items-center gap-3 border-b border-white/[.07] px-5">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 shadow-glow"><BrainCircuit size={22}/></div>
-            {!collapsed && <div className="min-w-0"><div className="text-sm font-bold tracking-wide">RecruitUSS</div><div className="text-[10px] font-semibold uppercase tracking-[.2em] text-violet-300">GenAI Academy</div></div>}
-          </div>
-          <div className="flex-1 overflow-y-auto px-3 py-6">
-            {nav.map(group=><div key={group.label} className="mb-7">
-              {!collapsed && <div className="mb-3 px-3 text-[10px] font-bold tracking-[.2em] text-[#786d8e]">{group.label}</div>}
-              {group.items.map(({label,Icon})=><button key={label} onClick={()=>setActive(label as string)} title={collapsed?label:undefined} className={`mb-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[13px] transition ${active===label?"bg-violet-500/15 text-violet-200 ring-1 ring-violet-400/20":"text-[#a99fbb] hover:bg-white/[.04] hover:text-white"}`}>
-                <Icon size={18}/>{!collapsed&&<span>{label}</span>}
-              </button>)}
-            </div>)}
-            <div className="mb-3 flex items-center justify-between px-3">
-              {!collapsed&&<div className="text-[10px] font-bold tracking-[.2em] text-[#786d8e]">YOUR ACADEMY</div>}
-              {!collapsed&&<span className="rounded-md bg-violet-500/15 px-2 py-0.5 text-[10px] text-violet-300">14</span>}
-            </div>
-            {modules.map(m=><button key={m[0]} title={collapsed?m[1]:undefined} onClick={()=>setActive(m[0])} className={`mb-1 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-xs transition ${active===m[0]?"bg-violet-500/15 text-violet-200":"text-[#9288a5] hover:bg-white/[.04] hover:text-white"}`}>
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/[.045] text-[9px] font-bold text-violet-300">{m[0]}</span>{!collapsed&&<><span className="min-w-0 flex-1 truncate">{m[1]}</span>{!m[5]&&<LockKeyhole size={11} className="text-[#665c78]"/>}</>}
-            </button>)}
-          </div>
-          <div className="border-t border-white/[.07] p-3">
-            <button onClick={()=>setActive("Settings")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#a99fbb] hover:bg-white/[.04]"><Settings2 size={18}/>{!collapsed&&"Settings"}</button>
-            <button onClick={()=>setCollapsed(!collapsed)} className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#a99fbb] hover:bg-white/[.04]">{collapsed?<PanelLeftOpen size={18}/>:<><PanelLeftClose size={18}/>Collapse sidebar</>}</button>
-          </div>
-        </aside>
+  const [completed,setCompleted] = useState<string[]>([]);
+  const [selectedUnit,setSelectedUnit] = useState<number|null>(null);
+  const [showAnswer,setShowAnswer] = useState(false);
+  const [displayName,setDisplayName] = useState("Jatin Dixit");
+  const [email,setEmail] = useState("");
+  const [savedSettings,setSavedSettings] = useState(false);
 
-        <section className={`min-w-0 flex-1 transition-all duration-300 ${collapsed?"ml-[82px]":"ml-[264px]"}`}>
-          <header className="glass sticky top-0 z-20 flex h-[82px] items-center justify-between border-x-0 border-t-0 px-8">
-            <div><div className="text-xs text-[#8e849f]">RecruitUSS GenAI Academy <span className="px-1 text-violet-400">/</span> {active}</div><div className="mt-1 text-sm font-semibold">{active==="Overview"?"Your learning command center":active}</div></div>
-            <div className="flex items-center gap-3">
-              <div className="hidden items-center gap-2 rounded-xl border border-white/[.08] bg-white/[.025] px-3 py-2 md:flex"><Search size={15} className="text-[#8e849f]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search modules..." className="w-36 bg-transparent text-xs outline-none placeholder:text-[#716780]"/></div>
-              <div className="flex items-center gap-2 rounded-xl border border-orange-400/15 bg-orange-400/[.07] px-3 py-2 text-xs text-orange-200"><Flame size={15}/> 0 day streak</div>
-              <div className="grid h-9 w-9 place-items-center rounded-full border border-violet-300/30 bg-violet-500/20 text-xs font-bold text-violet-100">JD</div>
-            </div>
-          </header>
+  useEffect(()=>{
+    try {
+      const stored=window.localStorage.getItem("recruituss-completed-units");
+      if(stored) setCompleted(JSON.parse(stored));
+      const name=window.localStorage.getItem("recruituss-display-name");
+      if(name) setDisplayName(name);
+    } catch {}
+  },[]);
 
-          <div className="mx-auto max-w-[1500px] px-6 py-8 md:px-9">
-            <motion.div initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{duration:.6}} className="relative mb-8 overflow-hidden rounded-[28px] border border-violet-300/15 bg-gradient-to-br from-[#25183d] via-[#191329] to-[#151120] p-7 shadow-glow md:p-10">
-              <div className="pointer-events-none absolute -right-20 -top-36 h-[430px] w-[430px] rounded-full border border-violet-300/10"><div className="absolute inset-10 rounded-full border border-violet-300/10"><div className="absolute inset-10 rounded-full border border-violet-300/10"/></div></div>
-              <div className="absolute right-16 top-10 hidden h-40 w-40 items-center justify-center rounded-full border border-violet-300/15 bg-violet-400/[.04] md:flex"><div className="absolute h-28 w-28 rounded-full border border-dashed border-violet-300/30"/><BrainCircuit size={54} className="text-violet-300 drop-shadow-[0_0_24px_rgba(167,139,250,.55)]"/></div>
-              <div className="relative max-w-2xl">
-                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-300/20 bg-violet-300/[.08] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.18em] text-violet-200"><Sparkles size={13}/> The future is a skill</div>
-                <h1 className="text-3xl font-semibold leading-tight tracking-tight md:text-[42px]">Master the future of AI.<br/><span className="bg-gradient-to-r from-violet-300 to-fuchsia-300 bg-clip-text text-transparent">Build what comes next.</span></h1>
-                <p className="mt-4 max-w-xl text-sm leading-6 text-[#b8aec9]">Learn deeply. Build intelligently. Engineer the future. Follow a structured path from AI foundations to production-grade GenAI systems.</p>
-                <button onClick={()=>document.getElementById("curriculum")?.scrollIntoView({behavior:"smooth"})} className="mt-7 inline-flex items-center gap-2 rounded-xl bg-violet-500 px-5 py-3 text-xs font-bold text-white shadow-lg shadow-violet-950/50 transition hover:-translate-y-0.5 hover:bg-violet-400">Explore curriculum <ArrowUpRight size={15}/></button>
-              </div>
-              <div className="relative mt-9 grid max-w-2xl grid-cols-3 gap-3 border-t border-white/[.08] pt-5">
-                {[["14","Learning modules"],["4","Progressive levels"],["01","First module ready"]].map(([v,l])=><div key={l}><div className="text-2xl font-semibold">{v}</div><div className="mt-1 text-[10px] text-[#9d92b0]">{l}</div></div>)}
-              </div>
-            </motion.div>
+  useEffect(()=>{
+    try { window.localStorage.setItem("recruituss-completed-units",JSON.stringify(completed)); } catch {}
+  },[completed]);
 
-            <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {[{label:"Learning progress",value:"Getting started",sub:"Your journey begins here",Icon:Target},{label:"Modules available",value:"01 / 14",sub:"M01 · Foundations",Icon:BookOpen},{label:"Skills to master",value:"14 domains",sub:"From fundamentals to production",Icon:Zap},{label:"Achievements",value:"Ready to earn",sub:"Milestones track real progress",Icon:Award}].map((s,i)=><motion.div key={s.label} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{delay:i*.07}} className="glass rounded-2xl p-5 transition hover:-translate-y-1 hover:border-violet-300/25"><div className="flex items-center justify-between"><span className="text-xs text-[#a99fbb]">{s.label}</span><s.Icon size={17} className="text-violet-300"/></div><div className="mt-4 text-xl font-semibold">{s.value}</div><div className="mt-1 text-[11px] text-[#827891]">{s.sub}</div></motion.div>)}
-            </div>
+  const filtered = useMemo(()=>modules.filter(m=>(m.id+" "+m.title+" "+m.description).toLowerCase().includes(query.toLowerCase())),[query]);
+  const completedCount=completed.length;
+  const progress=Math.round((completedCount/units.length)*100);
+  const setPage=(label:string)=>{setActive(label);setSelectedUnit(null);setMobileNav(false);window.scrollTo({top:0,behavior:"smooth"});};
+  const openModule=()=>{setPage("M01");};
+  const toggleUnit=(id:string)=>setCompleted(current=>current.includes(id)?current.filter(x=>x!==id):[...current,id]);
 
-            <div className="mb-5 flex items-end justify-between gap-4" id="curriculum"><div><div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-300">Your learning journey</div><h2 className="mt-2 text-2xl font-semibold tracking-tight">Explore the curriculum</h2><p className="mt-1 text-xs text-[#948aa5]">A structured progression from first principles to production expertise.</p></div><span className="hidden text-[10px] text-[#857b98] sm:inline-flex">14 modules · 4 levels</span></div>
-
-            <div className="space-y-7">
-              {levels.map((level,idx)=>{
-                const group=filtered.filter(m=>m[4]===(idx===0?"Foundations":idx===1?"Application":idx===2?"Advanced":"Production"));
-                if(!group.length)return null;
-                return <div key={level.name}>
-                  <div className="mb-3 flex items-center justify-between"><div><div className="text-sm font-semibold">{level.name}</div><div className="mt-1 text-[11px] text-[#857b98]">{level.desc}</div></div><span className="text-[10px] font-medium text-[#786d8e]">{level.range}</span></div>
-                  <div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
-                    {group.map((m,i)=><motion.article key={m[0]} initial={{opacity:0,y:12}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.04}} className={`group relative overflow-hidden rounded-2xl border p-5 transition duration-300 ${m[5]?"border-violet-400/25 bg-gradient-to-br from-[#211832] to-[#151120] shadow-[0_8px_35px_rgba(91,33,182,.09)] hover:-translate-y-1 hover:border-violet-300/50":"border-white/[.07] bg-[#151120]/75 hover:border-white/[.14]"}`}>
-                      <div className="flex items-start justify-between"><div className={`grid h-10 w-10 place-items-center rounded-xl ${m[5]?"bg-violet-500/20 text-violet-200":"bg-white/[.05] text-[#8f83a5]"}`}>{m[5]?<BrainCircuit size={20}/>:<Cpu size={19}/>}</div>{m[5]?<span className="rounded-full border border-emerald-300/15 bg-emerald-300/[.07] px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-emerald-200">Start here</span>:<span className="flex items-center gap-1 rounded-full bg-white/[.04] px-2.5 py-1 text-[9px] text-[#827891]"><LockKeyhole size={10}/> Coming soon</span>}</div>
-                      <div className="mt-4 text-[10px] font-bold tracking-[.16em] text-violet-300">{m[0]}</div><h3 className="mt-1 min-h-[42px] text-sm font-semibold leading-5">{m[1]}</h3><p className="mt-2 min-h-[36px] text-[11px] leading-5 text-[#9389a4]">{m[2]}</p>
-                      <div className="mt-4 flex items-center justify-between border-t border-white/[.07] pt-4"><span className="text-[10px] text-[#80768f]">{m[3]}</span><button disabled={!m[5]} onClick={()=>setActive(m[0])} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[10px] font-bold transition ${m[5]?"bg-violet-500/20 text-violet-200 hover:bg-violet-500/30":"cursor-not-allowed bg-white/[.04] text-[#716780]"}`}>{m[5]?"Open module":"Not yet available"} {m[5]&&<ArrowUpRight size={13}/>}</button></div>
-                    </motion.article>)}
-                  </div>
-                </div>
-              })}
-              {filtered.length===0&&<div className="rounded-2xl border border-white/[.08] p-10 text-center text-sm text-[#948aa5]">No modules match “{query}”. Try another search.</div>}
-            </div>
-
-            <div className="mt-10 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-              <div className="glass rounded-2xl p-6"><div className="flex items-center gap-2 text-sm font-semibold"><GraduationCap size={18} className="text-violet-300"/> Learn by building</div><p className="mt-2 max-w-xl text-xs leading-5 text-[#9d92b0]">The academy is designed around practical understanding: guided lessons, hands-on labs, industry scenarios, interview preparation and projects. Progress will reflect completed learning—not just clicks.</p><div className="mt-5 flex flex-wrap gap-2">{["Concepts","Coding labs","Case studies","Assessments","Projects"].map(t=><span key={t} className="rounded-lg border border-white/[.08] bg-white/[.025] px-3 py-2 text-[10px] text-[#b7adc7]">{t}</span>)}</div></div>
-              <div className="relative overflow-hidden rounded-2xl border border-violet-300/15 bg-gradient-to-br from-violet-500/15 to-[#171222] p-6"><div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-violet-500/10 blur-2xl"/><div className="relative flex items-center gap-2 text-sm font-semibold"><Trophy size={18} className="text-violet-300"/> Your milestones</div><p className="relative mt-2 text-xs leading-5 text-[#a99fbb]">Earn recognition as you complete meaningful learning milestones and demonstrate practical skills.</p><div className="relative mt-5 flex items-center gap-2 text-[10px] text-violet-200"><Sparkles size={13}/> Your first achievement is waiting</div></div>
-            </div>
-            <footer className="mt-10 flex flex-col justify-between gap-2 border-t border-white/[.07] py-6 text-[10px] text-[#6f657f] sm:flex-row"><span>© 2026 RecruitUSS GenAI Academy</span><span>Learn deeply · Build intelligently · Engineer the future</span></footer>
-          </div>
-        </section>
-      </div>
-    </main>
+  const renderModuleCards=(list:Module[])=>(
+    <div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+      {list.map((m,i)=><motion.article key={m.id} initial={{opacity:0,y:10}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.035}} className={`group rounded-2xl border p-5 transition duration-300 ${m.available?"border-violet-400/25 bg-gradient-to-br from-[#211832] to-[#151120] shadow-[0_8px_35px_rgba(91,33,182,.09)] hover:-translate-y-1 hover:border-violet-300/50":"border-white/[.07] bg-[#151120]/75"}`}>
+        <div className="flex items-start justify-between"><div className={`grid h-10 w-10 place-items-center rounded-xl ${m.available?"bg-violet-500/20 text-violet-200":"bg-white/[.05] text-[#8f83a5]"}`}>{m.available?<BrainCircuit size={20}/>:<Cpu size={19}/>}</div>{m.available?<span className="rounded-full border border-emerald-300/15 bg-emerald-300/[.07] px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-emerald-200">Available now</span>:<span className="flex items-center gap-1 rounded-full bg-white/[.04] px-2.5 py-1 text-[9px] text-[#827891]"><LockKeyhole size={10}/> Coming soon</span>}</div>
+        <div className="mt-4 text-[10px] font-bold tracking-[.16em] text-violet-300">{m.id}</div><h3 className="mt-1 min-h-[42px] text-sm font-semibold leading-5">{m.title}</h3><p className="mt-2 min-h-[36px] text-[11px] leading-5 text-[#9389a4]">{m.description}</p>
+        <div className="mt-4 flex items-center justify-between border-t border-white/[.07] pt-4"><span className="text-[10px] text-[#80768f]">{m.available?`${m.units} units`:"In development"}</span><button disabled={!m.available} onClick={openModule} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[10px] font-bold transition ${m.available?"bg-violet-500/20 text-violet-200 hover:bg-violet-500/30":"cursor-not-allowed bg-white/[.04] text-[#716780]"}`}>{m.available?"Open module":"Not yet available"} {m.available&&<ArrowUpRight size={13}/>}</button></div>
+      </motion.article>)}
+    </div>
   );
+
+  const renderOverview=()=> <><motion.div initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} transition={{duration:.45}} className="relative mb-8 overflow-hidden rounded-[28px] border border-violet-300/15 bg-gradient-to-br from-[#25183d] via-[#191329] to-[#151120] p-7 shadow-glow md:p-10">
+    <div className="pointer-events-none absolute -right-20 -top-36 h-[430px] w-[430px] rounded-full border border-violet-300/10"><div className="absolute inset-10 rounded-full border border-violet-300/10"><div className="absolute inset-10 rounded-full border border-violet-300/10"/></div></div>
+    <div className="absolute right-16 top-10 hidden h-40 w-40 items-center justify-center rounded-full border border-violet-300/15 bg-violet-400/[.04] md:flex"><div className="absolute h-28 w-28 rounded-full border border-dashed border-violet-300/30"/><BrainCircuit size={54} className="text-violet-300 drop-shadow-[0_0_24px_rgba(167,139,250,.55)]"/></div>
+    <div className="relative max-w-2xl"><div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-300/20 bg-violet-300/[.08] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.18em] text-violet-200"><Sparkles size={13}/> The future is a skill</div>
+      <h2 className="text-3xl font-semibold leading-tight tracking-tight md:text-[42px]">Master the future of AI.<br/><span className="bg-gradient-to-r from-violet-300 to-fuchsia-300 bg-clip-text text-transparent">Build what comes next.</span></h2>
+      <p className="mt-4 max-w-xl text-sm leading-6 text-[#b8aec9]">Learn deeply. Build intelligently. Engineer the future. Follow a structured path from AI foundations to production-grade GenAI systems.</p>
+      <button onClick={()=>setPage("Learning paths")} className="mt-7 inline-flex items-center gap-2 rounded-xl bg-violet-500 px-5 py-3 text-xs font-bold text-white shadow-lg shadow-violet-950/50 transition hover:-translate-y-0.5 hover:bg-violet-400">Explore curriculum <ArrowUpRight size={15}/></button>
+    </div>
+    <div className="relative mt-9 grid max-w-2xl grid-cols-3 gap-3 border-t border-white/[.08] pt-5">{[["14","Learning modules"],["4","Progressive levels"],["01","First module ready"]].map(([v,l])=><div key={l}><div className="text-2xl font-semibold">{v}</div><div className="mt-1 text-[10px] text-[#9d92b0]">{l}</div></div>)}</div>
+  </motion.div>
+  <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    {[{label:"Learning progress",value:`${progress}%`,sub:`${completedCount} of 12 M01 units completed`,Icon:Target},{label:"Modules available",value:"01 / 14",sub:"M01 · Foundations",Icon:BookOpen},{label:"Skills to master",value:"14 domains",sub:"From fundamentals to production",Icon:Zap},{label:"Achievements",value:`${completedCount>0?1:0} earned`,sub:"Milestones track real progress",Icon:Award}].map((s,i)=><motion.div key={s.label} initial={{opacity:0,y:10}} animate={{opacity:1,y:0}} transition={{delay:i*.06}} className="glass rounded-2xl p-5 transition hover:-translate-y-1 hover:border-violet-300/25"><div className="flex items-center justify-between"><span className="text-xs text-[#a99fbb]">{s.label}</span><s.Icon size={17} className="text-violet-300"/></div><div className="mt-4 text-xl font-semibold">{s.value}</div><div className="mt-1 text-[11px] text-[#827891]">{s.sub}</div></motion.div>)}
+  </div>
+  <div className="mb-5 flex items-end justify-between gap-4"><div><div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-300">Your learning journey</div><h2 className="mt-2 text-2xl font-semibold tracking-tight">Explore the curriculum</h2><p className="mt-1 text-xs text-[#948aa5]">A structured progression from first principles to production expertise.</p></div><button onClick={()=>setPage("Learning paths")} className="text-[10px] font-semibold text-violet-300 hover:text-violet-200">View all modules <ArrowRight size={12} className="ml-1 inline"/></button></div>
+  <div className="space-y-7">{levels.map(level=>{const group=modules.filter(m=>m.level===level.key);return <div key={level.key}><div className="mb-3 flex items-center justify-between"><div><div className="text-sm font-semibold">{level.name}</div><div className="mt-1 text-[11px] text-[#857b98]">{level.desc}</div></div><span className="text-[10px] font-medium text-[#786d8e]">{level.range}</span></div>{renderModuleCards(group)}</div>})}</div>
+  <div className="mt-10 grid gap-4 lg:grid-cols-[1.4fr_1fr]"><div className="glass rounded-2xl p-6"><div className="flex items-center gap-2 text-sm font-semibold"><GraduationCap size={18} className="text-violet-300"/> Learn by building</div><p className="mt-2 max-w-xl text-xs leading-5 text-[#9d92b0]">Guided lessons, hands-on labs, industry scenarios, interview preparation and projects. Progress reflects completed learning—not just clicks.</p><div className="mt-5 flex flex-wrap gap-2">{["Concepts","Coding labs","Case studies","Assessments","Projects"].map(t=><span key={t} className="rounded-lg border border-white/[.08] bg-white/[.025] px-3 py-2 text-[10px] text-[#b7adc7]">{t}</span>)}</div></div><div className="relative overflow-hidden rounded-2xl border border-violet-300/15 bg-gradient-to-br from-violet-500/15 to-[#171222] p-6"><div className="relative flex items-center gap-2 text-sm font-semibold"><Trophy size={18} className="text-violet-300"/> Your milestones</div><p className="relative mt-2 text-xs leading-5 text-[#a99fbb]">Earn recognition as you complete meaningful learning milestones and demonstrate practical skills.</p><div className="relative mt-5 flex items-center gap-2 text-[10px] text-violet-200"><Sparkles size={13}/> Your first achievement is waiting</div></div></div></>;
+
+  const renderLearningPaths=()=> <><SectionTitle eyebrow="Curriculum map" title="Learning paths" description="Explore all 14 modules across four progressive levels. Only M01 is currently open."/><div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">{levels.map((l,i)=><div key={l.key} className="glass rounded-xl p-4"><div className="text-[10px] text-violet-300">LEVEL 0{i+1}</div><div className="mt-2 text-sm font-semibold">{l.key}</div><div className="mt-1 text-[10px] text-[#8e849f]">{modules.filter(m=>m.level===l.key).length} modules</div></div>)}</div>{levels.map(l=><section key={l.key} className="mb-8"><div className="mb-3 flex items-center justify-between"><div><h2 className="text-base font-semibold">{l.name}</h2><p className="mt-1 text-xs text-[#857b98]">{l.desc}</p></div><span className="text-[10px] text-[#786d8e]">{l.range}</span></div>{renderModuleCards(filtered.filter(m=>m.level===l.key))}</section>)}</>;
+
+  const renderMyLearning=()=> <><SectionTitle eyebrow="Your workspace" title="My learning" description="Pick up where you left off and keep track of your completed units."/><div className="glass mb-5 rounded-2xl p-5"><div className="flex items-center justify-between"><div><div className="text-xs text-[#a99fbb]">M01 · AI foundations</div><div className="mt-2 text-lg font-semibold">{completedCount} / 12 units completed</div></div><div className="text-2xl font-semibold text-violet-300">{progress}%</div></div><div className="mt-4 h-2 overflow-hidden rounded-full bg-white/[.06]"><div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-400 transition-all" style={{width:`${progress}%`}}/></div><button onClick={openModule} className="mt-5 inline-flex items-center gap-2 rounded-lg bg-violet-500/20 px-4 py-2.5 text-xs font-semibold text-violet-200 hover:bg-violet-500/30">Continue M01 <ArrowRight size={14}/></button></div><div className="glass rounded-2xl p-5"><h2 className="mb-3 text-sm font-semibold">Unit checklist</h2><div className="space-y-2">{units.map((u,i)=><button key={u} onClick={()=>{setSelectedUnit(i);setPage("M01");}} className="flex w-full items-center gap-3 rounded-xl border border-white/[.06] px-4 py-3 text-left hover:bg-white/[.03]"><span className={`grid h-7 w-7 place-items-center rounded-lg text-[10px] font-bold ${completed.includes(`M01-U${String(i+1).padStart(2,"0")}`)?"bg-emerald-500/15 text-emerald-300":"bg-white/[.05] text-violet-300"}`}>{completed.includes(`M01-U${String(i+1).padStart(2,"0")}`)?<Check size={14}/>:String(i+1).padStart(2,"0")}</span><span className="flex-1 text-xs">{u}</span><ChevronRight size={14} className="text-[#786d8e]"/></button>)}</div></div></>;
+
+  const renderModule=()=> <><button onClick={()=>setPage("Learning paths")} className="mb-5 inline-flex items-center gap-2 text-xs text-violet-300 hover:text-violet-200"><ArrowLeft size={14}/> Back to learning paths</button>{selectedUnit===null?<><SectionTitle eyebrow="M01 · Level 1 · Foundations" title={modules[0].title} description="Build the foundations of artificial intelligence, machine learning and deep learning. Work through the 12 units in sequence."/><div className="glass mb-6 rounded-2xl p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><div className="text-sm font-semibold">Your module progress</div><div className="mt-1 text-xs text-[#8e849f]">{completedCount} of 12 units completed</div></div><div className="text-xl font-semibold text-violet-300">{progress}%</div></div><div className="mt-4 h-2 overflow-hidden rounded-full bg-white/[.06]"><div className="h-full bg-gradient-to-r from-violet-500 to-fuchsia-400" style={{width:`${progress}%`}}/></div></div><div className="space-y-3">{units.map((u,i)=>{const id=`M01-U${String(i+1).padStart(2,"0")}`;const done=completed.includes(id);return <button key={id} onClick={()=>setSelectedUnit(i)} className="glass flex w-full items-center gap-4 rounded-2xl p-4 text-left transition hover:border-violet-300/25 hover:bg-white/[.025]"><div className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${done?"bg-emerald-500/15 text-emerald-300":"bg-violet-500/15 text-violet-200"}`}>{done?<Check size={18}/>:<BookOpen size={18}/>}</div><div className="min-w-0 flex-1"><div className="text-[10px] font-bold tracking-wider text-violet-300">{id}</div><div className="mt-1 text-sm font-semibold">{u}</div><div className="mt-1 text-[10px] text-[#857b98]">{done?"Completed":"Lesson structure ready to explore"}</div></div><ChevronRight size={17} className="text-[#786d8e]"/></button>})}</div></>:<><SectionTitle eyebrow={`M01 · UNIT ${String(selectedUnit+1).padStart(2,"0")}`} title={units[selectedUnit]} description="Unit workspace. Lesson content and assessments will be added in the curriculum authoring phase."/><div className="glass rounded-2xl p-6"><div className="flex items-center gap-2 text-sm font-semibold"><Lightbulb size={18} className="text-violet-300"/> Learning objectives</div><p className="mt-3 text-sm leading-6 text-[#a99fbb]">Understand the core ideas in this unit, explain the important terminology in your own words, and connect the concepts to practical AI systems.</p><div className="mt-5 rounded-xl border border-violet-300/10 bg-violet-500/[.06] p-4"><div className="text-xs font-semibold text-violet-200">Content status</div><p className="mt-2 text-xs leading-5 text-[#a99fbb]">This unit is mapped in the curriculum. The complete lesson, examples, exercises and question bank are not yet published. We will build those as structured course content rather than invent placeholder lessons.</p></div><div className="mt-6 flex flex-wrap gap-3"><button onClick={()=>toggleUnit(`M01-U${String(selectedUnit+1).padStart(2,"0")}`)} className="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-4 py-3 text-xs font-semibold text-white hover:bg-violet-400">{completed.includes(`M01-U${String(selectedUnit+1).padStart(2,"0")}`)?<CheckCircle2 size={15}/>:<Check size={15}/>} {completed.includes(`M01-U${String(selectedUnit+1).padStart(2,"0")`})?"Mark as incomplete":"Mark unit complete"}</button><button onClick={()=>setSelectedUnit(null)} className="rounded-xl border border-white/[.1] px-4 py-3 text-xs text-[#b7adc7] hover:bg-white/[.04]">Back to units</button></div></div></>}</>;
+
+  const renderPractice=()=> <><SectionTitle eyebrow="Hands-on workspace" title="Practice lab" description="A place for applied exercises, coding challenges and knowledge checks. Practice sets will be published with each unit."/><div className="grid gap-4 md:grid-cols-2"><div className="glass rounded-2xl p-5"><div className="flex items-center gap-2 text-sm font-semibold"><Code2 size={18} className="text-violet-300"/> Coding challenges</div><p className="mt-2 text-xs leading-5 text-[#948aa5]">Runnable Python and SQL exercises are planned for relevant units. The execution environment is not connected yet.</p><span className="mt-4 inline-flex rounded-full bg-amber-400/10 px-3 py-1.5 text-[10px] text-amber-200">Coming in the lab release</span></div><div className="glass rounded-2xl p-5"><div className="flex items-center gap-2 text-sm font-semibold"><CircleHelp size={18} className="text-violet-300"/> Knowledge check preview</div><p className="mt-3 text-sm leading-6">Which statement best describes the relationship between machine learning and artificial intelligence?</p><div className="mt-3 space-y-2">{["Machine learning is a subset of AI.","AI is a subset of machine learning.","They are unrelated fields."].map((a,i)=><button key={a} onClick={()=>setShowAnswer(true)} className="w-full rounded-xl border border-white/[.08] px-3 py-3 text-left text-xs hover:border-violet-300/30 hover:bg-violet-500/[.06]">{a}</button>)}</div>{showAnswer&&<div className="mt-3 rounded-xl bg-emerald-500/10 p-3 text-xs text-emerald-200">Correct concept: machine learning is one approach within the broader field of AI. This is a preview interaction, not a scored assessment.</div>}</div></div></>;
+
+  const renderAchievements=()=> <><SectionTitle eyebrow="Milestones" title="Achievements" description="Recognition is earned through completed learning and demonstrated skills."/><div className="grid gap-4 md:grid-cols-2"><div className="glass rounded-2xl p-5"><div className="grid h-12 w-12 place-items-center rounded-xl bg-violet-500/15 text-violet-200"><Award size={23}/></div><h3 className="mt-4 text-sm font-semibold">First steps</h3><p className="mt-2 text-xs text-[#948aa5]">Complete your first learning unit.</p><div className="mt-4 text-[10px] text-violet-300">{completedCount>0?"Earned":"Locked · Complete one unit"}</div></div><div className="glass rounded-2xl p-5"><div className="grid h-12 w-12 place-items-center rounded-xl bg-white/[.05] text-[#81768f]"><Flame size={23}/></div><h3 className="mt-4 text-sm font-semibold">Consistent learner</h3><p className="mt-2 text-xs text-[#948aa5]">Build a learning streak across multiple days.</p><div className="mt-4 text-[10px] text-[#81768f]">Not yet available · Requires activity tracking</div></div></div></>;
+
+  const renderSkills=()=> <><SectionTitle eyebrow="Capability map" title="Skill progress" description="Track the knowledge domains covered by the academy. Skill scores will be based on assessment evidence, not page visits."/><div className="glass rounded-2xl p-5"><div className="mb-4 text-sm font-semibold">Curriculum domains</div>{["AI foundations","Machine learning","Deep learning","Python and APIs","Embeddings and search","RAG systems","AI agents","Evaluation and observability","Production architecture","AI security and governance"].map((s,i)=><div key={s} className="flex items-center gap-3 border-t border-white/[.06] py-3"><span className="w-8 text-[10px] text-violet-300">0{i+1}</span><span className="flex-1 text-xs">{s}</span><span className="rounded-full bg-white/[.04] px-2.5 py-1 text-[9px] text-[#857b98]">Not assessed</span></div>)}</div></>;
+
+  const renderLeaderboard=()=> <><SectionTitle eyebrow="Community" title="Leaderboard" description="Compare learning milestones with your cohort once team accounts and verified activity are connected."/><EmptyState icon={Users} title="Cohort leaderboard is not connected yet" description="Rankings will appear after learner accounts, cohort membership and shared progress tracking are connected to the academy database. No sample rankings are being shown as real data."/></>;
+
+  const renderSettings=()=> <><SectionTitle eyebrow="Preferences" title="Settings" description="Manage your local profile preferences for this preview."/><div className="glass max-w-2xl rounded-2xl p-6"><label className="block text-xs font-medium text-[#b7adc7]">Display name</label><input value={displayName} onChange={e=>{setDisplayName(e.target.value);setSavedSettings(false);}} className="mt-2 w-full rounded-xl border border-white/[.1] bg-white/[.04] px-4 py-3 text-sm outline-none focus:border-violet-400/50"/><label className="mt-5 block text-xs font-medium text-[#b7adc7]">Email address (display only)</label><input value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email will be connected through authentication" className="mt-2 w-full rounded-xl border border-white/[.1] bg-white/[.04] px-4 py-3 text-sm outline-none focus:border-violet-400/50"/><button onClick={()=>{try{window.localStorage.setItem("recruituss-display-name",displayName);}catch{}setSavedSettings(true);}} className="mt-5 rounded-xl bg-violet-500 px-4 py-3 text-xs font-semibold text-white hover:bg-violet-400">Save preferences</button>{savedSettings&&<span className="ml-3 text-xs text-emerald-300">Saved in this browser.</span>}<p className="mt-4 text-[10px] leading-5 text-[#81768f]">This preview stores progress and display name locally in this browser. Authentication and shared cloud profiles will be added with the Supabase integration.</p></div></>;
+
+  const view=active==="Overview"?renderOverview():active==="Learning paths"?renderLearningPaths():active==="My learning"?renderMyLearning():active==="Practice lab"?renderPractice():active==="Achievements"?renderAchievements():active==="Skill progress"?renderSkills():active==="Leaderboard"?renderLeaderboard():active==="Settings"?renderSettings():active==="M01"?renderModule():<EmptyState icon={BookOpen} title={active} description="This section is being prepared."/>;
+  const title=active==="Overview"?"Your learning command center":active==="M01"?"Module workspace":active;
+
+  return <main className="ambient min-h-screen overflow-hidden"><div className="pointer-events-none fixed inset-0 grid-glow opacity-70"/>
+    {mobileNav&&<button aria-label="Close navigation overlay" onClick={()=>setMobileNav(false)} className="fixed inset-0 z-40 bg-black/60 lg:hidden"/>}
+    <div className="relative flex min-h-screen">
+      <aside className={`glass fixed inset-y-0 left-0 z-50 flex flex-col border-y-0 border-l-0 transition-all duration-300 ${mobileNav?"translate-x-0":"-translate-x-full"} lg:translate-x-0 ${collapsed?"lg:w-[82px]":"lg:w-[264px]"} w-[264px]`}>
+        <div className="flex h-[82px] items-center gap-3 border-b border-white/[.07] px-5"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 shadow-glow"><BrainCircuit size={22}/></div>{!collapsed&&<div className="min-w-0"><div className="text-sm font-bold tracking-wide">RecruitUSS</div><div className="text-[10px] font-semibold uppercase tracking-[.2em] text-violet-300">GenAI Academy</div></div>}<button onClick={()=>setMobileNav(false)} className="ml-auto lg:hidden"><X size={18}/></button></div>
+        <div className="flex-1 overflow-y-auto px-3 py-6">{navGroups.map(group=><div key={group.label} className="mb-7">{!collapsed&&<div className="mb-3 px-3 text-[10px] font-bold tracking-[.2em] text-[#786d8e]">{group.label}</div>}{group.items.map(({label,Icon})=><button key={label} onClick={()=>setPage(label)} title={collapsed?label:undefined} className={`mb-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[13px] transition ${active===label?"bg-violet-500/15 text-violet-200 ring-1 ring-violet-400/20":"text-[#a99fbb] hover:bg-white/[.04] hover:text-white"}`}><Icon size={18}/>{!collapsed&&<span>{label}</span>}</button>)}</div>)}
+          <div className="mb-3 flex items-center justify-between px-3">{!collapsed&&<div className="text-[10px] font-bold tracking-[.2em] text-[#786d8e]">YOUR ACADEMY</div>}{!collapsed&&<span className="rounded-md bg-violet-500/15 px-2 py-0.5 text-[10px] text-violet-300">14</span>}</div>
+          {modules.map(m=><button key={m.id} title={collapsed?m.title:undefined} onClick={()=>m.available?setPage("M01"):setPage("Learning paths")} className={`mb-1 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-xs transition ${active===m.id?"bg-violet-500/15 text-violet-200":"text-[#9288a5] hover:bg-white/[.04] hover:text-white"}`}><span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/[.045] text-[9px] font-bold text-violet-300">{m.id}</span>{!collapsed&&<><span className="min-w-0 flex-1 truncate">{m.title}</span>{!m.available&&<LockKeyhole size={11} className="text-[#665c78]"/>}</>}</button>)}
+        </div>
+        <div className="border-t border-white/[.07] p-3"><button onClick={()=>setPage("Settings")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#a99fbb] hover:bg-white/[.04]"><Settings2 size={18}/>{!collapsed&&"Settings"}</button><button onClick={()=>setCollapsed(!collapsed)} className="mt-1 hidden w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#a99fbb] hover:bg-white/[.04] lg:flex">{collapsed?<PanelLeftOpen size={18}/>:<><PanelLeftClose size={18}/>Collapse sidebar</>}</button></div>
+      </aside>
+      <section className={`min-w-0 flex-1 transition-all duration-300 ${collapsed?"lg:ml-[82px]":"lg:ml-[264px]"}`}>
+        <header className="glass sticky top-0 z-20 flex h-[82px] items-center justify-between border-x-0 border-t-0 px-4 md:px-8"><div className="flex min-w-0 items-center gap-3"><button onClick={()=>setMobileNav(true)} className="lg:hidden"><Menu size={20}/></button><div className="min-w-0"><div className="truncate text-xs text-[#8e849f]">RecruitUSS GenAI Academy <span className="px-1 text-violet-400">/</span> {active}</div><div className="mt-1 truncate text-sm font-semibold">{title}</div></div></div><div className="flex items-center gap-2 md:gap-3"><div className="hidden items-center gap-2 rounded-xl border border-white/[.08] bg-white/[.025] px-3 py-2 md:flex"><Search size={15} className="text-[#8e849f]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search modules..." className="w-36 bg-transparent text-xs outline-none placeholder:text-[#716780]"/></div><div className="hidden items-center gap-2 rounded-xl border border-orange-400/15 bg-orange-400/[.07] px-3 py-2 text-xs text-orange-200 sm:flex"><Flame size={15}/> 0 day streak</div><div title={displayName} className="grid h-9 w-9 place-items-center rounded-full border border-violet-300/30 bg-violet-500/20 text-xs font-bold text-violet-100">{displayName.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase()}</div></div></header>
+        <div className="mx-auto max-w-[1500px] px-5 py-8 md:px-9">{view}<footer className="mt-10 flex flex-col justify-between gap-2 border-t border-white/[.07] py-6 text-[10px] text-[#6f657f] sm:flex-row"><span>© 2026 RecruitUSS GenAI Academy</span><span>Learn deeply · Build intelligently · Engineer the future</span></footer></div>
+      </section>
+    </div>
+  </main>;
 }
