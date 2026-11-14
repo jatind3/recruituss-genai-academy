@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { LucideIcon } from "lucide-react";
 import { motion } from "framer-motion";
 import {
   Activity, ArrowUpRight, Award, BookOpen, BrainCircuit, CheckCircle2,
@@ -38,11 +39,10 @@ export default function Home() {
   const [collapsed,setCollapsed] = useState(false);
   const [active,setActive] = useState("Overview");
   const [query,setQuery] = useState("");
-  const [showAll,setShowAll] = useState(false);
   const filtered = modules.filter(m => (m[0]+" "+m[1]+" "+m[2]).toLowerCase().includes(query.toLowerCase()));
-  const nav = [
-    {label:"LEARN",items:[["Overview",LayoutDashboard],["Learning paths",Compass],["My learning",BookOpen],["Practice lab",Code2]]},
-    {label:"PROGRESS",items:[["Achievements",Trophy],["Skill progress",Activity],["Leaderboard",Users]]}
+  const nav: { label: string; items: { label: string; Icon: LucideIcon }[] }[] = [
+    {label:"LEARN",items:[{label:"Overview",Icon:LayoutDashboard},{label:"Learning paths",Icon:Compass},{label:"My learning",Icon:BookOpen},{label:"Practice lab",Icon:Code2}]},
+    {label:"PROGRESS",items:[{label:"Achievements",Icon:Trophy},{label:"Skill progress",Icon:Activity},{label:"Leaderboard",Icon:Users}]}
   ];
   return (
     <main className="ambient min-h-screen overflow-hidden">
@@ -56,8 +56,8 @@ export default function Home() {
           <div className="flex-1 overflow-y-auto px-3 py-6">
             {nav.map(group=><div key={group.label} className="mb-7">
               {!collapsed && <div className="mb-3 px-3 text-[10px] font-bold tracking-[.2em] text-[#786d8e]">{group.label}</div>}
-              {group.items.map(([label,Icon])=><button key={label as string} onClick={()=>setActive(label as string)} title={collapsed?label as string:undefined} className={`mb-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[13px] transition ${active===label?"bg-violet-500/15 text-violet-200 ring-1 ring-violet-400/20":"text-[#a99fbb] hover:bg-white/[.04] hover:text-white"}`}>
-                <Icon size={18}/>{!collapsed&&<span>{label as string}</span>}
+              {group.items.map(({label,Icon})=><button key={label} onClick={()=>setActive(label as string)} title={collapsed?label:undefined} className={`mb-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[13px] transition ${active===label?"bg-violet-500/15 text-violet-200 ring-1 ring-violet-400/20":"text-[#a99fbb] hover:bg-white/[.04] hover:text-white"}`}>
+                <Icon size={18}/>{!collapsed&&<span>{label}</span>}
               </button>)}
             </div>)}
             <div className="mb-3 flex items-center justify-between px-3">
@@ -103,7 +103,7 @@ export default function Home() {
               {[{label:"Learning progress",value:"Getting started",sub:"Your journey begins here",Icon:Target},{label:"Modules available",value:"01 / 14",sub:"M01 · Foundations",Icon:BookOpen},{label:"Skills to master",value:"14 domains",sub:"From fundamentals to production",Icon:Zap},{label:"Achievements",value:"Ready to earn",sub:"Milestones track real progress",Icon:Award}].map((s,i)=><motion.div key={s.label} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{delay:i*.07}} className="glass rounded-2xl p-5 transition hover:-translate-y-1 hover:border-violet-300/25"><div className="flex items-center justify-between"><span className="text-xs text-[#a99fbb]">{s.label}</span><s.Icon size={17} className="text-violet-300"/></div><div className="mt-4 text-xl font-semibold">{s.value}</div><div className="mt-1 text-[11px] text-[#827891]">{s.sub}</div></motion.div>)}
             </div>
 
-            <div className="mb-5 flex items-end justify-between gap-4" id="curriculum"><div><div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-300">Your learning journey</div><h2 className="mt-2 text-2xl font-semibold tracking-tight">Explore the curriculum</h2><p className="mt-1 text-xs text-[#948aa5]">A structured progression from first principles to production expertise.</p></div><button onClick={()=>setShowAll(!showAll)} className="hidden items-center gap-1 text-xs text-violet-300 hover:text-violet-200 sm:flex">{showAll?"Show levels":"View all modules"} <ChevronRight size={14}/></button></div>
+            <div className="mb-5 flex items-end justify-between gap-4" id="curriculum"><div><div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-300">Your learning journey</div><h2 className="mt-2 text-2xl font-semibold tracking-tight">Explore the curriculum</h2><p className="mt-1 text-xs text-[#948aa5]">A structured progression from first principles to production expertise.</p></div><span className="hidden text-[10px] text-[#857b98] sm:inline-flex">14 modules · 4 levels</span></div>
 
             <div className="space-y-7">
               {levels.map((level,idx)=>{
