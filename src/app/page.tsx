@@ -8,8 +8,9 @@ import {
   Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Code2, Compass,
   Cpu, Flame, GraduationCap, LayoutDashboard, LockKeyhole, Menu, PanelLeftClose,
   PanelLeftOpen, Play, Search, Settings2, Sparkles, Target, Trophy, Users, Zap,
-  X, BookMarked, Clock3, ListChecks, Lightbulb, ShieldCheck, BarChart3
+  X, BookMarked, Clock3, ListChecks, Lightbulb, ShieldCheck, BarChart3, LogOut
 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 type Module = { id: string; title: string; description: string; units: number; level: string; available: boolean };
 type NavItem = { label: string; Icon: LucideIcon };
@@ -77,14 +78,34 @@ export default function Home() {
   const [displayName,setDisplayName] = useState("Jatin Dixit");
   const [email,setEmail] = useState("");
   const [savedSettings,setSavedSettings] = useState(false);
+  const [role,setRole] = useState<"admin"|"learner">("learner");
+  const [authReady,setAuthReady] = useState(false);
 
   useEffect(()=>{
+    let active = true;
+    const supabase = createClient();
+    async function loadAccount() {
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (!active) return;
+      if (authError || !user) {
+        window.location.assign("/login");
+        return;
+      }
+      setEmail(user.email || "");
+      const { data: profile } = await supabase.from("profiles").select("full_name, role").eq("id", user.id).single();
+      if (!active) return;
+      if (profile?.full_name) setDisplayName(profile.full_name);
+      if (profile?.role === "admin") setRole("admin");
+      setAuthReady(true);
+    }
+    void loadAccount();
     try {
       const stored=window.localStorage.getItem("recruituss-completed-units");
       if(stored) setCompleted(JSON.parse(stored));
       const name=window.localStorage.getItem("recruituss-display-name");
       if(name) setDisplayName(name);
     } catch {}
+    return () => { active = false; };
   },[]);
 
   useEffect(()=>{
@@ -153,10 +174,10 @@ export default function Home() {
           <div className="mb-3 flex items-center justify-between px-3">{!collapsed&&<div className="text-[10px] font-bold tracking-[.2em] text-[#786d8e]">YOUR ACADEMY</div>}{!collapsed&&<span className="rounded-md bg-violet-500/15 px-2 py-0.5 text-[10px] text-violet-300">14</span>}</div>
           {modules.map(m=><button key={m.id} title={collapsed?m.title:undefined} onClick={()=>m.available?setPage("M01"):setPage("Learning paths")} className={`mb-1 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-xs transition ${active===m.id?"bg-violet-500/15 text-violet-200":"text-[#9288a5] hover:bg-white/[.04] hover:text-white"}`}><span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/[.045] text-[9px] font-bold text-violet-300">{m.id}</span>{!collapsed&&<><span className="min-w-0 flex-1 truncate">{m.title}</span>{!m.available&&<LockKeyhole size={11} className="text-[#665c78]"/>}</>}</button>)}
         </div>
-        <div className="border-t border-white/[.07] p-3"><button onClick={()=>setPage("Settings")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#a99fbb] hover:bg-white/[.04]"><Settings2 size={18}/>{!collapsed&&"Settings"}</button><button onClick={()=>setCollapsed(!collapsed)} className="mt-1 hidden w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#a99fbb] hover:bg-white/[.04] lg:flex">{collapsed?<PanelLeftOpen size={18}/>:<><PanelLeftClose size={18}/>Collapse sidebar</>}</button></div>
+        <div className="border-t border-white/[.07] p-3">{role==="admin"&&<button onClick={()=>window.location.assign("/admin")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-violet-200 hover:bg-violet-500/10"><ShieldCheck size={18}/>{!collapsed&&"Admin console"}</button>}<button onClick={()=>setPage("Settings")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#a99fbb] hover:bg-white/[.04]"><Settings2 size={18}/>{!collapsed&&"Settings"}</button><button onClick={()=>setCollapsed(!collapsed)} className="mt-1 hidden w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#a99fbb] hover:bg-white/[.04] lg:flex">{collapsed?<PanelLeftOpen size={18}/>:<><PanelLeftClose size={18}/>Collapse sidebar</>}</button></div>
       </aside>
       <section className={`min-w-0 flex-1 transition-all duration-300 ${collapsed?"lg:ml-[82px]":"lg:ml-[264px]"}`}>
-        <header className="glass sticky top-0 z-20 flex h-[82px] items-center justify-between border-x-0 border-t-0 px-4 md:px-8"><div className="flex min-w-0 items-center gap-3"><button onClick={()=>setMobileNav(true)} className="lg:hidden"><Menu size={20}/></button><div className="min-w-0"><div className="truncate text-xs text-[#8e849f]">RecruitUSS GenAI Academy <span className="px-1 text-violet-400">/</span> {active}</div><div className="mt-1 truncate text-sm font-semibold">{title}</div></div></div><div className="flex items-center gap-2 md:gap-3"><div className="hidden items-center gap-2 rounded-xl border border-white/[.08] bg-white/[.025] px-3 py-2 md:flex"><Search size={15} className="text-[#8e849f]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search modules..." className="w-36 bg-transparent text-xs outline-none placeholder:text-[#716780]"/></div><div className="hidden items-center gap-2 rounded-xl border border-orange-400/15 bg-orange-400/[.07] px-3 py-2 text-xs text-orange-200 sm:flex"><Flame size={15}/> 0 day streak</div><div title={displayName} className="grid h-9 w-9 place-items-center rounded-full border border-violet-300/30 bg-violet-500/20 text-xs font-bold text-violet-100">{displayName.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase()}</div></div></header>
+        <header className="glass sticky top-0 z-20 flex h-[82px] items-center justify-between border-x-0 border-t-0 px-4 md:px-8"><div className="flex min-w-0 items-center gap-3"><button onClick={()=>setMobileNav(true)} className="lg:hidden"><Menu size={20}/></button><div className="min-w-0"><div className="truncate text-xs text-[#8e849f]">RecruitUSS GenAI Academy <span className="px-1 text-violet-400">/</span> {active}</div><div className="mt-1 truncate text-sm font-semibold">{title}</div></div></div><div className="flex items-center gap-2 md:gap-3"><div className="hidden items-center gap-2 rounded-xl border border-white/[.08] bg-white/[.025] px-3 py-2 md:flex"><Search size={15} className="text-[#8e849f]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search modules..." className="w-36 bg-transparent text-xs outline-none placeholder:text-[#716780]"/></div><div className="hidden items-center gap-2 rounded-xl border border-orange-400/15 bg-orange-400/[.07] px-3 py-2 text-xs text-orange-200 sm:flex"><Flame size={15}/> 0 day streak</div>{role==="admin"&&<button onClick={()=>window.location.assign("/admin")} className="hidden items-center gap-1.5 rounded-lg border border-violet-300/20 bg-violet-500/10 px-3 py-2 text-[10px] font-semibold text-violet-200 sm:inline-flex"><ShieldCheck size={13}/> Admin</button>}<div title={displayName} className="grid h-9 w-9 place-items-center rounded-full border border-violet-300/30 bg-violet-500/20 text-xs font-bold text-violet-100">{displayName.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase()}</div><button title="Sign out" aria-label="Sign out" onClick={async()=>{const supabase=createClient();await supabase.auth.signOut();window.location.assign("/login");}} className="rounded-lg border border-white/[.08] p-2 text-[#a99fbb] hover:bg-white/[.05]"><LogOut size={15}/></button></div></header>
         <div className="mx-auto max-w-[1500px] px-5 py-8 md:px-9">{view}<footer className="mt-10 flex flex-col justify-between gap-2 border-t border-white/[.07] py-6 text-[10px] text-[#6f657f] sm:flex-row"><span>© 2026 RecruitUSS GenAI Academy</span><span>Learn deeply · Build intelligently · Engineer the future</span></footer></div>
       </section>
     </div>
