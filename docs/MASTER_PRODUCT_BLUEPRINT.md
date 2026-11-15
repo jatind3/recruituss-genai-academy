@@ -334,3 +334,29 @@ Existing schema also includes profiles, lessons, lesson_progress, submissions, l
 - Routine reversible code changes and non-destructive additive migrations may proceed on the feature branch.
 - Ask the owner before destructive data changes, paid service commitments, irreversible architecture decisions or production release.
 - Mark requirements as Confirmed (explicitly present in source), Implementation decision (chosen to make requirements executable) or Proposed enhancement (not promised by source). Do not silently convert proposals into confirmed requirements.
+
+
+## Appendix A — M01 detailed authoring baseline
+
+The academy-level 14-module plan is supplemented by the uploaded M01 Comprehensive Product Specification v2. M01 has **12 units and 12 sequenced lessons**, not just the ten subtopics already created for U01. The ten existing U01 subtopics remain nested under M01-U01.
+
+| Unit | Lesson | Title | Minutes |
+|---|---|---|---:|
+| M01-U01 | M01-L01 | What Is Artificial Intelligence? | 45 |
+| M01-U02 | M01-L02 | AI, ML, Deep Learning and Generative AI | 50 |
+| M01-U03 | M01-L03 | Data Foundations for AI | 60 |
+| M01-U04 | M01-L04 | Mathematics for Machine Learning | 75 |
+| M01-U05 | M01-L05 | Python and Data Analysis for AI | 90 |
+| M01-U06 | M01-L06 | Data Preparation and Feature Engineering | 90 |
+| M01-U07 | M01-L07 | Machine Learning Paradigms and Algorithms | 100 |
+| M01-U08 | M01-L08 | How Models Learn | 70 |
+| M01-U09 | M01-L09 | Model Evaluation and Experimentation | 80 |
+| M01-U10 | M01-L10 | Deep Learning and Neural Networks | 100 |
+| M01-U11 | M01-L11 | NLP, Embeddings, Attention and Transformers | 100 |
+| M01-U12 | M01-L12 | Responsible AI and Introductory GenAI Build | 120 |
+
+M01 is estimated at 60–75 guided hours plus project practice, subject to pilot validation. Its teaching pattern is concept → visual explanation → worked example → live coding/demo → learner exercise → solution walkthrough → knowledge check → interview questions. Each subtopic needs 3–6 measurable outcomes, a technically correct visual where useful, worked examples, code walkthrough and tested outputs where applicable, misconceptions, recap/glossary, prerequisites and next steps.
+
+M01-specific assets include 18 exercises, 24 starter questions, six hands-on lab specifications, five industry case studies, four M01 assessment components and four M01-specific projects. These M01 projects (M01-P01 through M01-P04) are distinct from the five academy-wide progressive projects (P01–P05); retain the namespace distinction.
+
+**M01 source conflicts to preserve until owner review:** the M01 Assessment Plan weights A01/A02/A03/A04 as 30/30/15/25, while the Assessment Framework proposes unit/practical/final/capstone weights of 20/30/20/30. The M01 Overview suggests an 80% final knowledge threshold, while the Assessment Framework suggests 70% for unit/final assessments. The S01 scenario difficulty rows total 5/12/3 while its coverage target says 5/10/5. Do not silently reconcile these differences. See docs/SOURCE_RECONCILIATION_REGISTER.md.
