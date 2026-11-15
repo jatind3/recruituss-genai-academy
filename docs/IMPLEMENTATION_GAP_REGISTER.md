@@ -136,3 +136,14 @@ Do not add duplicate tables if existing structures can be safely extended. Confi
 ## F. Change-control boundary
 
 Routine feature-branch code changes and non-destructive additive migrations can proceed. Destructive data changes, production promotion, irreversible stack migration or new paid services require owner approval.
+
+
+## G. M01 v2 authoring requirements discovered in workbook audit
+
+The M01 Comprehensive Product Specification v2 adds a 12-unit/12-lesson M01 structure. Current database has one unit and three module_lesson rows for M01; the ten existing subtopics belong to U01 only. The implementation must add the remaining M01 units/lesson mappings without deleting or overwriting existing U01 content.
+
+M01 additional content assets to map into the database: 18 exercises, 24 starter questions, six lab specifications, five industry case studies, four assessment components and four M01-specific projects. The M01 projects must remain separate from the academy-wide P01–P05 project sequence.
+
+The U01/S01 questionnaire has 100 fully populated draft question records. It is not yet in question_bank. Category totals match 30 conceptual, 15 practical, 25 interview, 20 scenarios and 10 GenAI-focused. Scenario difficulty counts are 5/12/3 in the actual rows but 5/10/5 in the target summary; flag for review before approval. Do not publish imported questions automatically.
+
+The M01 assessment sources conflict: one plan weights knowledge/practical/GenAI/project at 30/30/15/25, while another suggests unit/practical/final/capstone at 20/30/20/30; pass thresholds also differ (80% vs 70%). These must be resolved before graded assessment launch. See docs/SOURCE_RECONCILIATION_REGISTER.md.
