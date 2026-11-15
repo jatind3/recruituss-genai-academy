@@ -118,7 +118,7 @@ export default function CurriculumStudio(){
     setSaving(false);
     if(error){setNotice(error.message);return;}
     setSelected({...selected,...patch});setTopics(current=>current.map(t=>t.id===selected.id?{...t,...patch}:t));
-    setNotice(status==="published"?"Published. The lesson is now learner-accessible.":status==="approved"?"Approved. It can now be published.":status==="in_review"?"Submitted for review.":"Draft saved.");
+    setNotice(status==="published"?"Published. The lesson is now learner-accessible.":status==="in_review"?"Submitted for review.":"Draft saved.");
   }
 
   async function review(decision:"approved"|"changes_requested"|"rejected"){
