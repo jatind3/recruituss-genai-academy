@@ -5,7 +5,7 @@ Career-focused, all-in-one GenAI engineering academy.
 ## Product documentation
 
 - [Master Product Blueprint](docs/MASTER_PRODUCT_BLUEPRINT.md) — authoritative product, curriculum, data, UX, security and delivery specification.
-- [Implementation Gap Register](docs/IMPLEMENTATION_GAP_REGISTER.md) — verified current-state inventory, gaps, priorities and acceptance tests.
+- [Implementation Gap Register](docs/IMPLEMENTATION_GAP_REGISTER.md) — verified current-state inventory, gaps, priorities and acceptance tests.\n- [Source Reconciliation Register](docs/SOURCE_RECONCILIATION_REGISTER.md) — maps the uploaded DOCX/XLSX sources, M01 requirements and unresolved conflicts.
 
 ## Application stack
 
