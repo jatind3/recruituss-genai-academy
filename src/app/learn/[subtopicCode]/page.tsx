@@ -12,12 +12,12 @@ export default async function LearningPage({params}:{params:{subtopicCode:string
   if(!topic) notFound();
   const {data:resources}=await supabase.from("learning_resources").select("id,resource_type,title,provider,url,description").eq("subtopic_id",topic.id).eq("status","published").order("position");
   const {data:progress}=await supabase.from("curriculum_progress").select("status").eq("subtopic_id",topic.id).eq("user_id",user.id).maybeSingle();
-  async function markComplete() {
+  const topicId = topic.id;\n  async function markComplete() {
     "use server";
     const client=createClient();
     const {data:{user:current}}=await client.auth.getUser();
     if(!current) redirect("/login");
-    await client.from("curriculum_progress").upsert({user_id:current.id,subtopic_id:topic.id,status:"completed",completed_at:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:"user_id,subtopic_id"});
+    await client.from("curriculum_progress").upsert({user_id:current.id,subtopic_id:topicId,status:"completed",completed_at:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:"user_id,subtopic_id"});
     redirect("/learn/"+params.subtopicCode);
   }
   return <main className="ambient min-h-screen px-5 py-8 md:px-10"><div className="mx-auto max-w-5xl">
