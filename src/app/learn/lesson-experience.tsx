@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, BrainCircuit, CheckCircle2, CircleHelp, Flame, LockKeyhole, Sparkles, Trophy, Zap } from "lucide-react";
 
-type Props = { title:string; code:string; objective:string|null; content:string|null; minutes:number; completed:boolean };
+type Props = { title:string; code:string; objective:string|null; content:string|null; minutes:number; completed:boolean; onComplete:()=>Promise<void> };
 
 type Challenge={title:string;prompt:string;options:{id:string;label:string}[];correct:string;success:string;retry:string};
 const challenges:Record<string,Challenge>={
@@ -20,7 +20,7 @@ const challenges:Record<string,Challenge>={
 "M01-U01-S10":{title:"Design a policy assistant with trusted evidence.",prompt:"An employee assistant must answer questions using internal policy documents. Which design best reduces unsupported answers?",options:[{id:"rag",label:"Retrieve permitted policy passages, ground answers in them and escalate when evidence is insufficient."},{id:"guess",label:"Ask the model to answer from memory."},{id:"open",label:"Give the model unrestricted access to every company system."}],correct:"rag",success:"Correct. Permission-aware retrieval and source-grounded answers improve evidence access. Insufficient evidence should trigger abstention or escalation.",retry:"Consider where answer evidence comes from and how access permissions are enforced."}
 };
 
-export default function LessonExperience({title,code,objective,content,minutes,completed}:Props) {
+export default function LessonExperience({title,code,objective,content,minutes,completed,onComplete}:Props) {
   const [answer,setAnswer]=useState<string|null>(null);
   const [xp,setXp]=useState(completed?100:0);
   const sections=useMemo(()=> {
@@ -63,20 +63,20 @@ export default function LessonExperience({title,code,objective,content,minutes,c
           </motion.section>)}</div>
 
           <motion.section layout className="overflow-hidden rounded-3xl border border-fuchsia-300/20 bg-gradient-to-br from-[#261538] to-[#15101f] p-6 md:p-8">
-            <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-fuchsia-200"><Sparkles size={14}/> Engineering mission · decision lab</div>
+            <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-fuchsia-200"><Sparkles size={14}/> Learning checkpoint · knowledge review</div>
             <h2 className="mt-3 text-xl font-semibold">{challenge.title}</h2>
             <p className="mt-3 text-sm leading-6 text-[#c7bdd2]">{challenge.prompt}</p>
             <div className="mt-5 grid gap-2">
               {challenge.options.map((o,i)=><button key={o.id} onClick={()=>{setAnswer(o.id);if(o.id===challenge.correct)setXp(100);else setXp(20)}} className={`rounded-xl border p-4 text-left text-xs leading-6 transition ${answer===o.id?(o.id===challenge.correct?"border-emerald-300/50 bg-emerald-400/10":"border-rose-300/40 bg-rose-400/[.07]"):"border-white/10 bg-black/10 hover:border-violet-300/40 hover:bg-white/[.04]"}`}><span className="mr-2 font-bold text-violet-200">{String.fromCharCode(65+i)}.</span>{o.label}</button>)}
             </div>
             <AnimatePresence>{answer&&<motion.div initial={{opacity:0,height:0}} animate={{opacity:1,height:"auto"}} exit={{opacity:0,height:0}} className="mt-4 overflow-hidden"><div className={`rounded-xl p-4 text-xs leading-6 ${correct?"bg-emerald-400/10 text-emerald-100":"bg-amber-300/10 text-amber-100"}`}>{correct?"Strong engineering reasoning. The model's decision patterns are learned from examples rather than fully specified as hand-written rules. You earned 100 XP.":"Not quite. Focus on where the decision behaviour comes from: explicitly coded conditions, learned parameters, or randomness. Try again."}</div></motion.div>}</AnimatePresence>
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3"><span className="text-[10px] text-[#9c90ad]">One attempt is not mastery. Explain your reasoning before moving on.</span><button onClick={()=>{setAnswer(null);setXp(completed?100:0)}} className="text-[10px] font-semibold text-violet-200">Reset challenge ↻</button></div>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3"><span className="text-[10px] text-[#9c90ad]">Complete the lesson and pass this checkpoint to unlock the practical lab.</span><button onClick={()=>{setAnswer(null);setXp(completed?100:0)}} className="text-[10px] font-semibold text-violet-200">Reset checkpoint ↻</button></div>{correct&&!completed&&<form action={onComplete} className="mt-4"><button className="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-5 py-3 text-xs font-semibold text-white shadow-lg shadow-violet-950/30 transition hover:-translate-y-0.5 hover:bg-violet-400">Finish learning and unlock lab <ArrowRight size={14}/></button></form>}{completed&&<div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-300/20 bg-emerald-400/10 p-3 text-xs text-emerald-100"><CheckCircle2 size={15}/> Learning checkpoint completed. Practical lab unlocked below.</div>}
           </motion.section>
         </div>
 
         <aside className="space-y-3">
           <div className="rounded-2xl border border-white/[.08] bg-[#15111f]/90 p-5"><div className="flex items-center gap-2 text-xs font-semibold"><Trophy size={15} className="text-amber-200"/> Mission status</div><div className="mt-4 text-3xl font-semibold">{completed?"100%":correct?"80%":"25%"}</div><div className="mt-1 text-[10px] text-[#94899f]">Concept checkpoint progress</div><div className="mt-4 flex items-center gap-2 text-[10px] text-violet-200"><Zap size={13}/> {xp} experience points earned</div></div>
-          <div className="rounded-2xl border border-white/[.08] bg-[#15111f]/90 p-5"><div className="text-xs font-semibold">Your learning route</div><div className="mt-4 space-y-4">{[{name:"Concept briefing",done:true},{name:"Decision lab",done:correct},{name:"Knowledge review",done:false},{name:"Next mission",done:false}].map((x,i)=><div key={x.name} className="flex items-center gap-3 text-xs"><span className={`flex h-6 w-6 items-center justify-center rounded-full ${x.done?"bg-emerald-400/15 text-emerald-200":"bg-white/[.06] text-[#766c83]"}`}>{x.done?<CheckCircle2 size={13}/>:i===2?<CircleHelp size={13}/>:<LockKeyhole size={12}/>}</span><span className={x.done?"text-[#d9d0e5]":"text-[#8c819a]"}>{x.name}</span></div>)}</div></div>
+          <div className="rounded-2xl border border-white/[.08] bg-[#15111f]/90 p-5"><div className="text-xs font-semibold">Your learning route</div><div className="mt-4 space-y-4">{[{name:"Concept briefing",done:true},{name:"Knowledge review",done:correct},{name:"Practical lab",done:completed},{name:"Next mission",done:false}].map((x,i)=><div key={x.name} className="flex items-center gap-3 text-xs"><span className={`flex h-6 w-6 items-center justify-center rounded-full ${x.done?"bg-emerald-400/15 text-emerald-200":"bg-white/[.06] text-[#766c83]"}`}>{x.done?<CheckCircle2 size={13}/>:i===2?<CircleHelp size={13}/>:<LockKeyhole size={12}/>}</span><span className={x.done?"text-[#d9d0e5]":"text-[#8c819a]"}>{x.name}</span></div>)}</div></div>
           <div className="rounded-2xl border border-violet-300/15 bg-violet-500/[.07] p-5"><div className="text-xs font-semibold text-violet-100">Engineer mindset</div><p className="mt-2 text-xs leading-6 text-[#b9aec9]">A good engineer does not ask only, “Can we use AI?” They ask, “Does AI solve this problem better than a simpler, safer system?”</p></div>
         </aside>
       </div>
