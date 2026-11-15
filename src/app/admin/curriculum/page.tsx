@@ -1,0 +1,5 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import CurriculumStudio from "./studio";
+export const dynamic = "force-dynamic";
+export default async function CurriculumPage(){const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).single();if(profile?.role!=="admin")redirect("/");return <main className="ambient min-h-screen px-5 py-8 md:px-10"><div className="mx-auto max-w-[1500px]"><a href="/admin" className="text-xs text-violet-300">← Admin console</a><div className="mb-7 mt-5"><div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-300">Content operations</div><h1 className="mt-2 text-3xl font-semibold">Curriculum Studio</h1><p className="mt-2 text-sm text-[#a99fbb]">Author original lessons, attach curated external resources and publish learning content.</p></div><CurriculumStudio /></div></main>}
