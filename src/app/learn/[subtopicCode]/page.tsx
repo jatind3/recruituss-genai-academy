@@ -12,7 +12,8 @@ export default async function LearningPage({params}:{params:{subtopicCode:string
   if(!topic) notFound();
   const {data:resources}=await supabase.from("learning_resources").select("id,resource_type,title,provider,url,description").eq("subtopic_id",topic.id).eq("status","published").order("position");
   const {data:progress}=await supabase.from("curriculum_progress").select("status").eq("subtopic_id",topic.id).eq("user_id",user.id).maybeSingle();
-  const topicId = topic.id;\n  async function markComplete() {
+  const topicId = topic.id;
+  async function markComplete() {
     "use server";
     const client=createClient();
     const {data:{user:current}}=await client.auth.getUser();
