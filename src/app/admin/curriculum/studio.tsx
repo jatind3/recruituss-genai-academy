@@ -23,6 +23,7 @@ export default function CurriculumStudio(){
   const [loading,setLoading]=useState(true);
   const [saving,setSaving]=useState(false);
   const [notice,setNotice]=useState("");
+  const [reviewComments,setReviewComments]=useState("");
   const [newUnitTitle,setNewUnitTitle]=useState("");
   const [newUnitObjective,setNewUnitObjective]=useState("");
   const [newTopicTitle,setNewTopicTitle]=useState("");
@@ -103,7 +104,7 @@ export default function CurriculumStudio(){
     const row=data as Topic;setTopics(current=>[...current,row]);setSelected(row);setNewTopicTitle("");setNewTopicObjective("");setNotice("Subtopic created as draft.");
   }
 
-  async function save(status:"draft"|"in_review"|"approved"|"published"){
+  async function save(status:"draft"|"in_review"|"published"){
     if(!selected)return;
     if(status!=="draft"&&!selected.lesson_content?.trim()){setNotice("Add lesson content before submitting for review.");return;}
     if(status==="published"&&selected.content_status!=="approved"){setNotice("Approve this lesson before publishing.");return;}
@@ -118,6 +119,19 @@ export default function CurriculumStudio(){
     if(error){setNotice(error.message);return;}
     setSelected({...selected,...patch});setTopics(current=>current.map(t=>t.id===selected.id?{...t,...patch}:t));
     setNotice(status==="published"?"Published. The lesson is now learner-accessible.":status==="approved"?"Approved. It can now be published.":status==="in_review"?"Submitted for review.":"Draft saved.");
+  }
+
+  async function review(decision:"approved"|"changes_requested"|"rejected"){
+    if(!selected||selected.content_status!=="in_review")return;
+    setSaving(true);setNotice("");
+    const {error}=await supabase.rpc("review_curriculum_subtopic",{p_subtopic_id:selected.id,p_decision:decision,p_comments:reviewComments});
+    setSaving(false);
+    if(error){setNotice(error.message);return;}
+    const nextStatus=decision==="approved"?"approved":decision==="changes_requested"?"draft":"archived";
+    setSelected({...selected,content_status:nextStatus});
+    setTopics(current=>current.map(t=>t.id===selected.id?{...t,content_status:nextStatus}:t));
+    setReviewComments("");
+    setNotice(decision==="approved"?"Review recorded: approved.":decision==="changes_requested"?"Review recorded: changes requested.":"Review recorded: rejected and archived.");
   }
 
   async function addResource(){
@@ -176,7 +190,7 @@ export default function CurriculumStudio(){
           <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-white/[.08] pt-5">
             <button disabled={saving} onClick={()=>void save("draft")} className="inline-flex items-center gap-2 rounded-xl border border-white/[.12] px-4 py-3 text-xs font-semibold"><Save size={14}/> Save draft</button>
             <button disabled={saving||!selected.lesson_content?.trim()} onClick={()=>void save("in_review")} className="inline-flex items-center gap-2 rounded-xl border border-amber-300/20 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-100 disabled:opacity-40"><Send size={14}/> Submit for review</button>
-            {selected.content_status==="in_review"&&<button disabled={saving} onClick={()=>void save("approved")} className="inline-flex items-center gap-2 rounded-xl border border-sky-300/20 bg-sky-500/10 px-4 py-3 text-xs font-semibold text-sky-100"><ShieldCheck size={14}/> Approve</button>}
+            {selected.content_status==="in_review"&&<div className="w-full rounded-xl border border-white/[.08] bg-white/[.02] p-3"><label className="mb-2 block text-[10px] font-semibold uppercase tracking-wider text-[#a99fbb]">Reviewer comments</label><textarea value={reviewComments} onChange={e=>setReviewComments(e.target.value)} rows={2} placeholder="Evidence, corrections or review notes" className="w-full rounded-lg border border-white/[.1] bg-black/20 p-3 text-xs outline-none"/><div className="mt-3 flex flex-wrap gap-2"><button disabled={saving} onClick={()=>void review("approved")} className="inline-flex items-center gap-2 rounded-xl border border-sky-300/20 bg-sky-500/10 px-4 py-3 text-xs font-semibold text-sky-100"><ShieldCheck size={14}/> Approve</button><button disabled={saving} onClick={()=>void review("changes_requested")} className="rounded-xl border border-amber-300/20 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-100">Request changes</button><button disabled={saving} onClick={()=>void review("rejected")} className="rounded-xl border border-rose-300/20 bg-rose-500/10 px-4 py-3 text-xs font-semibold text-rose-100">Reject</button></div></div>}
             {selected.content_status==="approved"&&<button disabled={saving} onClick={()=>void save("published")} className="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-4 py-3 text-xs font-semibold text-white disabled:opacity-40"><Sparkles size={14}/> Publish lesson</button>}
             {notice&&<span className="text-xs text-[#b7adc7]">{notice}</span>}
           </div>
