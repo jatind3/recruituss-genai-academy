@@ -147,3 +147,16 @@ M01 additional content assets to map into the database: 18 exercises, 24 starter
 The U01/S01 questionnaire has 100 fully populated draft question records. It is not yet in question_bank. Category totals match 30 conceptual, 15 practical, 25 interview, 20 scenarios and 10 GenAI-focused. Scenario difficulty counts are 5/12/3 in the actual rows but 5/10/5 in the target summary; flag for review before approval. Do not publish imported questions automatically.
 
 The M01 assessment sources conflict: one plan weights knowledge/practical/GenAI/project at 30/30/15/25, while another suggests unit/practical/final/capstone at 20/30/20/30; pass thresholds also differ (80% vs 70%). These must be resolved before graded assessment launch. See docs/SOURCE_RECONCILIATION_REGISTER.md.
+
+
+## H. Milestone 1 implementation update (2026-11-15)
+
+- Consolidated Master Product Blueprint, Source Reconciliation Register and Implementation Gap Register are committed under docs/.
+- Dashboard module catalogue now loads module metadata and publication availability from Supabase; learner completion reads/writes curriculum_progress rather than localStorage-only completion.
+- M01 has been expanded additively to 12 curriculum_units and 12 module_lessons from the M01 v2 workbook. The original three M01 lesson records were snapshotted in module_lesson_versions before alignment. The existing M01-U01 ten subtopics were preserved.
+- Curriculum Studio now selects among all 14 modules, creates units/subtopics and supports draft → in_review → approved → published. A transactional admin review RPC records approval/change/rejection decisions in curriculum_content_reviews.
+- Question Bank Studio route exists at /admin/questions. It stores learner-visible question prompts separately from protected private answer keys, supports authoring/review/publish, and has a draft-only JSON questionnaire importer.
+- Added secure admin RPCs for atomic question+private-answer creation, review decisions and idempotent draft import. RPCs are SECURITY DEFINER with fixed empty search_path, admin checks and authenticated-only execute grants; anon execute was verified false.
+- Latest preview deployment at audit: READY for commit a54224c4cfdcbc98722ec7c7c353159ceb8d799e. Preview only; no production merge/promotion.
+
+**Still outstanding:** question_bank remains empty until the 100-row U01/S01 JSON import is run through the admin UI; review of all M01 lesson content; detailed U02–U12 subtopic authoring; full question/lab/scenario banks; project learner workspace and submissions; persistent assessment attempts, XP ledger and skill mastery; E2E/RLS/accessibility/performance tests. The import JSON must remain draft-only until reviewed.
