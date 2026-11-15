@@ -1,0 +1,138 @@
+# RecruitUSS GenAI Academy — Implementation Gap Register
+
+**Baseline:** Master Product Blueprint v1.0  
+**Audit date:** 2026-11-15  
+**Repository branch:** feature/academy-auth-admin  
+**Status:** Audit findings; no production release authorized.
+
+Status meanings:
+- **Exists:** verified in repository/database.
+- **Partial:** a foundation exists, but acceptance criteria are not met.
+- **Missing:** no implementation/data was found in this audit.
+- **Verify:** code or policy exists but end-to-end behaviour has not been proven.
+
+## A. Verified baseline
+
+| Capability | Evidence | Status |
+|---|---|---|
+| 14-module catalogue data | 14 rows in public.modules | Exists |
+| 42 lesson records | 42 rows in public.module_lessons | Exists |
+| 8 technology tracks | 8 rows in public.technology_tracks | Exists |
+| 5 project records | 5 rows in public.projects | Exists |
+| M01 Unit 01 content structure | 1 unit, 10 subtopics | Partial |
+| Lesson prose | Ten M01-U01 subtopic drafts saved | Partial |
+| Exercise records | 3 curriculum_exercises rows | Partial |
+| Question bank | 0 question_bank rows | Missing content |
+| Learner progress | curriculum_progress table exists, 0 rows | Partial |
+| Learning resources | table exists, 0 rows | Missing content |
+| Authentication | Supabase SSR login/callback/middleware code exists | Verify E2E |
+| Admin/team | admin console and Edge Function exist | Verify E2E |
+| Admin curriculum editor | one subtopic editor for current Unit 01 | Partial |
+| Student Learning Studio | published-topic catalogue and lesson route | Partial |
+| Animated lesson | Framer Motion lesson component exists | Partial |
+| Assessment attempt history | no dedicated attempt/result workflow verified | Missing |
+| Persistent XP/streak/skill evidence | no authoritative records verified | Missing |
+| Project milestones | JSON milestone field exists on projects; relational workflow not verified | Partial |
+| Submission review | submissions table and basic RLS exist | Partial |
+| Content approval workflow | review-related tables exist; complete approval state machine not verified | Partial |
+| Workbook import | import batch exists; full workbook sheet/question ingestion not completed | Partial |
+
+## B. Priority gaps
+
+### P0 — Data integrity and secure foundations
+1. Reconcile duplicated/overlapping legacy and current application code. The repository contains a root Next.js application and a nested legacy Vite application. Confirm the Vercel root directory/build target and document which is authoritative.
+2. Review every RLS policy for least privilege, duplicate permissive policies and private answer isolation. Existing policies are present, but this audit is not a penetration test.
+3. Ensure lesson publication is atomic and consistent: a subtopic must not become visible unless its parent unit/module and required dependencies are published.
+4. Ensure learner progress and assessment results are server-authoritative; never trust browser-supplied XP, scores or completion claims.
+5. Verify Supabase Auth redirect allowlist and invite flow against preview and production hostnames.
+6. Confirm no service-role key or privileged secret exists in client bundles or Git history.
+
+### P1 — Curriculum and content authoring
+1. Replace hard-coded module availability/navigation with database-driven module, unit and lesson records.
+2. Expand Curriculum Studio to author all modules, units and lesson records—not only the ten M01 Unit 01 subtopics.
+3. Add authoring for objectives, prerequisites, worked examples, diagrams/assets, common mistakes, mastery criteria, version and review status.
+4. Implement question, exercise/lab, scenario, rubric, project and technology-map editors.
+5. Add import validation, duplicate-ID checks, foreign-key checks and discrepancy reporting.
+6. Preserve the workbook's 100-row S01 authoring template as a source artifact; do not mistake empty/draft slots for approved questions.
+
+### P1 — Learner experience and assessment
+1. Dynamic module → unit → lesson navigation.
+2. Topic-specific interactive checkpoints with question data stored in the database.
+3. Server-side assessment attempt creation, answer validation, scoring and feedback.
+4. Versioned submissions with immutable attempt history and reviewer feedback.
+5. Practical labs with starter assets, test cases, hints and evidence submission.
+6. Evidence-based mastery criteria per lesson/module and track.
+
+### P2 — Projects and career pathways
+1. Normalize project milestones, dependencies, deliverables, tests and evidence.
+2. Build learner project workspaces and submission versioning.
+3. Link the five projects to curriculum modules, technology tracks and rubrics.
+4. Build four career pathways on top of the shared curriculum.
+5. Add skill matrix and portfolio evidence.
+
+### P2 — Engagement and platform quality
+1. Persist XP, badges, streaks and achievements only after qualifying evidence.
+2. Add animation preferences/reduced-motion support and avoid reward loops that incentivize shallow clicking.
+3. Implement empty/loading/error/success states for every major route.
+4. Add responsive, accessibility, performance and browser QA.
+5. Add operational monitoring, deployment/rollback documentation and incident response.
+
+## C. Required database design review before additive migrations
+
+Review existing entities before creating anything new:
+- curriculum_units, curriculum_subtopics, module_lessons, modules
+- question_bank, question_bank_private, curriculum_exercises
+- lesson_quiz_questions, lesson_scenarios, lesson_objectives
+- module_assessment_rubrics, reference_solutions
+- curriculum_workbook_sheets, curriculum_import_batches, curriculum_content_reviews
+- learning_resources, curriculum_progress
+- projects, submissions, technology_tracks, profiles, lesson_progress
+
+Likely additions to assess (not yet approved as schema changes):
+- curriculum_content_versions / publication history
+- content_links (or equivalent normalized link map)
+- assessment_attempts and assessment_attempt_answers
+- rubric_results / criterion-level feedback
+- project_milestones and project_milestone_dependencies
+- technology_track_mappings
+- submission_versions / reviewer assignments
+- learner_skill_evidence and learner_skill_mastery
+- achievement_events / XP ledger (append-only, evidence-linked)
+- audit events for sensitive admin operations
+
+Do not add duplicate tables if existing structures can be safely extended. Confirm keys, check constraints, indexes, RLS, grants and ownership before any migration.
+
+## D. Acceptance test matrix
+
+| ID | Test | Pass condition |
+|---|---|---|
+| SEC-01 | Learner reads another learner's progress | Denied |
+| SEC-02 | Learner reads private reference answer | Denied |
+| SEC-03 | Non-admin edits curriculum | Denied |
+| SEC-04 | Browser submits forged XP/score | Server rejects or ignores client claim |
+| AUTH-01 | Invite learner, confirm email, sign in | User receives learner role only |
+| AUTH-02 | Suspended user signs in/accesses protected route | Access blocked |
+| CUR-01 | Admin authors a draft in any module | Draft persists and is not learner-visible |
+| CUR-02 | Content passes review and is published | Only approved content becomes visible |
+| CUR-03 | Retire published content | New learners cannot access it; historical attempts remain |
+| ASMT-01 | Learner submits a valid assessment attempt | Attempt and result persist server-side |
+| ASMT-02 | Learner requests answer key | No private answer data in response or browser payload |
+| LAB-01 | Lab submission fails a test | Detailed feedback is saved; mastery not awarded |
+| PROJ-01 | Learner submits milestone evidence | Versioned submission is visible to its owner and authorized reviewer |
+| PROG-01 | Learner completes lesson and signs in again | Progress remains consistent across sessions |
+| DEP-01 | Feature branch build/typecheck | Both pass before PR is considered ready |
+
+## E. Immediate next execution sequence
+
+1. Resolve the active app/root-directory ambiguity and verify current branch head.
+2. Finish a route/page inventory and requirement-to-route mapping.
+3. Inspect full schema, constraints, triggers, RLS, Edge Functions and auth settings.
+4. Design additive schema changes only after mapping existing tables.
+5. Implement database-driven curriculum and generalized admin authoring.
+6. Implement server-authoritative assessments, attempts and mastery.
+7. Implement project milestones/submissions and technology mapping.
+8. Validate with test matrix before merging or production promotion.
+
+## F. Change-control boundary
+
+Routine feature-branch code changes and non-destructive additive migrations can proceed. Destructive data changes, production promotion, irreversible stack migration or new paid services require owner approval.
