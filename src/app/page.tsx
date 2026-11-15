@@ -77,7 +77,7 @@ const unitConcepts = [
 ];
 
 const navGroups: {label:string;items:NavItem[]}[] = [
-  {label:"LEARN",items:[{label:"Overview",Icon:LayoutDashboard},{label:"Learning paths",Icon:Compass},{label:"My learning",Icon:BookOpen},{label:"Practice lab",Icon:Code2}]},
+  {label:"LEARN",items:[{label:"Overview",Icon:LayoutDashboard},{label:"Learning paths",Icon:Compass},{label:"My learning",Icon:BookOpen},{label:"Practice lab",Icon:Code2},{label:"Learning Studio",Icon:BookMarked}]},
   {label:"PROGRESS",items:[{label:"Achievements",Icon:Trophy},{label:"Skill progress",Icon:Activity},{label:"Leaderboard",Icon:Users}]}
 ];
 
@@ -137,7 +137,7 @@ export default function Home() {
   const filtered = useMemo(()=>modules.filter(m=>(m.id+" "+m.title+" "+m.description).toLowerCase().includes(query.toLowerCase())),[query]);
   const completedCount=completed.length;
   const progress=Math.round((completedCount/units.length)*100);
-  const setPage=(label:string)=>{setActive(label);setSelectedUnit(null);setMobileNav(false);window.scrollTo({top:0,behavior:"smooth"});};
+  const setPage=(label:string)=>{if(label==="Learning Studio"){window.location.assign("/learn");return;}setActive(label);setSelectedUnit(null);setMobileNav(false);window.scrollTo({top:0,behavior:"smooth"});};
   const openModule=()=>{setPage("M01");};
   const toggleUnit=(id:string)=>setCompleted(current=>current.includes(id)?current.filter(x=>x!==id):[...current,id]);
 
