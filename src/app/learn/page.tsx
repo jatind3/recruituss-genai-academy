@@ -1,9 +1,12 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import LearningStudioView from "./learning-studio-view";
 export const dynamic="force-dynamic";
 export default async function LearningStudioPage(){
- const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
+ const supabase=createClient();
+ const {data:{user}}=await supabase.auth.getUser();
+ if(!user)redirect("/login");
  const {data:topics,error}=await supabase.from("curriculum_subtopics").select("id,subtopic_code,title,learning_objective,estimated_minutes,module_lessons!inner(title,modules!inner(module_code,title))").eq("content_status","published").order("position");
- return <main className="ambient min-h-screen px-5 py-8 md:px-10"><div className="mx-auto max-w-6xl"><Link href="/" className="text-xs text-violet-300">← Academy dashboard</Link><div className="mb-8 mt-6"><div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-300">Student workspace</div><h1 className="mt-2 text-3xl font-semibold">Learning Studio</h1><p className="mt-2 text-sm text-[#a99fbb]">Published lessons, curated resources and practical learning activities.</p></div>{error?<p className="text-sm text-rose-300">Unable to load lessons: {error.message}</p>:!topics?.length?<div className="glass rounded-2xl p-8"><h2 className="text-lg font-semibold">Your courses are being prepared</h2><p className="mt-2 text-sm text-[#a99fbb]">Lessons appear here after an academy administrator reviews and publishes them.</p></div>:<div className="grid gap-3 md:grid-cols-2">{topics.map((t:any)=><Link key={t.id} href={"/learn/"+t.subtopic_code} className="glass rounded-2xl p-5 transition hover:-translate-y-1 hover:border-violet-300/30"><div className="text-[10px] font-bold tracking-wider text-violet-300">{t.module_lessons.modules.module_code} · {t.subtopic_code}</div><h2 className="mt-2 text-base font-semibold">{t.title}</h2><p className="mt-2 text-xs leading-5 text-[#9d92b0]">{t.learning_objective}</p><div className="mt-4 flex items-center justify-between border-t border-white/[.07] pt-3 text-[10px] text-[#958aa7]"><span>{t.module_lessons.modules.title}</span><span>{t.estimated_minutes} min · Start lesson →</span></div></Link>)}</div>}</div></main>;
+ if(error)return <main className="ambient min-h-screen px-5 py-10"><div className="glass mx-auto max-w-3xl rounded-2xl p-8"><h1 className="text-xl font-semibold">Learning Studio</h1><p className="mt-3 text-sm text-rose-300">Unable to load lessons: {error.message}</p></div></main>;
+ return <LearningStudioView topics={(topics||[]) as any}/>;
 }
