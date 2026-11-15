@@ -17,18 +17,18 @@ type NavItem = { label: string; Icon: LucideIcon };
 type Unit = { id:string; code:string; title:string; objective:string; coverage:string; status:string; };
 
 const moduleSeed: Module[] = [
-  {id:"M01",title:"AI, Machine Learning and Deep Learning Foundations",description:"Build a clear foundation in AI and implement your first ML workflows.",units:12,level:"Foundations",available:true},
+  {id:"M01",title:"AI, Machine Learning and Deep Learning Foundations",description:"Build a clear foundation in AI and implement your first ML workflows.",units:3,level:"Foundations",available:false},
   {id:"M02",title:"LLMs and Prompt Engineering",description:"Understand language models and design reliable prompts.",units:0,level:"Foundations",available:false},
   {id:"M03",title:"Python, APIs and LLM Integration",description:"Connect applications to models using Python and APIs.",units:0,level:"Foundations",available:false},
-  {id:"M04",title:"Embeddings, Vector Databases and Search",description:"Turn information into searchable semantic representations.",units:0,level:"Application",available:false},
+  {id:"M04",title:"Embeddings, Vector Databases and Search",description:"Turn information into searchable semantic representations.",units:0,level:"Application Engineering",available:false},
   {id:"M05",title:"Retrieval-Augmented Generation (RAG)",description:"Build grounded generation systems over trusted knowledge.",units:0,level:"Application",available:false},
   {id:"M06",title:"Agents and Workflow Orchestration",description:"Coordinate tools, state and multi-step AI workflows.",units:0,level:"Application",available:false},
   {id:"M07",title:"Evaluation, RAGAS and Observability",description:"Measure quality, trace behavior and improve reliability.",units:0,level:"Application",available:false},
-  {id:"M08",title:"Advanced RAG and Knowledge Systems",description:"Design advanced retrieval and knowledge architectures.",units:0,level:"Advanced",available:false},
+  {id:"M08",title:"Advanced RAG and Knowledge Systems",description:"Design advanced retrieval and knowledge architectures.",units:0,level:"Advanced Systems",available:false},
   {id:"M09",title:"Fine-Tuning and Model Adaptation",description:"Adapt foundation models to domain-specific needs.",units:0,level:"Advanced",available:false},
   {id:"M10",title:"Multimodal GenAI",description:"Work with models that understand and generate across modalities.",units:0,level:"Advanced",available:false},
   {id:"M11",title:"Advanced Agent Systems",description:"Engineer robust agentic systems and collaborative workflows.",units:0,level:"Advanced",available:false},
-  {id:"M12",title:"Production GenAI Architecture",description:"Design scalable, secure production GenAI platforms.",units:0,level:"Production",available:false},
+  {id:"M12",title:"Production GenAI Architecture",description:"Design scalable, secure production GenAI platforms.",units:0,level:"Production Engineering",available:false},
   {id:"M13",title:"AI Security, Governance and Responsible AI",description:"Manage risk, privacy, safety and responsible deployment.",units:0,level:"Production",available:false},
   {id:"M14",title:"GenAI Operations and Cost Optimization",description:"Monitor, optimize and operate GenAI systems efficiently.",units:0,level:"Production",available:false}
 ];
@@ -162,15 +162,6 @@ export default function Home() {
   const progress=Math.round((completedCount/units.length)*100);
   const setPage=(label:string)=>{if(label==="Learning Studio"){window.location.assign("/learn");return;}setActive(label);setSelectedUnit(null);setMobileNav(false);window.scrollTo({top:0,behavior:"smooth"});};
   const openModule=()=>{setPage("M01");};
-  const toggleUnit=async(code:string)=>{
-    const unit=units.find(x=>x.code===code);
-    if(!unit?.id) return;
-    const isDone=completed.includes(code);
-    const supabase=createClient();
-    const {error}=await supabase.from("curriculum_progress").upsert({user_id:(await supabase.auth.getUser()).data.user?.id,subtopic_id:unit.id,status:isDone?"in_progress":"completed",completed_at:isDone?null:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:"user_id,subtopic_id"});
-    if(!error) setCompleted(current=>isDone?current.filter(x=>x!==code):[...current,code]);
-  };
-
   const renderModuleCards=(list:Module[])=>(
     <div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
       {list.map((m,i)=><motion.article key={m.id} initial={{opacity:0,y:10}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.035}} className={`group rounded-2xl border p-5 transition duration-300 ${m.available?"border-violet-400/25 bg-gradient-to-br from-[#211832] to-[#151120] shadow-[0_8px_35px_rgba(91,33,182,.09)] hover:-translate-y-1 hover:border-violet-300/50":"border-white/[.07] bg-[#151120]/75"}`}>
@@ -189,10 +180,10 @@ export default function Home() {
       <p className="mt-4 max-w-xl text-sm leading-6 text-[#b8aec9]">Learn deeply. Build intelligently. Engineer the future. Follow a structured path from AI foundations to production-grade GenAI systems.</p>
       <button onClick={()=>setPage("Learning paths")} className="mt-7 inline-flex items-center gap-2 rounded-xl bg-violet-500 px-5 py-3 text-xs font-bold text-white shadow-lg shadow-violet-950/50 transition hover:-translate-y-0.5 hover:bg-violet-400">Explore curriculum <ArrowUpRight size={15}/></button>
     </div>
-    <div className="relative mt-9 grid max-w-2xl grid-cols-3 gap-3 border-t border-white/[.08] pt-5">{[["14","Learning modules"],["4","Progressive levels"],["01","First module ready"]].map(([v,l])=><div key={l}><div className="text-2xl font-semibold">{v}</div><div className="mt-1 text-[10px] text-[#9d92b0]">{l}</div></div>)}</div>
+    <div className="relative mt-9 grid max-w-2xl grid-cols-3 gap-3 border-t border-white/[.08] pt-5">{[["14","Learning modules"],["4","Progressive levels"],["14","Modules mapped"]].map(([v,l])=><div key={l}><div className="text-2xl font-semibold">{v}</div><div className="mt-1 text-[10px] text-[#9d92b0]">{l}</div></div>)}</div>
   </motion.div>
   <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    {[{label:"Learning progress",value:`${progress}%`,sub:`${completedCount} of 10 M01 subtopics completed`,Icon:Target},{label:"Modules available",value:"01 / 14",sub:"M01 · Foundations",Icon:BookOpen},{label:"Skills to master",value:"14 domains",sub:"From fundamentals to production",Icon:Zap},{label:"Achievements",value:`${completedCount>0?1:0} earned`,sub:"Milestones track real progress",Icon:Award}].map((s,i)=><motion.div key={s.label} initial={{opacity:0,y:10}} animate={{opacity:1,y:0}} transition={{delay:i*.06}} className="glass rounded-2xl p-5 transition hover:-translate-y-1 hover:border-violet-300/25"><div className="flex items-center justify-between"><span className="text-xs text-[#a99fbb]">{s.label}</span><s.Icon size={17} className="text-violet-300"/></div><div className="mt-4 text-xl font-semibold">{s.value}</div><div className="mt-1 text-[11px] text-[#827891]">{s.sub}</div></motion.div>)}
+    {[{label:"Learning progress",value:`${progress}%`,sub:`${completedCount} of ${units.length} M01 subtopics completed`,Icon:Target},{label:"Modules available",value:`${modules.filter(m=>m.available).length} / 14`,sub:"Published and learner-accessible modules",Icon:BookOpen},{label:"Skills to master",value:"14 domains",sub:"From fundamentals to production",Icon:Zap},{label:"Achievements",value:`${completedCount>0?1:0} earned`,sub:"Milestones track real progress",Icon:Award}].map((s,i)=><motion.div key={s.label} initial={{opacity:0,y:10}} animate={{opacity:1,y:0}} transition={{delay:i*.06}} className="glass rounded-2xl p-5 transition hover:-translate-y-1 hover:border-violet-300/25"><div className="flex items-center justify-between"><span className="text-xs text-[#a99fbb]">{s.label}</span><s.Icon size={17} className="text-violet-300"/></div><div className="mt-4 text-xl font-semibold">{s.value}</div><div className="mt-1 text-[11px] text-[#827891]">{s.sub}</div></motion.div>)}
   </div>
   <div className="mb-5 flex items-end justify-between gap-4"><div><div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-300">Your learning journey</div><h2 className="mt-2 text-2xl font-semibold tracking-tight">Explore the curriculum</h2><p className="mt-1 text-xs text-[#948aa5]">A structured progression from first principles to production expertise.</p></div><button onClick={()=>setPage("Learning paths")} className="text-[10px] font-semibold text-violet-300 hover:text-violet-200">View all modules <ArrowRight size={12} className="ml-1 inline"/></button></div>
   <div className="space-y-7">{levels.map(level=>{const group=modules.filter(m=>m.level===level.key);return <div key={level.key}><div className="mb-3 flex items-center justify-between"><div><div className="text-sm font-semibold">{level.name}</div><div className="mt-1 text-[11px] text-[#857b98]">{level.desc}</div></div><span className="text-[10px] font-medium text-[#786d8e]">{level.range}</span></div>{renderModuleCards(group)}</div>})}</div>
