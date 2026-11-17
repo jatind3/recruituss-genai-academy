@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Award, BadgeCheck, BriefcaseBusiness, Code2, Database, ShieldCheck, Sparkles, Target } from "lucide-react";
+import { Award, BadgeCheck, ShieldCheck, Sparkles, Target } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
