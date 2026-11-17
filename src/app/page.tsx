@@ -8,7 +8,7 @@ import {
   Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Code2, Compass,
   Cpu, Flame, GraduationCap, LayoutDashboard, LockKeyhole, Menu, PanelLeftClose,
   PanelLeftOpen, Play, Search, Settings2, Sparkles, Target, Trophy, Users, Zap,
-  X, BookMarked, Clock3, ListChecks, Lightbulb, ShieldCheck, BarChart3, LogOut
+  X, BookMarked, Clock3, ListChecks, Lightbulb, ShieldCheck, BarChart3, LogOut, Globe2
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -78,7 +78,7 @@ const unitConcepts = [
 ];
 
 const navGroups: {label:string;items:NavItem[]}[] = [
-  {label:"LEARN",items:[{label:"Overview",Icon:LayoutDashboard},{label:"Learning paths",Icon:Compass},{label:"My learning",Icon:BookOpen},{label:"Practice lab",Icon:Code2},{label:"Learning Studio",Icon:BookMarked}]},
+  {label:"LEARN",items:[{label:"Overview",Icon:LayoutDashboard},{label:"Learning paths",Icon:Compass},{label:"Learning Worlds",Icon:Globe2},{label:"My learning",Icon:BookOpen},{label:"Practice lab",Icon:Code2},{label:"Learning Studio",Icon:BookMarked}]},
   {label:"PROGRESS",items:[{label:"Achievements",Icon:Trophy},{label:"Skill progress",Icon:Activity},{label:"Leaderboard",Icon:Users}]}
 ];
 
@@ -160,7 +160,7 @@ export default function Home() {
   const filtered = useMemo(()=>modules.filter(m=>(m.id+" "+m.title+" "+m.description).toLowerCase().includes(query.toLowerCase())),[query]);
   const completedCount=completed.length;
   const progress=Math.round((completedCount/units.length)*100);
-  const setPage=(label:string)=>{if(label==="Learning Studio"){window.location.assign("/learn");return;}setActive(label);setSelectedUnit(null);setMobileNav(false);window.scrollTo({top:0,behavior:"smooth"});};
+  const setPage=(label:string)=>{if(label==="Learning Worlds"){window.location.assign("/worlds");return;}if(label==="Learning Studio"){window.location.assign("/learn");return;}setActive(label);setSelectedUnit(null);setMobileNav(false);window.scrollTo({top:0,behavior:"smooth"});};
   const openModule=()=>{setPage("M01");};
   const renderModuleCards=(list:Module[])=>(
     <div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
