@@ -98,6 +98,7 @@ export default function Home() {
   const [modules,setModules] = useState<Module[]>(moduleSeed);
   const [units,setUnits] = useState<Unit[]>(unitSeed.map((title,i)=>({id:"",code:`M01-U01-S${String(i+1).padStart(2,"0")}`,title,objective:unitObjectives[i],coverage:unitConcepts[i],status:"draft"})));
   const [completed,setCompleted] = useState<string[]>([]);
+  const [skillMastery,setSkillMastery] = useState<{skill_code:string;skill_name:string;mastery_score:number;mastery_level:string;evidence_count:number;next_recommendation:string|null}[]>([]);
   const [selectedUnit,setSelectedUnit] = useState<number|null>(null);
   const [showAnswer,setShowAnswer] = useState(false);
   const [displayName,setDisplayName] = useState("Jatin Dixit");
@@ -122,12 +123,14 @@ export default function Home() {
       if (profile?.full_name) setDisplayName(profile.full_name);
       if (profile?.role === "admin") setRole("admin");
 
-      const [{data:moduleRows},{data:lessonRows},{data:topicRows}] = await Promise.all([
+      const [{data:moduleRows},{data:lessonRows},{data:topicRows},{data:masteryRows}] = await Promise.all([
         supabase.from("modules").select("id,module_code,title,description,level_name,published,position").order("position"),
         supabase.from("module_lessons").select("id,module_id"),
-        supabase.from("curriculum_subtopics").select("id,subtopic_code,title,learning_objective,coverage,content_status,module_lesson_id").order("position")
+        supabase.from("curriculum_subtopics").select("id,subtopic_code,title,learning_objective,coverage,content_status,module_lesson_id").order("position"),
+        supabase.from("learner_skill_mastery").select("skill_code,skill_name,mastery_score,mastery_level,evidence_count,next_recommendation").eq("user_id",user.id)
       ]);
       if (!active) return;
+      setSkillMastery((masteryRows||[]) as any[]);
       const lessons=lessonRows||[];
       const topics=topicRows||[];
       const topicByLesson=new Map<string,typeof topics>();
@@ -199,7 +202,7 @@ export default function Home() {
 
   const renderAchievements=()=> <><SectionTitle eyebrow="Milestones" title="Achievements" description="Recognition is earned through completed learning and demonstrated skills."/><div className="grid gap-4 md:grid-cols-2"><div className="glass rounded-2xl p-5"><div className="grid h-12 w-12 place-items-center rounded-xl bg-violet-500/15 text-violet-200"><Award size={23}/></div><h3 className="mt-4 text-sm font-semibold">First steps</h3><p className="mt-2 text-xs text-[#948aa5]">Complete your first learning unit.</p><div className="mt-4 text-[10px] text-violet-300">{completedCount>0?"Earned":"Locked · Complete one unit"}</div></div><div className="glass rounded-2xl p-5"><div className="grid h-12 w-12 place-items-center rounded-xl bg-white/[.05] text-[#81768f]"><Flame size={23}/></div><h3 className="mt-4 text-sm font-semibold">Consistent learner</h3><p className="mt-2 text-xs text-[#948aa5]">Build a learning streak across multiple days.</p><div className="mt-4 text-[10px] text-[#81768f]">Not yet available · Requires activity tracking</div></div></div></>;
 
-  const renderSkills=()=> <><SectionTitle eyebrow="Capability map" title="Skill progress" description="Track the knowledge domains covered by the academy. Skill scores will be based on assessment evidence, not page visits."/><div className="glass rounded-2xl p-5"><div className="mb-4 text-sm font-semibold">Curriculum domains</div>{["AI foundations","Machine learning","Deep learning","Python and APIs","Embeddings and search","RAG systems","AI agents","Evaluation and observability","Production architecture","AI security and governance"].map((s,i)=><div key={s} className="flex items-center gap-3 border-t border-white/[.06] py-3"><span className="w-8 text-[10px] text-violet-300">0{i+1}</span><span className="flex-1 text-xs">{s}</span><span className="rounded-full bg-white/[.04] px-2.5 py-1 text-[9px] text-[#857b98]">Not assessed</span></div>)}</div></>;
+  const renderSkills=()=> <><SectionTitle eyebrow="Capability map" title="Skill progress" description="Mastery is calculated from reviewed challenge and job-simulation evidence—not page visits."/><div className="glass rounded-2xl p-5"><div className="mb-4 text-sm font-semibold">Verified capability domains</div>{[{code:"sql_foundations",name:"SQL Foundations"},{code:"sql_relationships",name:"SQL Relationships"},{code:"sql_data_analysis",name:"SQL Data Analysis"},{code:"sql_reconciliation",name:"SQL Reconciliation & Debugging"}].map((domain,i)=>{const item=skillMastery.find(x=>x.skill_code===domain.code);const score=Number(item?.mastery_score||0);return <div key={domain.code} className="border-t border-white/[.06] py-4"><div className="flex items-center gap-3"><span className="w-8 text-[10px] text-violet-300">0{i+1}</span><span className="flex-1 text-xs font-medium">{domain.name}</span><span className="rounded-full bg-white/[.04] px-2.5 py-1 text-[9px] text-[#a99fbb]">{item?item.mastery_level.replace("_"," "):"Not assessed"}</span><span className="w-12 text-right text-[10px] tabular-nums text-violet-200">{item?score+"%":"—"}</span></div><div className="ml-11 mt-2 h-1.5 overflow-hidden rounded-full bg-white/[.06]"><div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-400" style={{width:score+"%"}}/></div>{item?.next_recommendation&&<p className="ml-11 mt-2 text-[10px] leading-5 text-[#857b98]">Next: {item.next_recommendation}</p>}{item&&<p className="ml-11 mt-1 text-[9px] text-[#6f657f]">{item.evidence_count} graded evidence item(s)</p>}</div>})}</div><p className="mt-3 text-[10px] text-[#857b98]">Scores appear after an administrator reviews and grades a submitted learning-world attempt.</p></>;
 
   const renderLeaderboard=()=> <><SectionTitle eyebrow="Community" title="Leaderboard" description="Compare learning milestones with your cohort once team accounts and verified activity are connected."/><EmptyState icon={Users} title="Cohort leaderboard is not connected yet" description="Rankings will appear after learner accounts, cohort membership and shared progress tracking are connected to the academy database. No sample rankings are being shown as real data."/></>;
 
