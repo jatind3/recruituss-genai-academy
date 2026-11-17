@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Award, BriefcaseBusiness, Check, ChevronRight, Database, GitBranch, Globe2, Lightbulb, LockKeyhole, Play, RefreshCw, Send, ShieldCheck, Sparkles, Target, Terminal, Workflow } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -41,6 +41,8 @@ export default function LearningWorldsPage() {
  const [notice,setNotice]=useState("");
  const [saving,setSaving]=useState(false);
  const [count,setCount]=useState(0);
+ const [adaptiveReason,setAdaptiveReason]=useState("Foundation is the default until reviewed evidence is available.");
+ useEffect(()=>{let alive=true;async function recommend(){const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return;const {data}=await supabase.from("learner_skill_mastery").select("mastery_score,evidence_count").eq("user_id",user.id);if(!alive)return;const items=data||[];const evidence=items.reduce((n,x)=>n+Number(x.evidence_count||0),0);const avg=items.length?items.reduce((n,x)=>n+Number(x.mastery_score||0),0)/items.length:0;if(evidence>=3&&avg>=80){setDifficulty("expert");setAdaptiveReason("Expert recommended from "+evidence+" graded evidence items (average mastery "+Math.round(avg)+"%).");}else{setDifficulty("foundation");setAdaptiveReason("Foundation recommended. "+evidence+" graded evidence item(s) recorded; expert mode unlocks as mastery evidence grows.");}}void recommend();return()=>{alive=false;};},[]);
  const selected=worlds.find(w=>w.code===world)!;
  const selectedConcept=concepts.find(c=>c.id===concept)!;
  const filtered=useMemo(()=>rows.filter(r=>filter==="All"||r.status===filter),[filter]);
