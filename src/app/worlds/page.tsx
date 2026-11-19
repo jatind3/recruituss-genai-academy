@@ -78,13 +78,13 @@ export default function LearningWorldsPage() {
  }
  function submitChallenge(){if(!answer)return;setSubmitted(true);void save("challenge_arena","SQL-CH-001",{question:"Orders to customers relationship",answer,localFeedback:correct?"correct":"review"});}
  function reviewIncidentSql(){
-  const q=sqlQuery.toLowerCase().replace(/\\s+/g," ");
+  const q=sqlQuery.toLowerCase().replace(/\s+/g," ");
   const checks=[
-   {name:"Join uses the order key",ok:/join\\s+order_items\\s+\\w*\\s*on\\s+\\w+\\.order_id\\s*=\\s*\\w+\\.order_id/.test(q),detail:"Join order_items to orders on order_id to preserve the business relationship."},
-   {name:"Revenue is aggregated from line grain",ok:/sum\\s*\\(\\s*\\w+\\.line_total\\s*\\)/.test(q),detail:"Sum line-level amounts rather than repeating an order-level total after a one-to-many join."},
-   {name:"Cancelled and returned orders are excluded",ok:/status\\s+not\\s+in\\s*\\([^)]*cancelled[^)]*returned|status\\s*<>\\s*['"]cancelled['"]/.test(q)&&/returned/.test(q),detail:"Apply the agreed status exclusions before aggregating revenue."},
+   {name:"Join uses the order key",ok:/join\s+order_items\s+\w*\s*on\s+\w+\.order_id\s*=\s*\w+\.order_id/.test(q),detail:"Join order_items to orders on order_id to preserve the business relationship."},
+   {name:"Revenue is aggregated from line grain",ok:/sum\s*\(\s*\w+\.line_total\s*\)/.test(q),detail:"Sum line-level amounts rather than repeating an order-level total after a one-to-many join."},
+   {name:"Cancelled and returned orders are excluded",ok:/status\s+not\s+in\s*\([^)]*cancelled[^)]*returned|status\s*<>\s*['"]cancelled['"]/.test(q)&&/returned/.test(q),detail:"Apply the agreed status exclusions before aggregating revenue."},
    {name:"Invoice posting date is bounded",ok:/invoice_posting_date/.test(q)&&/(>=|between)/.test(q)&&/(<|<=|between)/.test(q),detail:"Use the finance posting date and a bounded reporting period."},
-   {name:"Aggregation grain is explicit",ok:/group\\s+by\\s+[^;]*order_id/.test(q),detail:"Declare the grain explicitly so each order is represented once in the result."}
+   {name:"Aggregation grain is explicit",ok:/group\s+by\s+[^;]*order_id/.test(q),detail:"Declare the grain explicitly so each order is represented once in the result."}
   ];
   const passed=checks.filter(x=>x.ok).length;
   setSqlReview({passed,total:checks.length,checks});
