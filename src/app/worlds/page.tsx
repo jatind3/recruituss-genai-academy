@@ -82,21 +82,21 @@ export default function LearningWorldsPage() {
  function submitChallenge(){if(!answer)return;setSubmitted(true);void save("challenge_arena","SQL-CH-001",{question:"Orders to customers relationship",answer,localFeedback:correct?"correct":"review"});}
  function runTwinSql(){
   const started=performance.now();
-  const raw=twinSql.trim().replace(/;\\s*$/,"");
-  if(!/^select\\s+/i.test(raw)||/\\b(insert|update|delete|drop|alter|create|truncate|grant|revoke|copy|call|execute)\\b/i.test(raw)){
+  const raw=twinSql.trim().replace(/;\s*$/,"");
+  if(!/^select\s+/i.test(raw)||/\b(insert|update|delete|drop|alter|create|truncate|grant|revoke|copy|call|execute)\b/i.test(raw)){
    setTwinResult({columns:[],rows:[],error:"Only read-only SELECT statements are supported in this sandbox.",duration:"0 ms"});return;
   }
-  const match=raw.match(/^select\\s+(.+?)\\s+from\\s+(?:retail\\.)?orders(?:\\s+(?:as\\s+)?o)?(?:\\s+where\\s+(.+?))?(?:\\s+order\\s+by\\s+(\\w+)(?:\\s+(asc|desc))?)?(?:\\s+limit\\s+(\\d+))?$/i);
+  const match=raw.match(/^select\s+(.+?)\s+from\s+(?:retail\.)?orders(?:\s+(?:as\s+)?o)?(?:\s+where\s+(.+?))?(?:\s+order\s+by\s+(\w+)(?:\s+(asc|desc))?)?(?:\s+limit\s+(\d+))?$/i);
   if(!match){setTwinResult({columns:[],rows:[],error:"Supported syntax: SELECT columns FROM orders [WHERE conditions] [ORDER BY column ASC|DESC] [LIMIT n].",duration:"0 ms"});return;}
   const [,projection,where,sortColumn,sortDirection,limitText]=match;
   const allowed=["order_id","customer","city","status","amount"];
-  const selected=projection.trim()==="*" ? allowed : projection.split(",").map(x=>x.trim().split(/\\s+as\\s+/i)[0].split(".").pop().trim());
+  const selected=projection.trim()==="*" ? allowed : projection.split(",").map(x=>x.trim().split(/\s+as\s+/i)[0].split(".").pop().trim());
   if(selected.some(x=>!allowed.includes(x))){setTwinResult({columns:[],rows:[],error:"Unknown column. Available columns: "+allowed.join(", ")+".",duration:"0 ms"});return;}
   let result=[...rows];
   if(where){
-   const clauses=where.split(/\\s+and\\s+/i);
+   const clauses=where.split(/\s+and\s+/i);
    for(const clause of clauses){
-    const condition=clause.trim().match(/^(?:o\\.)?(order_id|customer|city|status|amount)\\s*(=|!=|<>|>=|<=|>|<|like)\\s*(?:'([^']*)'|"([^"]*)"|(\\d+(?:\\.\\d+)?))$/i);
+    const condition=clause.trim().match(/^(?:o\.)?(order_id|customer|city|status|amount)\s*(=|!=|<>|>=|<=|>|<|like)\s*(?:'([^']*)'|"([^"]*)"|(\d+(?:\.\d+)?))$/i);
     if(!condition){setTwinResult({columns:[],rows:[],error:"Unsupported WHERE condition: "+clause+". Use AND with =, !=, <, >, <=, >= or LIKE.",duration:"0 ms"});return;}
     const [,column,operator,single,double,numeric]=condition;
     const expected=numeric!==undefined?Number(numeric):(single??double??"");
