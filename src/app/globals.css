@@ -203,3 +203,126 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .motion-card:hover { transform: none; }
 }
 
+/* RecruitUSS — site-wide motion pass: pages, sections, controls and feedback */
+.ambient {
+  background-size: 160% 160%, 160% 160%, auto;
+  animation: ru-ambient-shift 28s ease-in-out infinite alternate;
+}
+.ambient > .relative {
+  animation: ru-page-enter 760ms var(--ru-motion) both;
+}
+.ambient header,
+.ambient aside,
+.ambient footer,
+.ambient main section,
+.ambient main article,
+.ambient .glass,
+.ambient [role="dialog"] {
+  animation: ru-section-enter 680ms var(--ru-motion) both;
+}
+.ambient main section:nth-of-type(2) { animation-delay: 70ms; }
+.ambient main section:nth-of-type(3) { animation-delay: 130ms; }
+.ambient main section:nth-of-type(4) { animation-delay: 190ms; }
+.ambient main section:nth-of-type(5) { animation-delay: 250ms; }
+.ambient main article:nth-child(2n) { animation-delay: 55ms; }
+.ambient main article:nth-child(3n) { animation-delay: 105ms; }
+.ambient aside button,
+.ambient header button,
+.ambient nav a,
+.ambient nav button {
+  position: relative;
+  transform-origin: center;
+  transition: transform 240ms var(--ru-motion), color 240ms ease, background 240ms ease, box-shadow 240ms ease, border-color 240ms ease;
+}
+.ambient aside button:hover,
+.ambient header button:hover,
+.ambient nav a:hover,
+.ambient nav button:hover {
+  transform: translateX(3px);
+}
+.ambient button:not(:disabled):hover {
+  box-shadow: 0 8px 24px rgba(139,92,246,.13);
+}
+.ambient button:not(:disabled):active {
+  transform: translateY(1px) scale(.965);
+}
+.ambient a {
+  transition: color 220ms ease, opacity 220ms ease, transform 220ms var(--ru-motion);
+}
+.ambient a:hover { transform: translateY(-1px); }
+.ambient input,
+.ambient textarea,
+.ambient select {
+  transition: border-color 220ms ease, box-shadow 220ms ease, background 220ms ease;
+}
+.ambient input:focus,
+.ambient textarea:focus,
+.ambient select:focus {
+  border-color: rgba(167,139,250,.65);
+  box-shadow: 0 0 0 3px rgba(139,92,246,.13), 0 8px 26px rgba(91,33,182,.10);
+}
+.ambient .glass,
+.ambient article,
+.ambient [class*="rounded-2xl"],
+.ambient [class*="rounded-xl"] {
+  transition: border-color 280ms ease, box-shadow 280ms ease, background-color 280ms ease, transform 280ms var(--ru-motion);
+}
+.ambient article:hover,
+.ambient .glass:hover {
+  border-color: rgba(196,181,253,.24);
+  box-shadow: 0 16px 44px rgba(67,36,128,.16), inset 0 1px 0 rgba(255,255,255,.04);
+}
+.ambient .motion-card:hover {
+  transform: translateY(-8px) scale(1.012);
+}
+.ambient [role="progressbar"] > *,
+.ambient .h-1\.5 > *,
+.ambient .h-2 > * {
+  transition: width 900ms var(--ru-motion), background-color 300ms ease;
+}
+.ambient svg {
+  transition: transform 260ms var(--ru-motion), filter 260ms ease, opacity 260ms ease;
+}
+.ambient button:hover svg,
+.ambient a:hover svg {
+  transform: translateY(-1px) scale(1.08);
+  filter: drop-shadow(0 0 7px rgba(196,181,253,.38));
+}
+.ambient .gradient-text {
+  background-size: 240% auto;
+  animation: ru-gradient 7s ease-in-out infinite alternate;
+}
+.ambient .shimmer-line::after {
+  animation-duration: 3.8s;
+}
+.ambient .animated-grid {
+  animation-duration: 22s;
+}
+@keyframes ru-section-enter {
+  from { opacity: 0; transform: translateY(13px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ru-soft-pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(167,139,250,0); }
+  50% { box-shadow: 0 0 0 5px rgba(167,139,250,.06); }
+}
+@keyframes ru-orbit-glow {
+  0%,100% { filter: drop-shadow(0 0 5px rgba(167,139,250,.15)); }
+  50% { filter: drop-shadow(0 0 16px rgba(167,139,250,.42)); }
+}
+.ambient .animate-pulse { animation-duration: 2.8s; }
+.ambient .animate-spin { animation-timing-function: linear; }
+@media (prefers-reduced-motion: reduce) {
+  .ambient, .ambient *,
+  .ambient *::before, .ambient *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+  .ambient button:hover,
+  .ambient article:hover,
+  .ambient .glass:hover,
+  .ambient a:hover { transform: none !important; }
+}
+
