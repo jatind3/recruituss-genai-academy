@@ -132,3 +132,74 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     transition-duration: .01ms !important;
   }
 }
+
+/* RecruitUSS Academy — high-visibility interaction layer */
+.ambient {
+  background-size: 140% 140%, 140% 140%, auto;
+  animation: ru-ambient-shift 24s ease-in-out infinite alternate;
+}
+.ambient > .relative {
+  animation: ru-page-enter 850ms var(--ru-motion) both;
+}
+.motion-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  will-change: transform;
+}
+.motion-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  opacity: 0;
+  background: linear-gradient(115deg, transparent 15%, rgba(196,181,253,.16) 48%, transparent 78%);
+  transform: translateX(-110%);
+  transition: opacity 250ms ease;
+}
+.motion-card:hover::before {
+  opacity: 1;
+  animation: ru-card-sweep 850ms var(--ru-motion) both;
+}
+.motion-card:hover {
+  transform: translateY(-8px) scale(1.012);
+  box-shadow: 0 22px 60px rgba(91,33,182,.22), 0 0 0 1px rgba(196,181,253,.12);
+}
+.ambient .glass.rounded-2xl,
+.ambient .glass.rounded-xl {
+  transition: border-color 300ms ease, box-shadow 300ms ease, background-color 300ms ease;
+}
+.ambient .glass.rounded-2xl:hover,
+.ambient .glass.rounded-xl:hover {
+  border-color: rgba(196,181,253,.20);
+  box-shadow: 0 16px 44px rgba(67,36,128,.12), inset 0 1px 0 rgba(255,255,255,.035);
+}
+.ambient button:not(:disabled):active {
+  transform: scale(.975);
+}
+.ambient button:disabled {
+  cursor: not-allowed;
+}
+.ambient .gradient-text {
+  filter: drop-shadow(0 0 18px rgba(167,139,250,.18));
+}
+.ambient .shimmer-line {
+  background-size: 200% 100%;
+}
+@keyframes ru-page-enter {
+  from { opacity: 0; transform: translateY(16px) scale(.995); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes ru-ambient-shift {
+  0% { background-position: 0% 0%, 100% 40%, 0 0; }
+  100% { background-position: 100% 30%, 0% 80%, 0 0; }
+}
+@keyframes ru-card-sweep {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(110%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient, .ambient > .relative { animation: none !important; }
+  .motion-card:hover { transform: none; }
+}
+
