@@ -14,7 +14,7 @@ export async function submitAcademyLab(formData: FormData) {
  if(error||!tasks?.length) throw new Error("This lab has no published tasks.");
  const answers:Record<string,string>={};
  for(const task of tasks) if(task.task_type==="quiz") answers[task.id]=String(formData.get("answer_"+task.id)||"").slice(0,500);
- const {data,resultError}=await supabase.rpc("submit_academy_lab_attempt",{p_lab_id:labId,p_answers:answers,p_code_submission:code});
+ const {data,error:resultError}=await supabase.rpc("submit_academy_lab_attempt",{p_lab_id:labId,p_answers:answers,p_code_submission:code});
  if(resultError) throw new Error(resultError.message);
  revalidatePath("/practice-lab");
  revalidatePath("/practice-lab/"+slug);
