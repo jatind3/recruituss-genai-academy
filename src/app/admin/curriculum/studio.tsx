@@ -10,7 +10,7 @@ type UnitRow={id:string;unit_code:string;module_id:string;title:string;objective
 type Topic={id:string;subtopic_code:string;module_lesson_id:string;unit_id:string|null;title:string;learning_objective:string|null;coverage:string|null;expected_outcome:string|null;content_status:string;lesson_content:string|null;video_url:string|null;estimated_minutes:number;position:number;prerequisites:string[]};
 type Resource={id:string;resource_type:string;title:string;provider:string|null;url:string;description:string|null;status:string;position:number};
 
-export default function CurriculumStudio(){
+export default function CurriculumStudio({initialModuleCode="M01"}:{initialModuleCode?:string}){
   const supabase=createClient();
   const [modules,setModules]=useState<ModuleRow[]>([]);
   const [moduleId,setModuleId]=useState("");
@@ -45,7 +45,7 @@ export default function CurriculumStudio(){
     if(error){setNotice(error.message);setLoading(false);return;}
     const rows=(data||[]) as ModuleRow[];
     setModules(rows);
-    if(rows.length&&!moduleId)setModuleId(rows[0].id);
+    if(rows.length&&!moduleId)setModuleId(rows.find(row=>row.module_code===initialModuleCode)?.id||rows[0].id);
     setLoading(false);
   }
 
