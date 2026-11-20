@@ -163,7 +163,7 @@ export default function Home() {
   const filtered = useMemo(()=>modules.filter(m=>(m.id+" "+m.title+" "+m.description).toLowerCase().includes(query.toLowerCase())),[query]);
   const completedCount=completed.length;
   const progress=Math.round((completedCount/units.length)*100);
-  const setPage=(label:string)=>{if(label==="Skill Passport"){window.location.assign("/passport");return;}if(label==="Learning Worlds"){window.location.assign("/worlds");return;}if(label==="Learning Studio"){window.location.assign("/learn");return;}setActive(label);setSelectedUnit(null);setMobileNav(false);window.scrollTo({top:0,behavior:"smooth"});};
+  const setPage=(label:string)=>{if(label==="Practice lab"){window.location.assign("/practice-lab");return;}if(label==="Skill Passport"){window.location.assign("/passport");return;}if(label==="Learning Worlds"){window.location.assign("/worlds");return;}if(label==="Learning Studio"){window.location.assign("/learn");return;}setActive(label);setSelectedUnit(null);setMobileNav(false);window.scrollTo({top:0,behavior:"smooth"});};
   const openModule=()=>{setPage("M01");};
   const renderModuleCards=(list:Module[])=>(
     <div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
