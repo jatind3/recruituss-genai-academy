@@ -3,7 +3,7 @@ import {redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
 import {createClient} from "@/lib/supabase/server";
 export async function submitProjectMilestone(formData:FormData){
- const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
  const projectId=String(formData.get("project_id")||"");
  const projectCode=String(formData.get("project_code")||"");
  const milestoneCode=String(formData.get("milestone_code")||"");
