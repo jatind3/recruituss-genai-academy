@@ -3,7 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 export const dynamic="force-dynamic";
 export default async function PracticalLabCatalogue(){
- const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
  const {data:labs,error}=await supabase.from("academy_labs").select("id,slug,title,summary,category,difficulty,language,duration_minutes").eq("status","published").order("position").order("created_at",{ascending:false});
  const {data:attempts}=await supabase.from("academy_lab_attempts").select("lab_id,status,score,max_score").eq("user_id",user.id);
  const done=new Map((attempts||[]).map(a=>[a.lab_id,a]));
