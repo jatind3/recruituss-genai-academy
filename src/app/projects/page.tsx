@@ -3,7 +3,7 @@ import Link from "next/link";
 import {createClient} from "@/lib/supabase/server";
 export const dynamic="force-dynamic";
 export default async function ProjectsPage(){
- const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
  const [{data:projects,error},{data:submissions}]=await Promise.all([
   supabase.from("projects").select("id,project_code,title,description,business_goal,difficulty,modules,stack,milestones,acceptance").eq("published",true).order("project_code"),
   supabase.from("submissions").select("project_id,milestone_code,status,score").eq("user_id",user.id)
