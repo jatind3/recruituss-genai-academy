@@ -2,7 +2,7 @@
 import {redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
 import {createClient} from "@/lib/supabase/server";
-async function adminClient(){const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).single();if(profile?.role!=="admin")throw new Error("Administrator access required.");return {supabase,user};}
+async function adminClient(){const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).single();if(profile?.role!=="admin")throw new Error("Administrator access required.");return {supabase,user};}
 export async function saveProjectMilestones(formData:FormData){
  const {supabase}=await adminClient();const id=String(formData.get("project_id")||"");let items:any[];
  try{items=JSON.parse(String(formData.get("milestones_json")||"[]"));}catch{throw new Error("Milestones must be valid JSON.");}
