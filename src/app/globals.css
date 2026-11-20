@@ -326,3 +326,100 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .ambient a:hover { transform: none !important; }
 }
 
+
+
+/* RecruitUSS 2026 visual refresh — warm, high-contrast learning workspace */
+:root {
+  color-scheme: light;
+  --ru-ink: #20213b;
+  --ru-muted: #69708a;
+  --ru-surface: #ffffff;
+  --ru-canvas: #f5f6ff;
+  --ru-border: #e5e7f4;
+  --ru-primary: #6256df;
+}
+html, body { background: #f5f6ff; color: var(--ru-ink); }
+body {
+  background:
+    radial-gradient(ellipse at 5% 0%, rgba(129,140,248,.14), transparent 34%),
+    radial-gradient(ellipse at 95% 12%, rgba(251,191,208,.16), transparent 30%),
+    #f5f6ff;
+  color: var(--ru-ink);
+}
+.ambient {
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(129,140,248,.14), transparent 36%),
+    radial-gradient(ellipse at 0% 60%, rgba(196,181,253,.12), transparent 34%),
+    #f7f7fc !important;
+  color: #20213b;
+  animation: none;
+}
+.glass {
+  background: rgba(255,255,255,.88) !important;
+  border: 1px solid #e7e8f2 !important;
+  box-shadow: 0 8px 28px rgba(44,48,92,.055), inset 0 1px 0 rgba(255,255,255,.9) !important;
+  backdrop-filter: blur(16px);
+}
+/* Normalize legacy dark utility classes while preserving semantic status colors. */
+.ambient [class*="bg-[#"],
+.ambient [class*="from-[#"],
+.ambient [class*="via-[#"],
+.ambient [class*="to-[#"] {
+  background-color: #fff !important;
+  background-image: none !important;
+}
+.ambient [class*="bg-black/"],
+.ambient [class*="bg-white/"] {
+  background-color: #f2f3fb !important;
+}
+.ambient [class*="text-[#"],
+.ambient .text-white {
+  color: #252642 !important;
+}
+.ambient [class*="border-white/"] {
+  border-color: #e5e7f1 !important;
+}
+.ambient [class*="text-violet-"] { color: #6256c9; }
+.ambient [class*="bg-violet-"] { background-color: #eeedff !important; }
+.ambient [class*="border-violet-"] { border-color: #dcd9ff !important; }
+.ambient .motion-card {
+  background: #fff !important;
+  border-color: #e7e8f2 !important;
+  box-shadow: 0 8px 24px rgba(44,48,92,.045);
+}
+.ambient .motion-card:hover {
+  box-shadow: 0 18px 40px rgba(79,70,229,.12);
+  border-color: #c8c4ff !important;
+}
+.ambient input, .ambient textarea, .ambient select {
+  color: #252642 !important;
+  background: #fff !important;
+  border-color: #dfe1ee !important;
+}
+.ambient input::placeholder, .ambient textarea::placeholder { color: #9298ad; }
+.ambient button:focus-visible, .ambient a:focus-visible,
+.ambient input:focus-visible, .ambient textarea:focus-visible {
+  outline-color: #6256df;
+}
+.ambient .gradient-text {
+  background-image: linear-gradient(100deg,#4942a7 8%,#6256df 48%,#a04e9d 85%);
+  color: transparent !important;
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+.ambient .bg-gradient-to-r {
+  background-image: linear-gradient(90deg,#7568ed,#a78bfa) !important;
+}
+.ambient .bg-gradient-to-br {
+  background-image: linear-gradient(135deg,#fff,#f0efff) !important;
+}
+.ambient .text-emerald-200, .ambient .text-emerald-100 { color: #087d61 !important; }
+.ambient .text-amber-200, .ambient .text-amber-100 { color: #946000 !important; }
+.ambient .text-rose-300 { color: #bd365c !important; }
+.ambient .text-sky-100, .ambient .text-sky-200 { color: #2866a5 !important; }
+.ambient .text-fuchsia-100, .ambient .text-fuchsia-200 { color: #91438b !important; }
+.ambient pre { color: #343650 !important; background: #f0f1f8 !important; }
+.ambient iframe { border-radius: 16px; }
+@media (prefers-reduced-motion: reduce) {
+  .ambient, .ambient > .relative { animation: none !important; }
+}
