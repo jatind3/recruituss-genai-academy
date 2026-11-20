@@ -10,6 +10,7 @@ export async function submitProjectMilestone(formData:FormData){
  const milestoneTitle=String(formData.get("milestone_title")||"");
  const answer=String(formData.get("answer")||"").trim();
  const submissionUrl=String(formData.get("submission_url")||"").trim();
+ if(submissionUrl&&!/^https?:\\/\\//i.test(submissionUrl)) throw new Error("Evidence links must use http or https.");
  const {error}=await supabase.rpc("submit_project_milestone",{p_project_id:projectId,p_milestone_code:milestoneCode,p_milestone_title:milestoneTitle,p_answer:answer,p_submission_url:submissionUrl,p_evidence:{}});
  if(error)throw new Error(error.message);
  revalidatePath("/projects");revalidatePath("/projects/"+projectCode);
