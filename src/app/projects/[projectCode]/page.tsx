@@ -5,7 +5,7 @@ import {submitProjectMilestone} from "../actions";
 export const dynamic="force-dynamic";
 export default async function ProjectWorkspace({params,searchParams}:{params:Promise<{projectCode:string}>;searchParams:Promise<{submitted?:string}>}){
  const [{projectCode},resolvedSearchParams]=await Promise.all([params,searchParams]);
- const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
  const {data:project}=await supabase.from("projects").select("*").eq("project_code",projectCode).eq("published",true).maybeSingle();if(!project)notFound();
  const {data:submissions}=await supabase.from("submissions").select("id,milestone_code,milestone_title,version,status,answer,submission_url,feedback,score,submitted_at").eq("project_id",project.id).eq("user_id",user.id).order("created_at",{ascending:false});
  const milestones=Array.isArray(project.milestones)?project.milestones:[];
