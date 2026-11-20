@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import LearningStudioView from "./learning-studio-view";
 export const dynamic="force-dynamic";
 export default async function LearningStudioPage(){
- const supabase=createClient();
+ const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();
  if(!user)redirect("/login");
  const {data:topics,error}=await supabase.from("curriculum_subtopics").select("id,subtopic_code,title,learning_objective,estimated_minutes,module_lessons!inner(title,modules!inner(module_code,title))").eq("content_status","published").order("position");
