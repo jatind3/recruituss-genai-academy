@@ -80,8 +80,8 @@ create or replace function public.submit_academy_lab_attempt(
 language sql
 security invoker
 set search_path = ''
-as $
+as $$
   select private.submit_academy_lab_attempt(p_lab_id, p_answers, p_code_submission);
-$;
+$$;
 revoke all on function public.submit_academy_lab_attempt(uuid,jsonb,text) from public, anon;
 grant execute on function public.submit_academy_lab_attempt(uuid,jsonb,text) to authenticated;
