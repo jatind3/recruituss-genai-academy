@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function LearnerAssessmentPage({ params, searchParams }: { params: Promise<{ subtopicCode: string }>; searchParams: Promise<{ submitted?: string }> }) {
   const {subtopicCode}=await params;
   const resolvedSearchParams=await searchParams;
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
