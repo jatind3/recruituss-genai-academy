@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function LearningPage({params}:{params:Promise<{subtopicCode:string}>}) {
   const {subtopicCode}=await params;
-  const supabase=createClient();
+  const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
   if(!user) redirect("/login");
   const {data:topic}=await supabase.from("curriculum_subtopics").select("id,subtopic_code,title,learning_objective,coverage,lesson_content,video_url,estimated_minutes,module_lesson_id,content_status").eq("subtopic_code",subtopicCode).eq("content_status","published").maybeSingle();
@@ -19,7 +19,7 @@ export default async function LearningPage({params}:{params:Promise<{subtopicCod
   const topicId=topic.id;
   async function markComplete() {
     "use server";
-    const client=createClient();
+    const client=await createClient();
     const {data:{user:current}}=await client.auth.getUser();
     if(!current) redirect("/login");
     await client.from("curriculum_progress").upsert({user_id:current.id,subtopic_id:topicId,status:"completed",completed_at:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:"user_id,subtopic_id"});
@@ -27,7 +27,7 @@ export default async function LearningPage({params}:{params:Promise<{subtopicCod
   }
   async function saveLabAttempt(payload:{score:number;total:number;answers:Record<number,string>;reflection:string}) {
     "use server";
-    const client=createClient();
+    const client=await createClient();
     const {data:{user:current}}=await client.auth.getUser();
     if(!current) redirect("/login");
     const safeScore=Math.max(0,Math.min(payload.total,Math.trunc(payload.score)));
