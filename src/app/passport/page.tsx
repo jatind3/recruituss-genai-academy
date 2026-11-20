@@ -13,7 +13,7 @@ const worldNames: Record<string,string> = {
 };
 
 export default async function SkillPassportPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const [{ data: profile }, { data: skills }, { data: attempts }] = await Promise.all([
