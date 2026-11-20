@@ -1,5 +1,9 @@
 -- Server-authoritative submission: private answer keys never leave the database.
-create or replace function public.submit_academy_lab_attempt(
+create schema if not exists private;
+
+grant usage on schema private to authenticated;
+
+create or replace function private.submit_academy_lab_attempt(
   p_lab_id uuid,
   p_answers jsonb default '{}'::jsonb,
   p_code_submission text default ''
@@ -64,5 +68,20 @@ begin
     'correct',v_correct,'questions',v_total);
 end;
 $$;
-revoke all on function public.submit_academy_lab_attempt(uuid,jsonb,text) from public;
+revoke all on function private.submit_academy_lab_attempt(uuid,jsonb,text) from public, anon;
+grant execute on function private.submit_academy_lab_attempt(uuid,jsonb,text) to authenticated;
+
+-- Public RPC is only an invoker wrapper; privileged key access stays in the private schema.
+create or replace function public.submit_academy_lab_attempt(
+  p_lab_id uuid,
+  p_answers jsonb default '{}'::jsonb,
+  p_code_submission text default ''
+) returns jsonb
+language sql
+security invoker
+set search_path = ''
+as $
+  select private.submit_academy_lab_attempt(p_lab_id, p_answers, p_code_submission);
+$;
+revoke all on function public.submit_academy_lab_attempt(uuid,jsonb,text) from public, anon;
 grant execute on function public.submit_academy_lab_attempt(uuid,jsonb,text) to authenticated;
