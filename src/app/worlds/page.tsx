@@ -90,7 +90,7 @@ export default function LearningWorldsPage() {
   if(!match){setTwinResult({columns:[],rows:[],error:"Supported syntax: SELECT columns FROM orders [WHERE conditions] [ORDER BY column ASC|DESC] [LIMIT n].",duration:"0 ms"});return;}
   const [,projection,where,sortColumn,sortDirection,limitText]=match;
   const allowed=["order_id","customer","city","status","amount"];
-  const selected=projection.trim()==="*" ? allowed : projection.split(",").map(x=>x.trim().split(/\s+as\s+/i)[0].split(".").pop()?.trim() ?? "");
+  const selected=projection.trim()==="*" ? allowed : projection.split(",").map(x=>(x.trim().split(/\s+as\s+/i)[0] ?? "").split(".").pop()?.trim() ?? "");
   if(selected.some(x=>!allowed.includes(x))){setTwinResult({columns:[],rows:[],error:"Unknown column. Available columns: "+allowed.join(", ")+".",duration:"0 ms"});return;}
   let result=[...rows];
   if(where){
