@@ -4,7 +4,7 @@ import {createClient} from "@/lib/supabase/server";
 import {saveProjectMilestones,gradeProjectSubmission} from "./actions";
 export const dynamic="force-dynamic";
 export default async function AdminProjectsPage(){
- const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
  const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).single();if(profile?.role!=="admin")redirect("/");
  const [{data:projects,error},{data:submissions}]=await Promise.all([
   supabase.from("projects").select("*").order("project_code"),
