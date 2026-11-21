@@ -36,7 +36,7 @@ export default function LearningStudioView({ topics, completedIds }: { topics: T
   const completionCount = topics.filter((topic) => completed.has(topic.id)).length;
 
   return (
-    <main className="ambient relative min-h-screen overflow-hidden px-5 py-8 md:px-10">
+    <main className="ambient zone-studio relative min-h-screen overflow-hidden px-5 py-8 md:px-10">
       <div className="animated-grid pointer-events-none fixed inset-0 opacity-60" />
       <div className="pointer-events-none fixed right-[8%] top-24 h-64 w-64 rounded-full bg-violet-500/10 blur-[100px]" />
       <div className="relative mx-auto max-w-6xl">
