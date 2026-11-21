@@ -792,3 +792,32 @@ html[data-theme="dark"] .assessment-question .text-slate-900,
 html[data-theme="dark"] .assessment-question .text-slate-800 { color:#f5f2ff !important; }
 html[data-theme="dark"] .assessment-question .text-slate-600,
 html[data-theme="dark"] .assessment-question .text-slate-500 { color:#c0b8d7 !important; }
+
+
+/* Separate visual worlds for the deep academy workspaces */
+.zone-studio { isolation:isolate; }
+.zone-studio > .relative > .relative { border-radius:30px; }
+.zone-worlds { background:radial-gradient(ellipse at 12% 8%,rgba(57,190,202,.13),transparent 30%),radial-gradient(ellipse at 88% 30%,rgba(134,98,238,.14),transparent 32%),#f5f8ff !important; }
+.zone-projects { background:radial-gradient(ellipse at 85% 5%,rgba(248,166,111,.16),transparent 28%),linear-gradient(135deg,#fffaf5,#f5f6ff) !important; }
+.zone-labs { background:radial-gradient(ellipse at 8% 8%,rgba(96,165,250,.16),transparent 28%),linear-gradient(135deg,#f3f9ff,#f7f5ff) !important; }
+.zone-passport { background:radial-gradient(ellipse at 90% 8%,rgba(62,205,165,.16),transparent 28%),linear-gradient(135deg,#f2fffb,#f7f7ff) !important; }
+html[data-theme="dark"] .zone-worlds { background:radial-gradient(ellipse at 12% 8%,rgba(57,190,202,.12),transparent 30%),radial-gradient(ellipse at 88% 30%,rgba(134,98,238,.16),transparent 32%),#101a27 !important; }
+html[data-theme="dark"] .zone-projects { background:radial-gradient(ellipse at 85% 5%,rgba(248,166,111,.13),transparent 28%),linear-gradient(135deg,#211a1b,#17152b) !important; }
+html[data-theme="dark"] .zone-labs { background:radial-gradient(ellipse at 8% 8%,rgba(96,165,250,.13),transparent 28%),linear-gradient(135deg,#111d2c,#1b1730) !important; }
+html[data-theme="dark"] .zone-passport { background:radial-gradient(ellipse at 90% 8%,rgba(62,205,165,.12),transparent 28%),linear-gradient(135deg,#102522,#17152b) !important; }
+html[data-theme="dark"] .zone-studio [class*="bg-gradient-to-br"] { border-color:rgba(184,169,245,.22) !important; }
+html[data-theme="dark"] .zone-worlds [class*="bg-white"],
+html[data-theme="dark"] .zone-projects [class*="bg-white"],
+html[data-theme="dark"] .zone-labs [class*="bg-white"],
+html[data-theme="dark"] .zone-passport [class*="bg-white"] {
+  background-color:#211d38 !important; color:#f3efff !important; border-color:rgba(181,168,242,.2) !important;
+}
+html[data-theme="dark"] .zone-projects h1,
+html[data-theme="dark"] .zone-projects h2,
+html[data-theme="dark"] .zone-labs h1,
+html[data-theme="dark"] .zone-labs h2,
+html[data-theme="dark"] .zone-passport h1,
+html[data-theme="dark"] .zone-passport h2 { color:#f5f2ff !important; }
+html[data-theme="dark"] .zone-projects p,
+html[data-theme="dark"] .zone-labs p,
+html[data-theme="dark"] .zone-passport p { color:#c0b8d7 !important; }
