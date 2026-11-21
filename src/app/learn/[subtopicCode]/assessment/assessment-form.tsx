@@ -53,7 +53,8 @@ export default function AssessmentForm({ code, questions }: { code: string; ques
         <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]"><span className="font-bold uppercase tracking-[.15em] text-violet-700">Question {String(index+1).padStart(2,"0")} · {q.category}</span><span className="rounded-full bg-violet-100 px-3 py-1 font-semibold text-violet-700">{q.difficulty} · {q.points} pts</span></div>
         <div className="mt-4 flex items-center gap-2 text-[9px] font-extrabold uppercase tracking-[.16em] text-fuchsia-600"><Icon size={14}/>{experience.label}</div>
         <h2 className="mt-3 text-sm font-semibold leading-7 text-slate-900 md:text-base">{q.prompt}</h2>
-        <div className="mt-4 rounded-xl border border-violet-100 bg-violet-50/80 p-3 text-[11px] leading-5 text-violet-800"><Sparkles size={13} className="mr-2 inline"/> {experience.hint}</div>\n        <QuestionTypeLab type={q.question_type}/>
+        <div className="mt-4 rounded-xl border border-violet-100 bg-violet-50/80 p-3 text-[11px] leading-5 text-violet-800"><Sparkles size={13} className="mr-2 inline"/> {experience.hint}</div>
+        <QuestionTypeLab type={q.question_type}/>
         <textarea name={q.id} required minLength={5} maxLength={10000} rows={experience.rows} placeholder={experience.label==="Implementation task"?"# Write your solution here\n\n# Explain your approach and edge cases...":"Write your response here..."} className={`mt-4 w-full rounded-xl border border-slate-200 bg-white p-4 text-xs leading-6 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100 ${experience.style}`} />
         <div className="mt-2 flex justify-between text-[9px] text-slate-500"><span>{q.question_code}</span><span>Instructor-reviewed · answer key remains private</span></div>
       </motion.section>;
