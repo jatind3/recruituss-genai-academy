@@ -423,3 +423,141 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .ambient, .ambient > .relative { animation: none !important; }
 }
+
+
+/* =========================================================
+   RECRUITUSS LIGHT ACADEMY REDESIGN — November 2026
+   Bright, high-contrast, motion-led learning experience
+   ========================================================= */
+:root {
+  color-scheme: light;
+  --ru-ink: #202342;
+  --ru-muted: #69708c;
+  --ru-violet: #6558e8;
+  --ru-lilac: #eeeaff;
+  --ru-border: #e7e8f3;
+  --ru-motion: cubic-bezier(.22,1,.36,1);
+}
+html, body { background:#f7f8ff !important; color:var(--ru-ink); }
+body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main.ambient {
+  color:var(--ru-ink) !important;
+  background:
+    radial-gradient(ellipse at 85% 4%, rgba(183,169,255,.30), transparent 34%),
+    radial-gradient(ellipse at 4% 32%, rgba(255,204,220,.22), transparent 30%),
+    linear-gradient(135deg,#fbfbff 0%,#f4f5ff 48%,#fff8fc 100%) !important;
+}
+main.ambient > .animated-grid { opacity:.22 !important; background-image:radial-gradient(#9b91ec 1px,transparent 1px) !important; background-size:26px 26px !important; mask-image:linear-gradient(to bottom,black,transparent 75%); }
+main.ambient .glass {
+  background:rgba(255,255,255,.88) !important;
+  color:var(--ru-ink) !important;
+  border:1px solid rgba(224,225,242,.95) !important;
+  box-shadow:0 10px 34px rgba(58,61,112,.07), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  backdrop-filter:blur(18px);
+}
+/* Replace legacy dark card surfaces with soft, readable surfaces */
+main.ambient [class*="bg-[#151120"],
+main.ambient [class*="bg-[#171126"],
+main.ambient [class*="bg-[#211832"],
+main.ambient [class*="bg-[#201632"],
+main.ambient [class*="bg-[#14101e"],
+main.ambient [class*="bg-[#151120]"],
+main.ambient [class*="bg-[#100c1c"] {
+  background-color:#ffffff !important;
+  background-image:none !important;
+  color:var(--ru-ink) !important;
+  border-color:var(--ru-border) !important;
+  box-shadow:0 12px 34px rgba(55,62,120,.07) !important;
+}
+main.ambient [class*="from-[#211432"],
+main.ambient [class*="from-[#201632"],
+main.ambient [class*="to-[#151120"],
+main.ambient [class*="to-[#14101e"] { --tw-gradient-from:#fff !important; --tw-gradient-to:#f5f3ff !important; }
+/* Legacy light-on-dark text becomes legible on the new light canvas */
+main.ambient [class*="text-[#"] { color:#69708c !important; }
+main.ambient [class*="text-white"],
+main.ambient [class*="text-violet-100"],
+main.ambient [class*="text-violet-200"],
+main.ambient [class*="text-violet-300"],
+main.ambient [class*="text-fuchsia-200"],
+main.ambient [class*="text-cyan-200"] { color:#5149b8 !important; }
+main.ambient header, main.ambient aside { color:var(--ru-ink) !important; }
+main.ambient header { background:rgba(255,255,255,.88) !important; border-color:#e8e9f3 !important; }
+main.ambient aside { background:rgba(255,255,255,.94) !important; border-color:#e8e9f3 !important; }
+main.ambient button { transition:transform .28s var(--ru-motion), box-shadow .28s ease, background .28s ease, border-color .28s ease; }
+main.ambient button:hover:not(:disabled) { transform:translateY(-2px); }
+main.ambient input, main.ambient textarea, main.ambient select {
+  color:#272947 !important; background:#fff !important; border-color:#e1e3f0 !important;
+}
+main.ambient input::placeholder { color:#969bb2 !important; }
+main.ambient .gradient-text {
+  background:linear-gradient(100deg,#5e56df 0%,#8a55db 48%,#e36da9 100%) !important;
+  -webkit-background-clip:text !important; background-clip:text !important; color:transparent !important;
+}
+/* Hero: luminous lavender canvas with layered motion */
+main.ambient .mx-auto > div > section:first-child {
+  min-height:480px;
+  border:1px solid rgba(180,171,245,.5) !important;
+  border-radius:32px !important;
+  background:
+    radial-gradient(circle at 78% 44%,rgba(190,176,255,.42),transparent 29%),
+    radial-gradient(circle at 12% 92%,rgba(255,210,226,.55),transparent 34%),
+    linear-gradient(120deg,#fff 0%,#f2efff 56%,#fff4fa 100%) !important;
+  box-shadow:0 28px 80px rgba(102,87,190,.13) !important;
+  isolation:isolate;
+}
+main.ambient .mx-auto > div > section:first-child:after {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.32;
+  background-image:radial-gradient(#9287e9 .8px,transparent .8px);
+  background-size:22px 22px; mask-image:linear-gradient(90deg,black,transparent 88%);
+}
+main.ambient .mx-auto > div > section:first-child > div:first-child {
+  background:
+    radial-gradient(ellipse at 78% 25%,rgba(171,151,255,.42),transparent 35%),
+    radial-gradient(ellipse at 10% 100%,rgba(255,191,215,.28),transparent 40%),
+    linear-gradient(120deg,#fff 0%,#f1edff 58%,#fff5fa 100%) !important;
+}
+main.ambient .mx-auto > div > section:first-child > div:nth-child(2) { opacity:.18 !important; }
+main.ambient .mx-auto > div > section:first-child h2 { color:#25264a !important; text-shadow:0 2px 0 rgba(255,255,255,.7); }
+main.ambient .mx-auto > div > section:first-child p { color:#646b88 !important; }
+main.ambient .mx-auto > div > section:first-child .border-white\/10 { border-color:#d9d7f0 !important; }
+main.ambient .mx-auto > div > section:first-child .bg-\[\#171126\]\/85 {
+  background:rgba(255,255,255,.9) !important; border-color:#e1ddf7 !important;
+  box-shadow:0 16px 40px rgba(92,78,170,.12) !important;
+}
+main.ambient .mx-auto > div > section:first-child .rounded-full.border-violet-200\/20 {
+  border-color:rgba(128,111,221,.35) !important;
+}
+/* Bright accent buttons and active navigation */
+main.ambient button.bg-violet-500,
+main.ambient button.bg-violet-600 { color:#fff !important; background:linear-gradient(110deg,#6558e8,#9a68e8) !important; box-shadow:0 9px 24px rgba(101,88,232,.22); }
+main.ambient button[class*="bg-violet-500/15"],
+main.ambient button[class*="bg-violet-500/10"] { background:#efedff !important; color:#5a50ca !important; }
+main.ambient button[class*="text-[#a99fbb]"],
+main.ambient button[class*="text-[#9288a5]"] { color:#626985 !important; }
+main.ambient .motion-card:hover { box-shadow:0 18px 44px rgba(102,87,190,.13) !important; }
+main.ambient .border-white\/\[\.07\],
+main.ambient .border-white\/\[\.08\],
+main.ambient .border-white\/\[\.09\] { border-color:#e7e8f3 !important; }
+main.ambient [class*="bg-white/\[.025\]"],
+main.ambient [class*="bg-white/\[.04\]"],
+main.ambient [class*="bg-white/\[.05\]"] { background:#f7f7ff !important; }
+main.ambient .text-slate-800 { color:#272947 !important; }
+main.ambient .text-slate-500 { color:#737a94 !important; }
+main.ambient footer { border-color:#e4e5f0 !important; color:#858ba2 !important; }
+/* Animated learning accents */
+@keyframes ru-orbit-drift { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+@keyframes ru-float-card { 0%,100%{transform:translate3d(0,0,0) rotate(-1deg)} 50%{transform:translate3d(0,-13px,0) rotate(1deg)} }
+@keyframes ru-glow-pulse { 0%,100%{box-shadow:0 0 0 0 rgba(135,113,235,.12)} 50%{box-shadow:0 0 0 15px rgba(135,113,235,0)} }
+main.ambient .mx-auto > div > section:first-child .animate-\[spin_48s_linear_infinite\] { border-color:rgba(125,109,220,.35) !important; }
+main.ambient .mx-auto > div > section:first-child .animate-\[spin_34s_linear_infinite_reverse\] { border-color:rgba(223,126,183,.35) !important; }
+main.ambient .mx-auto > div > section:first-child .rounded-\[34px\] { animation:ru-float-card 7s ease-in-out infinite !important; background:linear-gradient(145deg,#fff,#e9e3ff) !important; border-color:#d9d1ff !important; box-shadow:0 24px 70px rgba(121,94,224,.24) !important; }
+main.ambient .mx-auto > div > section:first-child .rounded-\[34px\] svg { color:#7263d9 !important; }
+main.ambient .mx-auto > div > section:first-child .rounded-full.border-violet-200\/20 { animation:ru-glow-pulse 4s ease-in-out infinite; }
+@media (max-width: 1023px) {
+  main.ambient .mx-auto > div > section:first-child { min-height:unset; }
+  main.ambient .mx-auto > div > section:first-child > div.grid { min-height:unset !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
+}
