@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, motion } from "framer-motion";
-import LearningOrb from "./learning-orb";
 import { ArrowRight, AudioLines, Braces, Check, ChevronRight, Database, FileText, Image as ImageIcon, LockKeyhole, Network, Search, ShieldCheck, Sparkles, Workflow } from "lucide-react";
 
 type Props={moduleCode:string;topicCode:string;title:string;objective:string|null};
@@ -89,7 +88,7 @@ function DefaultScene({title}:{title:string}) {
 const [step,setStep]=useState(0);const items=["Understand the concept","Inspect the mechanism","Apply it to a scenario","Check the trade-off"];
 return <Panel label="Concept exploration lab" description={title+" · Explore the learning sequence and reveal the engineering takeaway at each stage."}><div className="grid gap-2 sm:grid-cols-4">{items.map((x,i)=><SelectNode key={x} title={x} detail={"Stage "+(i+1)} active={step===i} onClick={()=>setStep(i)}/>)}</div><div className="mt-4 rounded-2xl bg-slate-950 p-5 text-sm text-slate-200">{"Learning stage "+(step+1)+": "+items[step]+". Connect the idea to a real system, identify assumptions and validate the outcome."}</div></Panel>;
 }
-function TopicLens({moduleCode,title,objective}:{moduleCode:string;title:string;objective:string|null}) {
+function TopicLens({title,objective}:{title:string;objective:string|null}) {
 const text=(title+" "+(objective||"")).toLowerCase();
 const [kind,setKind]=useState("INNER");
 const [layer,setLayer]=useState(2);
@@ -171,5 +170,5 @@ else if(moduleCode==="M11")scene=<MultiAgentScene/>;
 else if(moduleCode==="M13")scene=<SecurityScene/>;
 else if(moduleCode==="M14")scene=<OperationsScene/>;
 else scene=<DefaultScene title={title}/>;
-return <div ref={root} className="experience-world my-8"><div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><div className="text-[10px] font-black uppercase tracking-[.2em] text-violet-600">{moduleCode} · {module.name}</div><h2 className="mt-1 text-xl font-semibold text-slate-900">Explore it, don't just read it.</h2><p className="mt-1 text-xs text-slate-600">{objective||module.intro}</p></div><LearningOrb moduleCode={moduleCode} className="relative z-10"/><span className="rounded-full bg-slate-900 px-3 py-1.5 text-[9px] font-bold tracking-wider text-white">{topicCode} · FIELD LAB</span></div>{<TopicLens moduleCode={moduleCode} title={title} objective={objective}/>} {scene}</div>;
+return <div ref={root} className="experience-world my-8"><div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><div className="text-[10px] font-black uppercase tracking-[.2em] text-violet-600">{moduleCode} · {module.name}</div><h2 className="mt-1 text-xl font-semibold text-slate-900">Explore it, don't just read it.</h2><p className="mt-1 text-xs text-slate-600">{objective||module.intro}</p></div><span className="rounded-full bg-slate-900 px-3 py-1.5 text-[9px] font-bold tracking-wider text-white">{topicCode} · FIELD LAB</span></div>{<TopicLens title={title} objective={objective}/>} {scene}</div>;
 }
