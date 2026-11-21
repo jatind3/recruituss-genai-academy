@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, motion } from "framer-motion";
 import LearningOrb from "./learning-orb";
 import { ArrowRight, AudioLines, Braces, Check, ChevronRight, Database, FileText, Image as ImageIcon, LockKeyhole, Network, Search, ShieldCheck, Sparkles, Workflow } from "lucide-react";
@@ -88,6 +90,8 @@ const [step,setStep]=useState(0);const items=["Understand the concept","Inspect 
 return <Panel label="Concept exploration lab" description={title+" · Explore the learning sequence and reveal the engineering takeaway at each stage."}><div className="grid gap-2 sm:grid-cols-4">{items.map((x,i)=><SelectNode key={x} title={x} detail={"Stage "+(i+1)} active={step===i} onClick={()=>setStep(i)}/>)}</div><div className="mt-4 rounded-2xl bg-slate-950 p-5 text-sm text-slate-200">{"Learning stage "+(step+1)+": "+items[step]+". Connect the idea to a real system, identify assumptions and validate the outcome."}</div></Panel>;
 }
 export default function LearningExperienceScene({moduleCode,topicCode,title,objective}:Props) {
+const root=useRef<HTMLDivElement>(null);
+useEffect(()=>{gsap.registerPlugin(ScrollTrigger);const ctx=gsap.context(()=>{gsap.utils.toArray<HTMLElement>(".experience-frame").forEach((el)=>{gsap.fromTo(el,{y:34,rotateX:2,transformPerspective:1000},{y:0,rotateX:0,ease:"power2.out",scrollTrigger:{trigger:el,start:"top 92%",end:"top 55%",scrub:.65}});});},root);return()=>ctx.revert();},[moduleCode,topicCode]);
 const module=catalogue[moduleCode]||catalogue.M01;
 let scene;
 if(moduleCode==="M01")scene=<Foundations/>;
@@ -99,5 +103,5 @@ else if(moduleCode==="M10")scene=<MultimodalScene/>;\nelse if(moduleCode==="M11"
 else if(moduleCode==="M13")scene=<SecurityScene/>;
 else if(moduleCode==="M14")scene=<OperationsScene/>;
 else scene=<DefaultScene title={title}/>;
-return <div className="experience-world my-8"><div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><div className="text-[10px] font-black uppercase tracking-[.2em] text-violet-600">{moduleCode} · {module.name}</div><h2 className="mt-1 text-xl font-semibold text-slate-900">Explore it, don't just read it.</h2><p className="mt-1 text-xs text-slate-600">{objective||module.intro}</p></div><LearningOrb moduleCode={moduleCode} className="relative z-10"/><span className="rounded-full bg-slate-900 px-3 py-1.5 text-[9px] font-bold tracking-wider text-white">{topicCode} · FIELD LAB</span></div>{scene}</div>;
+return <div ref={root} className="experience-world my-8"><div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><div className="text-[10px] font-black uppercase tracking-[.2em] text-violet-600">{moduleCode} · {module.name}</div><h2 className="mt-1 text-xl font-semibold text-slate-900">Explore it, don't just read it.</h2><p className="mt-1 text-xs text-slate-600">{objective||module.intro}</p></div><LearningOrb moduleCode={moduleCode} className="relative z-10"/><span className="rounded-full bg-slate-900 px-3 py-1.5 text-[9px] font-bold tracking-wider text-white">{topicCode} · FIELD LAB</span></div>{scene}</div>;
 }
