@@ -2,6 +2,7 @@ import { notFound,redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { submitAcademyLab } from "../actions";
+import WorkspaceHero from "../../workspace-hero";
 export const dynamic="force-dynamic";
 export default async function PracticalLabDetail({params,searchParams}:{params:Promise<{slug:string}>;searchParams:Promise<{submitted?:string}>}){
  const [{slug},resolvedSearchParams]=await Promise.all([params,searchParams]);
@@ -11,7 +12,7 @@ export default async function PracticalLabDetail({params,searchParams}:{params:P
  const {data:attempts}=await supabase.from("academy_lab_attempts").select("id,status,score,max_score,feedback,submitted_at").eq("lab_id",lab.id).eq("user_id",user.id).order("submitted_at",{ascending:false}).limit(5);
  const latest=attempts?.[0];const hasManual=(tasks||[]).some(t=>t.task_type!=="quiz");
  return <main className="ambient min-h-screen px-5 py-9 md:px-10"><div className="mx-auto max-w-4xl">
- <Link href="/practice-lab" className="text-xs text-violet-600">← All practical labs</Link><header className="my-7"><div className="text-xs font-bold uppercase tracking-wider text-violet-600">{lab.category} · {lab.difficulty}</div><h1 className="mt-2 text-3xl font-bold text-slate-900">{lab.title}</h1><p className="mt-3 text-sm leading-6 text-slate-600">{lab.summary}</p><div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-500"><span>{lab.language}</span><span>·</span><span>{lab.duration_minutes} minutes</span></div></header>
+ <Link href="/practice-lab" className="text-xs text-violet-600">← All practical labs</Link><WorkspaceHero variant="labs" moduleCode="M03" eyebrow={lab.category+" · "+lab.difficulty} title={lab.title} description={lab.summary} tag="Run the challenge, inspect feedback and submit evidence" stats={[lab.language,lab.duration_minutes+" minutes",(tasks||[]).length+" tasks"]}/>
  {resolvedSearchParams.submitted==="1"&&<div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">Your lab attempt has been saved. Quiz-only labs are scored automatically; coding and reflection tasks are queued for instructor review.</div>}
  {latest&&<div className="mb-5 rounded-xl border border-indigo-100 bg-indigo-50 p-4"><div className="text-xs font-semibold text-indigo-900">Latest attempt · {latest.status}</div><p className="mt-1 text-sm text-indigo-800">{latest.score!==null?"Score: "+latest.score+" / "+latest.max_score: "Your work is awaiting instructor review."}</p>{latest.feedback&&<p className="mt-2 text-xs leading-5 text-indigo-800">{latest.feedback}</p>}</div>}
  {error&&<p className="mb-4 text-sm text-rose-600">{error.message}</p>}
