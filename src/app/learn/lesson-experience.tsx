@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import LearningExperienceScene from "./experience-scenes";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, BrainCircuit, CheckCircle2, CircleHelp, Flame, LockKeyhole, Sparkles, Trophy, Zap, GitBranch, Network, TerminalSquare, ShieldCheck, Lightbulb, RotateCcw } from "lucide-react";
 
@@ -77,7 +78,7 @@ export default function LessonExperience({title,code,objective,content,minutes,c
   const challenge=challenges[code];
   const correct=Boolean(challenge)&&answer===challenge?.correct;
   const questionMode=questionModes[code.slice(-3)]||{label:"Teach-back checkpoint",hint:"Connect this lesson to a real engineering decision in your own words.",layout:"reflection"};
-  return <main className="lesson-shell min-h-screen overflow-hidden bg-[#090711] text-white">
+  return <main className="lesson-shell min-h-screen overflow-hidden">
     <div className="pointer-events-none fixed inset-0 -z-0 opacity-70" style={{background:"radial-gradient(ellipse at 70% 0%,rgba(124,58,237,.22),transparent 42%),radial-gradient(ellipse at 0% 60%,rgba(79,70,229,.10),transparent 38%)"}}/>
     <div className="relative mx-auto max-w-6xl px-5 py-7 md:px-9">
       <motion.header initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} className="mb-8">
@@ -99,6 +100,8 @@ export default function LessonExperience({title,code,objective,content,minutes,c
             <p className="relative mt-5 max-w-2xl text-sm leading-7 text-[#ded7e9]">Don't just learn what AI means. Trace the path from a real-world input to a decision, then ask what evidence supports that decision.</p>
             <div className="relative mt-5 flex flex-wrap gap-2">{["Observe the input","Inspect the decision","Challenge the output"].map((x,i)=><span key={x} className="rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-[10px] text-[#c9bfd7]">{String(i+1).padStart(2,"0")} · {x}</span>)}</div>
           </motion.div>
+
+          <LearningExperienceScene moduleCode={code.slice(0,3)} topicCode={code} title={title} objective={objective}/>
 
           <div className="space-y-3">{sections.map((s,i)=><motion.section key={s.index} initial={{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.15}} transition={{delay:Math.min(i*.04,.2)}} className="lesson-surface rounded-2xl border border-white/[.08] bg-[#15111f]/90 p-5 md:p-6">
             <div className="mb-3 flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-500/15 text-[10px] font-bold text-violet-200">{String(i+1).padStart(2,"0")}</span><h2 className="text-sm font-semibold md:text-base">{s.heading}</h2></div>
