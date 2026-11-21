@@ -962,3 +962,13 @@ html[data-theme="light"] .workspace-hero p { color:#5b617b !important; }
   .workspace-hero .learning-orb { height:148px !important; width:148px !important; }
   .experience-frame { border-radius:22px !important; padding:16px !important; }
 }
+
+.learning-orb[data-webgl="unavailable"]::before {
+  content:""; position:absolute; inset:12%; border-radius:999px;
+  background:radial-gradient(circle at 32% 28%,#fff 0%,#c4b5fd 18%,#8b5cf6 48%,#27204d 78%);
+  box-shadow:inset -18px -20px 40px rgba(30,20,70,.28),0 0 60px rgba(139,92,246,.28);
+}
+.learning-orb[data-webgl="unavailable"]::after {
+  content:""; position:absolute; inset:3%; border:1px solid rgba(167,139,250,.55);
+  border-radius:999px; transform:rotateX(65deg) rotateY(-18deg);
+}
