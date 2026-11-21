@@ -73,8 +73,9 @@ export default function LessonExperience({title,code,objective,content,minutes,c
       return {heading:heading||"Lesson",body,index:i};
     });
   },[content]);
-  const challenge=challenges[code]||challenges["M01-U01-S01"];
-  const correct=answer===challenge.correct;
+  const challenge=challenges[code];
+  const correct=Boolean(challenge)&&answer===challenge?.correct;
+  const questionMode=({S01:"Scenario simulator",S02:"Safety decision gate",S03:"Logic trace",S04:"Agent system map",S05:"Capability selector",S06:"Evidence review",S07:"Business task match",S08:"Policy control room",S09:"Incident response",S10:"Architecture decision"} as Record<string,string>)[code.slice(-3)]||"Teach-back checkpoint";
   return <main className="lesson-shell min-h-screen overflow-hidden bg-[#090711] text-white">
     <div className="pointer-events-none fixed inset-0 -z-0 opacity-70" style={{background:"radial-gradient(ellipse at 70% 0%,rgba(124,58,237,.22),transparent 42%),radial-gradient(ellipse at 0% 60%,rgba(79,70,229,.10),transparent 38%)"}}/>
     <div className="relative mx-auto max-w-6xl px-5 py-7 md:px-9">
