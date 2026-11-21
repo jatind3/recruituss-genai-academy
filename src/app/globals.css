@@ -614,7 +614,7 @@ main.ambient.theme-dark .mx-auto > div > section:first-child > div:first-child {
 }
 main.ambient.theme-dark .mx-auto > div > section:first-child h2 { color:#f7f4ff !important; }
 main.ambient.theme-dark .mx-auto > div > section:first-child p { color:#c4bddb !important; }
-main.ambient.theme-dark .mx-auto > div > section:first-child .rounded-[38px] {
+main.ambient.theme-dark .mx-auto > div > section:first-child [class*="rounded-[38px]"] {
   background:linear-gradient(145deg,#e8e2ff,#bdb0ff) !important;
 }
 main.ambient.theme-dark input,
