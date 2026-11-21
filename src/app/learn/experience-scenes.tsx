@@ -123,7 +123,7 @@ let scene;
 if(moduleCode==="M01")scene=<Foundations/>;
 else if(moduleCode==="M02")scene=<PromptScene/>;
 else if(moduleCode==="M03"||moduleCode==="M05"||moduleCode==="M06"||moduleCode==="M12")scene=<FlowScene code={moduleCode}/>;
-else if(moduleCode==="M04"||moduleCode==="M08")scene=<RetrievalScene/>;
+else if(moduleCode==="M04")scene=<RetrievalScene/>;
 else if(moduleCode==="M07")scene=<EvaluationScene/>;
 else if(moduleCode==="M08")scene=<KnowledgeGraphScene/>;
 else if(moduleCode==="M09")scene=<AdaptationScene/>;
