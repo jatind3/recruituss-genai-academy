@@ -831,3 +831,89 @@ html[data-theme="light"] .academy-global-theme-toggle {
   background:rgba(255,255,255,.96) !important; color:#5f52d6 !important;
   border-color:#dedaf8 !important;
 }
+
+
+/* RecruitUSS immersive lesson experience system */
+.lesson-shell {
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 88% 0%,rgba(139,92,246,.10),transparent 34%),
+    radial-gradient(ellipse at 0% 58%,rgba(56,189,248,.07),transparent 30%),
+    #f7f7fc;
+  color:#24213d;
+}
+html[data-theme="dark"] .lesson-shell {
+  background:
+    radial-gradient(ellipse at 88% 0%,rgba(139,92,246,.18),transparent 34%),
+    radial-gradient(ellipse at 0% 58%,rgba(56,189,248,.09),transparent 30%),
+    #0d0b18;
+  color:#f7f4ff;
+}
+.lesson-shell .lesson-surface {
+  background:rgba(255,255,255,.92) !important;
+  border-color:#e6e2f3 !important;
+  color:#292641 !important;
+  box-shadow:0 14px 42px rgba(58,47,110,.07);
+}
+html[data-theme="dark"] .lesson-shell .lesson-surface {
+  background:linear-gradient(145deg,#211c38,#171426) !important;
+  border-color:rgba(183,168,246,.22) !important;
+  color:#f4f0ff !important;
+}
+html[data-theme="light"] .lesson-shell .lesson-muted { color:#586078 !important; }
+html[data-theme="dark"] .lesson-shell .lesson-muted { color:#c9c2dc !important; }
+.experience-frame {
+  transform-style:preserve-3d;
+  perspective:1200px;
+  transition:box-shadow .35s ease,border-color .35s ease,background .35s ease;
+}
+.experience-frame:hover {
+  box-shadow:0 28px 90px rgba(91,65,180,.16);
+  border-color:#c4b5fd;
+}
+.experience-frame button:focus-visible,
+.experience-frame input:focus-visible,
+.experience-frame select:focus-visible,
+.experience-frame textarea:focus-visible {
+  outline:3px solid rgba(139,92,246,.38);
+  outline-offset:2px;
+}
+html[data-theme="dark"] .experience-frame {
+  background:linear-gradient(145deg,#211d39,#171426) !important;
+  border-color:rgba(183,168,246,.24) !important;
+  color:#f4f0ff !important;
+  box-shadow:0 24px 80px rgba(0,0,0,.28);
+}
+html[data-theme="dark"] .experience-frame .text-slate-900,
+html[data-theme="dark"] .experience-frame .text-slate-800 { color:#f5f2ff !important; }
+html[data-theme="dark"] .experience-frame .text-slate-700,
+html[data-theme="dark"] .experience-frame .text-slate-600,
+html[data-theme="dark"] .experience-frame .text-slate-500 { color:#c7bfdc !important; }
+html[data-theme="dark"] .experience-frame .border-slate-200,
+html[data-theme="dark"] .experience-frame .border-violet-200 { border-color:#51476f !important; }
+html[data-theme="dark"] .experience-frame .bg-white,
+html[data-theme="dark"] .experience-frame .bg-white\/90,
+html[data-theme="dark"] .experience-frame .bg-violet-50,
+html[data-theme="dark"] .experience-frame .bg-violet-100 { background-color:#292344 !important; color:#f1edff !important; }
+html[data-theme="dark"] .experience-frame input,
+html[data-theme="dark"] .experience-frame select,
+html[data-theme="dark"] .experience-frame textarea { background:#151326 !important; color:#f4f0ff !important; border-color:#51476f !important; }
+html[data-theme="dark"] .experience-frame .bg-slate-100 { background:#332d4b !important; }
+html[data-theme="dark"] .experience-frame .bg-slate-950 { background:#090816 !important; }
+html[data-theme="dark"] .experience-frame .text-violet-700,
+html[data-theme="dark"] .experience-frame .text-violet-800 { color:#c8bbff !important; }
+html[data-theme="dark"] .experience-frame .text-violet-600 { color:#b8a8ff !important; }
+html[data-theme="dark"] .experience-frame .bg-amber-300\/10 { background:rgba(245,158,11,.15) !important; }
+.experience-world { position:relative; isolation:isolate; }
+.experience-world::before {
+  content:""; position:absolute; inset:-24px -12px; z-index:-1; pointer-events:none;
+  background:radial-gradient(ellipse at 15% 5%,rgba(139,92,246,.10),transparent 42%),radial-gradient(ellipse at 90% 75%,rgba(34,211,238,.08),transparent 38%);
+  border-radius:36px;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .experience-frame { animation:experience-rise .7s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes experience-rise { from { opacity:0; transform:translateY(18px) rotateX(1.5deg); } to { opacity:1; transform:translateY(0) rotateX(0); } }
+}
+@media (prefers-reduced-motion:reduce) {
+  .experience-frame { animation:none !important; transition:none !important; }
+}
