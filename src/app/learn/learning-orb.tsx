@@ -22,7 +22,9 @@ export default function LearningOrb({moduleCode="M01",className=""}:{moduleCode?
     const scene=new THREE.Scene();
     const camera=new THREE.PerspectiveCamera(34,1,.1,100);
     camera.position.set(0,0,7.2);
-    let renderer:THREE.WebGLRenderer;\n    try { renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"}); } catch { element.dataset.webgl="unavailable"; return; }\n    element.dataset.webgl="ready";
+    let renderer:THREE.WebGLRenderer;
+    try { renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"}); } catch { element.dataset.webgl="unavailable"; return; }
+    element.dataset.webgl="ready";
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
     renderer.setClearColor(0x000000,0);
     element.appendChild(renderer.domElement);
