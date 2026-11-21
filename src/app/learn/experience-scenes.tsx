@@ -117,7 +117,7 @@ return null;
 }
 export default function LearningExperienceScene({moduleCode,topicCode,title,objective}:Props) {
 const root=useRef<HTMLDivElement>(null);
-useEffect(()=>{gsap.registerPlugin(ScrollTrigger);const ctx=gsap.context(()=>{gsap.utils.toArray<HTMLElement>(".experience-frame").forEach((el)=>{gsap.fromTo(el,{y:34,rotateX:2,transformPerspective:1000},{y:0,rotateX:0,ease:"power2.out",scrollTrigger:{trigger:el,start:"top 92%",end:"top 55%",scrub:.65}});});},root);return()=>ctx.revert();},[moduleCode,topicCode]);
+useEffect(()=>{if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;gsap.registerPlugin(ScrollTrigger);const ctx=gsap.context(()=>{gsap.utils.toArray<HTMLElement>(".experience-frame").forEach((el)=>{gsap.fromTo(el,{y:34,rotateX:2,transformPerspective:1000},{y:0,rotateX:0,ease:"power2.out",scrollTrigger:{trigger:el,start:"top 92%",end:"top 55%",scrub:.65}});});},root);return()=>ctx.revert();},[moduleCode,topicCode]);
 const module=catalogue[moduleCode]||catalogue.M01;
 let scene;
 if(moduleCode==="M01")scene=<Foundations/>;
