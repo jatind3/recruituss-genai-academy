@@ -13,24 +13,54 @@ function SubmitButton() {
   return <button disabled={pending} className="rounded-xl bg-violet-600 px-5 py-3 text-xs font-semibold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-violet-500 disabled:opacity-50">{pending ? "Submitting..." : "Submit assessment for review"}</button>;
 }
 
-type Stage={label:string;detail:string};
 function QuestionTypeLab({type}:{type:string}) {
   const value=(type||"").toLowerCase();
-  const stages:Stage[]=value.includes("code")||value.includes("program")
-    ? [{label:"Plan",detail:"Identify inputs, outputs, assumptions and edge cases before writing code."},{label:"Implement",detail:"Write a complete, readable solution. Keep the approach deterministic and explain key decisions."},{label:"Test",detail:"Check normal, boundary and failure cases. Include expected outputs."},{label:"Review",detail:"Explain complexity, limitations and how you would validate the solution in production."}]
-    : value.includes("scenario")||value.includes("case")
-    ? [{label:"Context",detail:"Extract the business objective, constraints, stakeholders and available evidence."},{label:"Decision",detail:"State the recommended engineering decision and explain why it fits."},{label:"Implementation",detail:"Describe components, data flow, controls and operational ownership."},{label:"Validation",detail:"Define success metrics, failure cases, rollback and human escalation."}]
-    : value.includes("design")||value.includes("architecture")
-    ? [{label:"Requirements",detail:"Separate functional, non-functional and scale requirements."},{label:"Components",detail:"Identify services, data stores, model endpoints and integration boundaries."},{label:"Data flow",detail:"Trace the request path, state transitions and evidence movement."},{label:"Security",detail:"Cover identity, authorization, secrets, privacy and auditability."},{label:"Reliability",detail:"Explain retries, idempotency, fallbacks, monitoring and disaster recovery."}]
-    : value.includes("short")
-    ? [{label:"Answer",detail:"State the direct answer in one or two sentences."},{label:"Reason",detail:"Give the key technical reason behind your answer."},{label:"Example",detail:"Add one concise real-world example if it improves clarity."}]
-    : [{label:"Concept",detail:"Define the concept precisely and distinguish it from adjacent concepts."},{label:"Mechanism",detail:"Explain how it works, including the important steps or components."},{label:"Trade-off",detail:"Identify limitations, risks and situations where another approach is better."},{label:"Example",detail:"Connect the explanation to a practical engineering scenario."}];
   const [active,setActive]=useState(0);
-  return <div className="question-type-lab mt-4 rounded-xl border border-violet-200 bg-violet-50/80 p-3">
-    <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><span className="text-[9px] font-black uppercase tracking-[.16em] text-violet-700">Response builder</span><span className="text-[9px] text-slate-500">Step {active+1} of {stages.length}</span></div>
-    <div className="flex flex-wrap gap-1.5">{stages.map((stage,index)=><button type="button" key={stage.label} onClick={()=>setActive(index)} className={`rounded-lg border px-2.5 py-1.5 text-[9px] font-semibold transition ${active===index?"border-violet-500 bg-violet-600 text-white":"border-violet-200 bg-white text-violet-700 hover:bg-violet-100"}`}>{stage.label}</button>)}</div>
-    <p className="mt-3 text-[10px] leading-5 text-violet-900">{stages[active].detail}</p>
-    <div className="mt-3 h-1 overflow-hidden rounded-full bg-violet-200"><div className="h-full rounded-full bg-violet-600 transition-all" style={{width:((active+1)/stages.length*100)+"%"}}/></div>
+  const [lens,setLens]=useState(0);
+  const [language,setLanguage]=useState("Python");
+  const [checked,setChecked]=useState([false,false,false,false]);
+  const toggle=(i:number)=>setChecked(v=>v.map((x,j)=>j===i?!x:x));
+  const isCode=value.includes("code")||value.includes("program");
+  const isScenario=value.includes("scenario")||value.includes("case");
+  const isInterview=value.includes("interview");
+  const isLong=value.includes("long")||value.includes("essay");
+  const stages=isCode
+    ? ["Understand","Implement","Test","Explain"]
+    : isScenario
+    ? ["Business context","Options","Decision","Validation"]
+    : isInterview
+    ? ["Concept","Mechanism","Trade-off","Example"]
+    : isLong
+    ? ["Thesis","Evidence","Analysis","Conclusion"]
+    : ["Direct answer","Reason","Example"];
+  const guidance=isCode
+    ? ["Extract input/output contracts and constraints.","Write a complete solution with clear names and deliberate control flow.","Test normal, boundary, duplicate, empty and invalid inputs.","Explain complexity, failure modes and production considerations."]
+    : isScenario
+    ? ["Identify the business goal, actors, constraints and impact.","Compare viable options against cost, risk, latency and maintainability.","Choose one approach and justify the trade-offs.","Define measurable success, monitoring, rollback and escalation."]
+    : isInterview
+    ? ["Define the concept precisely in your own words.","Explain the mechanism and the sequence of operations.","Discuss limitations and when an alternative is preferable.","Give a concrete example from a realistic engineering system."]
+    : isLong
+    ? ["State a clear thesis and scope.","Support it with accurate technical evidence and examples.","Compare alternatives, assumptions and limitations.","Synthesize the findings into a concise conclusion."]
+    : ["Answer the exact question without unnecessary setup.","Give the core technical reason or mechanism.","Add one concise example if it improves clarity."];
+  return <div className="question-type-lab mt-4 overflow-hidden rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-fuchsia-50">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-violet-100 px-4 py-3"><span className="text-[9px] font-black uppercase tracking-[.17em] text-violet-700">{isCode?"Implementation workspace":isScenario?"Decision room":isInterview?"Interview response studio":isLong?"Technical writing studio":"Knowledge checkpoint"}</span><span className="rounded-full bg-white px-2.5 py-1 text-[9px] font-bold text-violet-700">{stages[active]} · {active+1}/{stages.length}</span></div>
+    <div className="grid md:grid-cols-[.9fr_1.1fr]">
+      <div className="border-b border-violet-100 p-4 md:border-b-0 md:border-r">
+        <div className="mb-3 text-[9px] font-bold uppercase tracking-wider text-slate-500">Your thinking sequence</div>
+        <div className="space-y-1.5">{stages.map((stage,index)=><button type="button" key={stage} onClick={()=>setActive(index)} className={`flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[10px] font-semibold transition ${active===index?"bg-violet-600 text-white shadow-md shadow-violet-200":"bg-white/80 text-slate-600 hover:bg-violet-100"}`}><span className={`grid h-5 w-5 place-items-center rounded-full text-[9px] ${active===index?"bg-white/20":"bg-violet-100 text-violet-700"}`}>{index+1}</span>{stage}</button>)}</div>
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-violet-100"><div className="h-full rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-500 transition-all" style={{width:((active+1)/stages.length*100)+"%"}}/></div>
+      </div>
+      <div className="p-4">
+        <div className="text-[9px] font-bold uppercase tracking-wider text-violet-600">Focus for this stage</div>
+        <p className="mt-2 min-h-12 text-xs leading-6 text-slate-700">{guidance[active]}</p>
+        {isCode&&<div className="mt-3"><div className="mb-2 flex flex-wrap gap-1.5">{["Python","SQL","JavaScript"].map(x=><button type="button" key={x} onClick={()=>setLanguage(x)} className={`rounded-lg border px-2.5 py-1.5 text-[9px] font-bold ${language===x?"border-violet-500 bg-violet-100 text-violet-800":"border-slate-200 bg-white text-slate-600"}`}>{x}</button>)}</div><div className="rounded-xl bg-slate-950 p-3 font-mono text-[10px] leading-5 text-slate-200"><div className="mb-2 text-[8px] uppercase tracking-widest text-cyan-300">{language} · solution checklist</div>{(language==="SQL"?["-- define source tables","-- write joins and filters","-- validate row counts","-- explain query plan"]:language==="Python"?["# define the function contract","# implement deterministic logic","# test edge cases","# explain time and space"]:["// define input and output","// implement the transformation","// test boundary cases","// explain complexity"]).map(x=><div key={x}>{x}</div>)}</div></div>}
+        {isScenario&&<div className="mt-3 grid grid-cols-2 gap-2">{["Business impact","Technical fit","Risk & controls","Success metrics"].map((x,i)=><button type="button" key={x} onClick={()=>setLens(i)} className={`rounded-lg border p-2 text-left text-[9px] font-semibold ${lens===i?"border-violet-500 bg-violet-100 text-violet-800":"border-slate-200 bg-white text-slate-600"}`}>{x}</button>)}</div>}
+        {isInterview&&<div className="mt-3 rounded-xl bg-slate-950 p-3 text-[10px] leading-5 text-slate-200"><span className="font-bold text-cyan-300">Answer quality</span><p className="mt-1">Be precise, explain the mechanism, name a trade-off and anchor the answer in a real implementation.</p></div>}
+        {isLong&&<div className="mt-3 grid grid-cols-2 gap-2">{["Claim","Evidence","Counterpoint","Synthesis"].map((x,i)=><span key={x} className="rounded-lg border border-violet-100 bg-white px-2.5 py-2 text-[9px] font-semibold text-violet-700">{i+1}. {x}</span>)}</div>}
+        {!isCode&&!isScenario&&!isInterview&&!isLong&&<div className="mt-3 rounded-xl bg-slate-950 p-3 text-[10px] leading-5 text-slate-200"><span className="font-bold text-cyan-300">Keep it focused</span><p className="mt-1">A clear answer, one reason and one relevant example are usually stronger than a long unstructured response.</p></div>}
+      </div>
+    </div>
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-violet-100 bg-white/70 px-4 py-3"><span className="text-[9px] font-bold uppercase tracking-wider text-slate-500">Before submitting</span><div className="flex flex-wrap gap-2">{["Complete","Accurate","Validated","Explained"].map((x,i)=><button type="button" key={x} onClick={()=>toggle(i)} className={`rounded-full border px-2.5 py-1 text-[9px] font-semibold ${checked[i]?"border-emerald-300 bg-emerald-50 text-emerald-700":"border-slate-200 bg-white text-slate-500"}`}>{checked[i]?"✓ ":"＋ "}{x}</button>)}</div></div>
   </div>;
 }
 
