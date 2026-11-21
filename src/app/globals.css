@@ -769,3 +769,26 @@ html[data-theme="dark"] .lesson-shell .text-[#c6bdD2],
 html[data-theme="dark"] .lesson-shell .text-[#ded7e9] { color:#c8c1dd !important; }
 html[data-theme="light"] .lesson-shell .text-slate-600,
 html[data-theme="light"] .lesson-shell .text-slate-700 { color:#59617c !important; }
+
+
+html[data-theme="dark"] .lesson-shell .lesson-explorer {
+  background:linear-gradient(135deg,#292348,#241a35) !important;
+  border-color:rgba(177,160,245,.28) !important;
+}
+html[data-theme="dark"] .lesson-shell .lesson-explorer .bg-white\/90,
+html[data-theme="dark"] .lesson-shell .lesson-explorer .bg-white\/85 {
+  background:#211d39 !important; border-color:#514776 !important; color:#eeeaff !important;
+}
+html[data-theme="dark"] .lesson-shell .lesson-explorer .text-slate-700,
+html[data-theme="dark"] .lesson-shell .lesson-explorer .text-slate-500 { color:#c9c1e2 !important; }
+html[data-theme="dark"] .assessment-question .bg-violet-50,
+html[data-theme="dark"] .assessment-question .bg-violet-50\/80 {
+  background:#30284f !important; border-color:#514776 !important; color:#e5ddff !important;
+}
+html[data-theme="dark"] .assessment-question textarea {
+  background:#17152a !important; color:#f4f1ff !important; border-color:#4b426d !important;
+}
+html[data-theme="dark"] .assessment-question .text-slate-900,
+html[data-theme="dark"] .assessment-question .text-slate-800 { color:#f5f2ff !important; }
+html[data-theme="dark"] .assessment-question .text-slate-600,
+html[data-theme="dark"] .assessment-question .text-slate-500 { color:#c0b8d7 !important; }
