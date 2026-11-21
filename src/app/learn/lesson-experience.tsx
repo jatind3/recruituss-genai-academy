@@ -24,7 +24,7 @@ const challenges:Record<string,Challenge>={
 function LessonSectionExplorer({heading,body,index}:{heading:string;body:string;index:number}) {
   const [selected,setSelected]=useState(0);
   const fragments=useMemo(()=>{
-    const lines=body.split(String.fromCharCode(10)).map(x=>x.replace(/^[-*•]\\s*/, "").trim()).filter(Boolean);
+    const lines=body.split(String.fromCharCode(10)).map(x=>x.replace(/^[-*•]\s*/, "").trim()).filter(Boolean);
     const pieces=lines.length>1?lines:body.split(/(?<=[.!?])\\s+/).map(x=>x.trim()).filter(Boolean);
     return (pieces.length?pieces:[body]).slice(0,5);
   },[body]);
@@ -63,7 +63,8 @@ const questionModes:Record<string,{label:string;hint:string;layout:string}>={
 
 export default function LessonExperience({title,code,objective,content,minutes,completed,onComplete}:Props) {
   const [answer,setAnswer]=useState<string|null>(null);
-  const [xp,setXp]=useState(completed?100:0);\n  const [reflection,setReflection]=useState<string|null>(null);
+  const [xp,setXp]=useState(completed?100:0);
+  const [reflection,setReflection]=useState<string|null>(null);
   const sections=useMemo(()=> {
     const raw=(content||"").split(/(?=^##? )/m).filter(Boolean);
     return raw.map((part,i)=> {
