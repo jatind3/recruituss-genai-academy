@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, BrainCircuit, CheckCircle2, CircleHelp, Flame, LockKeyhole, Sparkles, Trophy, Zap } from "lucide-react";
+import { ArrowRight, BrainCircuit, CheckCircle2, CircleHelp, Flame, LockKeyhole, Sparkles, Trophy, Zap, GitBranch, Network, TerminalSquare, ShieldCheck, Lightbulb, RotateCcw } from "lucide-react";
 
 type Props = { title:string; code:string; objective:string|null; content:string|null; minutes:number; completed:boolean; onComplete:()=>Promise<void> };
 
@@ -20,9 +20,50 @@ const challenges:Record<string,Challenge>={
 "M01-U01-S10":{title:"Design a policy assistant with trusted evidence.",prompt:"An employee assistant must answer questions using internal policy documents. Which design best reduces unsupported answers?",options:[{id:"rag",label:"Retrieve permitted policy passages, ground answers in them and escalate when evidence is insufficient."},{id:"guess",label:"Ask the model to answer from memory."},{id:"open",label:"Give the model unrestricted access to every company system."}],correct:"rag",success:"Correct. Permission-aware retrieval and source-grounded answers improve evidence access. Insufficient evidence should trigger abstention or escalation.",retry:"Consider where answer evidence comes from and how access permissions are enforced."}
 };
 
+
+function LessonSectionExplorer({heading,body,index}:{heading:string;body:string;index:number}) {
+  const [selected,setSelected]=useState(0);
+  const fragments=useMemo(()=>{
+    const lines=body.split(/\\n+/).map(x=>x.replace(/^[-*•]\\s*/, "").trim()).filter(Boolean);
+    const pieces=lines.length>1?lines:body.split(/(?<=[.!?])\\s+/).map(x=>x.trim()).filter(Boolean);
+    return (pieces.length?pieces:[body]).slice(0,5);
+  },[body]);
+  const lower=heading.toLowerCase();
+  const kind=/history|evolution|timeline|era/.test(lower)?"timeline":/architecture|workflow|process|pipeline|steps/.test(lower)?"flow":/risk|challenge|limitation|failure|threat/.test(lower)?"risk":/code|implementation|example|syntax|query/.test(lower)?"terminal":"concept";
+  const Icon=kind==="timeline"?GitBranch:kind==="flow"?Network:kind==="risk"?ShieldCheck:kind==="terminal"?TerminalSquare:Lightbulb;
+  const label=kind==="timeline"?"Explore the timeline":kind==="flow"?"Trace the system flow":kind==="risk"?"Inspect the engineering trade-offs":kind==="terminal"?"Open the implementation notes":"Explore the concept";
+  return <div className="mt-5 overflow-hidden rounded-2xl border border-violet-200/40 bg-gradient-to-br from-violet-50 via-white to-fuchsia-50 p-4 md:p-5">
+    <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-violet-700"><Icon size={14}/>{label}</div><span className="text-[9px] font-semibold text-slate-500">INTERACTIVE FIELD NOTES</span></div>
+    <div className={kind==="timeline"?"mt-5 flex gap-2 overflow-x-auto pb-2":kind==="flow"?"mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3":"mt-4 grid gap-2 sm:grid-cols-2"}>
+      {fragments.map((item,i)=><button type="button" key={i} onClick={()=>setSelected(i)} className={`lesson-choice group relative min-h-[76px] rounded-xl border p-3 text-left transition ${selected===i?"border-violet-500 bg-violet-100 shadow-md shadow-violet-200/60":"border-violet-100 bg-white/85 hover:border-violet-300"} `}>
+        <span className="flex items-center gap-2 text-[9px] font-black uppercase tracking-wider text-violet-600"><span className="grid h-5 w-5 place-items-center rounded-full bg-violet-600 text-white">{String(i+1).padStart(2,"0")}</span>{kind==="timeline"?"Milestone":kind==="flow"?"System step":kind==="risk"?"Trade-off":"Key idea"}</span>
+        <span className="mt-2 block text-[11px] leading-5 text-slate-700">{item.length>115?item.slice(0,112)+"…":item}</span>
+        {selected===i&&<motion.span layoutId={`section-active-${index}`} className="absolute inset-x-3 bottom-0 h-1 rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-400"/>}
+      </button>)}
+    </div>
+    <AnimatePresence mode="wait"><motion.div key={selected} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-6}} transition={{duration:.22}} className="mt-3 rounded-xl border border-violet-200/60 bg-white/90 p-4">
+      <div className="text-[9px] font-bold uppercase tracking-[.16em] text-violet-600">Focus point {selected+1} of {fragments.length}</div>
+      <p className="mt-2 text-xs leading-6 text-slate-700">{fragments[selected]}</p>
+    </motion.div></AnimatePresence>
+  </div>;
+}
+
+const questionModes:Record<string,{label:string;hint:string;layout:string}>={
+  S01:{label:"Scenario simulator",hint:"Read the business situation, then make the engineering call.",layout:"grid"},
+  S02:{label:"Safety decision gate",hint:"Choose the control that should govern this situation.",layout:"gate"},
+  S03:{label:"Logic trace",hint:"Follow the facts and select only the conclusion they support.",layout:"trace"},
+  S04:{label:"System mapping",hint:"Map the real-world component to the correct agent element.",layout:"map"},
+  S05:{label:"Capability selector",hint:"Match the required business output to the right AI capability.",layout:"map"},
+  S06:{label:"Evidence review",hint:"Judge the claim by the strength of its supporting evidence.",layout:"evidence"},
+  S07:{label:"Business task match",hint:"Start from the business outcome, not the technology label.",layout:"map"},
+  S08:{label:"Policy control room",hint:"Separate model output from the accountable business decision.",layout:"gate"},
+  S09:{label:"Incident response",hint:"Choose the first safe and evidence-led operational action.",layout:"trace"},
+  S10:{label:"Architecture choice",hint:"Select the design that best protects grounding and permissions.",layout:"evidence"}
+};
+
 export default function LessonExperience({title,code,objective,content,minutes,completed,onComplete}:Props) {
   const [answer,setAnswer]=useState<string|null>(null);
-  const [xp,setXp]=useState(completed?100:0);
+  const [xp,setXp]=useState(completed?100:0);\n  const [reflection,setReflection]=useState<string|null>(null);
   const sections=useMemo(()=> {
     const raw=(content||"").split(/(?=^##? )/m).filter(Boolean);
     return raw.map((part,i)=> {
@@ -57,12 +98,12 @@ export default function LessonExperience({title,code,objective,content,minutes,c
             <div className="relative mt-5 flex flex-wrap gap-2">{["Observe the input","Inspect the decision","Challenge the output"].map((x,i)=><span key={x} className="rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-[10px] text-[#c9bfd7]">{String(i+1).padStart(2,"0")} · {x}</span>)}</div>
           </motion.div>
 
-          <div className="space-y-3">{sections.map((s,i)=><motion.section key={s.index} initial={{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.15}} transition={{delay:Math.min(i*.04,.2)}} className="rounded-2xl border border-white/[.08] bg-[#15111f]/90 p-5 md:p-6">
+          <div className="space-y-3">{sections.map((s,i)=><motion.section key={s.index} initial={{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.15}} transition={{delay:Math.min(i*.04,.2)}} className="lesson-surface rounded-2xl border border-white/[.08] bg-[#15111f]/90 p-5 md:p-6">
             <div className="mb-3 flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-500/15 text-[10px] font-bold text-violet-200">{String(i+1).padStart(2,"0")}</span><h2 className="text-sm font-semibold md:text-base">{s.heading}</h2></div>
-            <div className="whitespace-pre-wrap text-xs leading-7 text-[#c6bdD2] md:text-sm">{s.body}</div>
+            <div className="lesson-muted whitespace-pre-wrap text-xs leading-7 text-[#c6bdD2] md:text-sm">{s.body}</div><LessonSectionExplorer heading={s.heading} body={s.body} index={i}/>
           </motion.section>)}</div>
 
-          <motion.section layout className="overflow-hidden rounded-3xl border border-fuchsia-300/20 bg-gradient-to-br from-[#261538] to-[#15101f] p-6 md:p-8">
+          <motion.section layout className="lesson-surface overflow-hidden rounded-3xl border border-fuchsia-300/20 bg-gradient-to-br from-[#261538] to-[#15101f] p-6 md:p-8">
             <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-fuchsia-200"><Sparkles size={14}/> Learning checkpoint · knowledge review</div>
             <h2 className="mt-3 text-xl font-semibold">{challenge.title}</h2>
             <p className="mt-3 text-sm leading-6 text-[#c7bdd2]">{challenge.prompt}</p>
