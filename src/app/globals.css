@@ -636,3 +636,86 @@ main.ambient.theme-dark .gradient-text {
 main.ambient.theme-dark footer { border-color:rgba(185,172,239,.16) !important; color:#9189aa !important; }
 main.ambient.theme-dark .text-slate-800 { color:#eeeaff !important; }
 main.ambient.theme-dark .text-slate-500 { color:#a9a2bf !important; }
+
+
+/* GLOBAL THEME CONTRACT: applies to dashboard and every academy route */
+html[data-theme="light"] body { background:#f7f8ff; color:#252642; }
+html[data-theme="dark"] body { background:#0d0c19; color:#f4f1ff; }
+html[data-theme="dark"] .ambient {
+  color:#f3f0ff !important;
+  background:
+    radial-gradient(ellipse at 84% 0%,rgba(105,83,204,.20),transparent 34%),
+    radial-gradient(ellipse at 4% 38%,rgba(56,91,155,.13),transparent 32%),
+    linear-gradient(135deg,#0d0c19 0%,#111126 55%,#171120 100%) !important;
+}
+html[data-theme="dark"] .ambient .glass,
+html[data-theme="dark"] .ambient [class*="bg-white"],
+html[data-theme="dark"] .ambient [class*="bg-slate-50"],
+html[data-theme="dark"] .ambient [class*="bg-slate-100"] {
+  color:#f2efff !important;
+  background-color:#211d38 !important;
+  border-color:rgba(181,168,242,.20) !important;
+}
+html[data-theme="dark"] .ambient [class*="text-slate-900"],
+html[data-theme="dark"] .ambient [class*="text-slate-800"],
+html[data-theme="dark"] .ambient [class*="text-gray-900"],
+html[data-theme="dark"] .ambient [class*="text-gray-800"] { color:#f5f2ff !important; }
+html[data-theme="dark"] .ambient [class*="text-slate-700"],
+html[data-theme="dark"] .ambient [class*="text-slate-600"],
+html[data-theme="dark"] .ambient [class*="text-slate-500"],
+html[data-theme="dark"] .ambient [class*="text-gray-700"],
+html[data-theme="dark"] .ambient [class*="text-gray-600"],
+html[data-theme="dark"] .ambient [class*="text-gray-500"] { color:#bcb5d2 !important; }
+html[data-theme="dark"] .ambient [class*="border-slate-"],
+html[data-theme="dark"] .ambient [class*="border-gray-"] { border-color:rgba(181,168,242,.18) !important; }
+html[data-theme="dark"] .ambient input,
+html[data-theme="dark"] .ambient textarea,
+html[data-theme="dark"] .ambient select {
+  color:#f4f1ff !important; background:#17152a !important; border-color:#49416d !important;
+}
+html[data-theme="dark"] .ambient input::placeholder,
+html[data-theme="dark"] .ambient textarea::placeholder { color:#a39abf !important; }
+html[data-theme="dark"] .ambient .hero-float-card {
+  color:#f4f1ff !important;
+  background:rgba(31,27,55,.96) !important;
+  border:1px solid rgba(190,177,255,.25) !important;
+  box-shadow:0 18px 55px rgba(0,0,0,.34) !important;
+}
+html[data-theme="dark"] .ambient .hero-float-card .hero-float-title { color:#f6f2ff !important; }
+html[data-theme="dark"] .ambient .hero-float-card .hero-float-copy { color:#c3bbdf !important; }
+html[data-theme="light"] .ambient .hero-float-card {
+  color:#272647 !important;
+  background:rgba(255,255,255,.96) !important;
+  border:1px solid rgba(211,205,245,.8) !important;
+  box-shadow:0 18px 55px rgba(89,76,161,.12) !important;
+}
+html[data-theme="light"] .ambient .hero-float-card .hero-float-title { color:#37315f !important; }
+html[data-theme="light"] .ambient .hero-float-card .hero-float-copy { color:#72708e !important; }
+/* Lesson, quiz and project experiences inherit the selected theme */
+html[data-theme="dark"] main.lesson-shell { background:#0d0c19 !important; color:#f4f1ff !important; }
+html[data-theme="light"] main.lesson-shell { background:#f7f8ff !important; color:#252642 !important; }
+html[data-theme="dark"] .lesson-shell .lesson-surface { background:linear-gradient(145deg,#211c3b,#151426) !important; border-color:rgba(183,168,246,.20) !important; color:#f2efff !important; }
+html[data-theme="light"] .lesson-shell .lesson-surface { background:rgba(255,255,255,.92) !important; border-color:#e5e4f2 !important; color:#272747 !important; box-shadow:0 14px 38px rgba(66,61,120,.07); }
+html[data-theme="dark"] .lesson-shell .lesson-muted { color:#c0b8d7 !important; }
+html[data-theme="light"] .lesson-shell .lesson-muted { color:#656b88 !important; }
+html[data-theme="dark"] .lesson-shell .lesson-choice { background:#1a1730 !important; color:#eeeaff !important; border-color:#4c436f !important; }
+html[data-theme="light"] .lesson-shell .lesson-choice { background:#fff !important; color:#303151 !important; border-color:#e3e3f1 !important; }
+html[data-theme="dark"] .lesson-shell .lesson-choice:hover { background:#2a2450 !important; border-color:#9b8cf2 !important; }
+html[data-theme="light"] .lesson-shell .lesson-choice:hover { background:#f3f0ff !important; border-color:#a79af1 !important; }
+/* Distinct visual language for each learning zone */
+.zone-paths { background:radial-gradient(circle at 10% 10%,rgba(116,99,230,.10),transparent 28%),linear-gradient(135deg,#f8f7ff,#fff8fc); border-radius:28px; padding:clamp(18px,3vw,32px); }
+.zone-progress { background:radial-gradient(circle at 85% 5%,rgba(61,196,178,.13),transparent 28%),linear-gradient(135deg,#f5fffd,#f7f7ff); border-radius:28px; padding:clamp(18px,3vw,32px); }
+.zone-practice { background:radial-gradient(circle at 90% 5%,rgba(255,159,92,.15),transparent 28%),linear-gradient(135deg,#fffaf3,#f8f6ff); border-radius:28px; padding:clamp(18px,3vw,32px); }
+.zone-achievements { background:radial-gradient(circle at 85% 8%,rgba(255,197,82,.18),transparent 26%),linear-gradient(135deg,#fffdf5,#fff7fb); border-radius:28px; padding:clamp(18px,3vw,32px); }
+.zone-skills { background:radial-gradient(circle at 8% 10%,rgba(67,179,219,.14),transparent 28%),linear-gradient(135deg,#f4fbff,#f8f7ff); border-radius:28px; padding:clamp(18px,3vw,32px); }
+.zone-community { background:radial-gradient(circle at 90% 0%,rgba(193,112,238,.14),transparent 28%),linear-gradient(135deg,#fbf7ff,#f4f5ff); border-radius:28px; padding:clamp(18px,3vw,32px); }
+html[data-theme="dark"] .zone-paths { background:radial-gradient(circle at 10% 10%,rgba(116,99,230,.17),transparent 28%),linear-gradient(135deg,#17152b,#21182e); }
+html[data-theme="dark"] .zone-progress { background:radial-gradient(circle at 85% 5%,rgba(61,196,178,.14),transparent 28%),linear-gradient(135deg,#102523,#17152b); }
+html[data-theme="dark"] .zone-practice { background:radial-gradient(circle at 90% 5%,rgba(255,159,92,.14),transparent 28%),linear-gradient(135deg,#2a1e1a,#1a1730); }
+html[data-theme="dark"] .zone-achievements { background:radial-gradient(circle at 85% 8%,rgba(255,197,82,.14),transparent 26%),linear-gradient(135deg,#292315,#21172b); }
+html[data-theme="dark"] .zone-skills { background:radial-gradient(circle at 8% 10%,rgba(67,179,219,.14),transparent 28%),linear-gradient(135deg,#10222c,#17152b); }
+html[data-theme="dark"] .zone-community { background:radial-gradient(circle at 90% 0%,rgba(193,112,238,.16),transparent 28%),linear-gradient(135deg,#21172f,#171a31); }
+.zone-paths > *, .zone-progress > *, .zone-practice > *, .zone-achievements > *, .zone-skills > *, .zone-community > * { position:relative; }
+@media (prefers-reduced-motion: reduce) {
+  html * { scroll-behavior:auto !important; }
+}
