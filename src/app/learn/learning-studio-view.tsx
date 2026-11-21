@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, BookOpen, Clock3, Search, Sparkles, Layers3, PlayCircle, CheckCircle2 } from "lucide-react";
+import WorkspaceHero from "../workspace-hero";
 
 type Topic = {
   id: string;
@@ -41,21 +42,7 @@ export default function LearningStudioView({ topics, completedIds }: { topics: T
       <div className="pointer-events-none fixed right-[8%] top-24 h-64 w-64 rounded-full bg-violet-500/10 blur-[100px]" />
       <div className="relative mx-auto max-w-6xl">
         <Link href="/" className="text-xs text-violet-300 hover:text-violet-100">← Academy dashboard</Link>
-        <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .65, ease: [.22, 1, .36, 1] }} className="relative mb-8 mt-7 overflow-hidden rounded-3xl border border-violet-300/15 bg-gradient-to-br from-[#211832]/90 via-[#171225]/90 to-[#100d19]/95 p-6 shadow-[0_25px_90px_rgba(76,29,149,.16)] md:p-9">
-          <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border border-violet-200/10" />
-          <div className="pointer-events-none absolute -right-5 -top-12 h-52 w-52 rounded-full border border-violet-200/10" />
-          <div className="relative max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-violet-300/20 bg-violet-400/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[.2em] text-violet-200"><Sparkles size={12} /> Student workspace · Learning Studio</div>
-            <h1 className="mt-5 text-3xl font-semibold tracking-tight md:text-5xl"><span className="gradient-text">Learn by building.</span><br />Grow into an AI engineer.</h1>
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-[#b7acc8]">Explore reviewed lessons, work through practical challenges and build evidence of your engineering skills—one concept at a time.</p>
-            <div className="mt-6 flex flex-wrap gap-3 text-[11px] text-[#c8bdd8]">
-              <span className="rounded-xl border border-white/10 bg-white/[.04] px-3 py-2">{topics.length} published lessons</span>
-              <span className="rounded-xl border border-white/10 bg-white/[.04] px-3 py-2">{modules.length} active module{modules.length === 1 ? "" : "s"}</span>
-              <span className="rounded-xl border border-emerald-300/15 bg-emerald-300/[.06] px-3 py-2 text-emerald-100">{completionCount}/{topics.length} lessons completed</span>
-              <span className="rounded-xl border border-white/10 bg-white/[.04] px-3 py-2">Learn · Practise · Prove</span>
-            </div>
-          </div>
-        </motion.div>
+        <WorkspaceHero variant="studio" moduleCode="M02" eyebrow="LEARNING STUDIO · YOUR CURRICULUM" title="Learn by building. Grow into an AI engineer." description="Explore reviewed lessons, interact with concepts, complete practical challenges and build evidence of your engineering skills." tag="Choose a lesson to enter the experience" stats={[topics.length+" published lessons",modules.length+" active modules",completionCount+"/"+topics.length+" completed"]}/>
 
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div><div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-300">Your curriculum</div><h2 className="mt-1 text-xl font-semibold">Choose your next lesson</h2></div>
