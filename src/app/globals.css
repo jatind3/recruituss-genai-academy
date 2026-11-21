@@ -981,3 +981,65 @@ html[data-theme="dark"] .question-type-lab .text-violet-900 { color:#e5ddff !imp
 html[data-theme="dark"] .question-type-lab .bg-white { background:#1a1730 !important; color:#e8e2ff !important; }
 html[data-theme="dark"] .question-type-lab .border-violet-200 { border-color:#51476f !important; }
 html[data-theme="dark"] .question-type-lab .bg-violet-200 { background:#514779 !important; }
+
+
+/* RecruitUSS Academy application shell — functional workspace visual pass */
+.academy-app { --academy-ink:#242542; --academy-muted:#737792; --academy-line:#e6e7f2; }
+.academy-app .academy-sidebar {
+  background:rgba(255,255,255,.91)!important;
+  border-right:1px solid #e6e7f2!important;
+  box-shadow:12px 0 42px rgba(52,55,108,.045)!important;
+  backdrop-filter:blur(22px);
+}
+.academy-app .academy-sidebar > div:first-child {
+  border-bottom:1px solid #ececf5!important;
+}
+.academy-app .academy-sidebar > div:first-child .text-sm { color:#252642!important; }
+.academy-app .academy-sidebar > div:first-child .text-violet-300 { color:#7165d9!important; }
+.academy-app .academy-sidebar button {
+  color:#68708a;
+  border-radius:12px;
+}
+.academy-app .academy-sidebar button:hover {
+  color:#5147b7!important;
+  background:#f1f0ff!important;
+}
+.academy-app .academy-sidebar button[class*="bg-violet-500/15"] {
+  color:#554bc2!important;
+  background:linear-gradient(100deg,#eeedff,#f8f7ff)!important;
+  box-shadow:inset 3px 0 #7668e8,0 4px 14px rgba(83,75,184,.06);
+}
+.academy-app .academy-sidebar .border-t { border-color:#ececf5!important; }
+.academy-app .academy-topbar {
+  background:rgba(255,255,255,.88)!important;
+  border-bottom:1px solid #e6e7f2!important;
+  box-shadow:0 8px 26px rgba(48,50,98,.035)!important;
+  backdrop-filter:blur(20px);
+}
+.academy-app .academy-topbar .text-xs,
+.academy-app .academy-topbar .text-sm { color:#4b4e70; }
+.academy-app .academy-page-content { padding-top:34px; }
+.academy-app .academy-page-content > footer { border-color:#e5e6f0!important; color:#8a8da4!important; }
+.academy-app .motion-card,
+.academy-app .academy-page-content article {
+  border-color:#e6e7f2!important;
+  box-shadow:0 8px 28px rgba(54,57,105,.045);
+}
+.academy-app .motion-card:hover,
+.academy-app .academy-page-content article:hover {
+  border-color:#c9c5f8!important;
+  box-shadow:0 18px 42px rgba(77,69,165,.10);
+}
+.academy-app .academy-page-content button:disabled { opacity:.62; cursor:not-allowed; }
+.academy-app .academy-page-content button:not(:disabled):focus-visible,
+.academy-app .academy-sidebar button:focus-visible { outline:3px solid rgba(111,99,220,.35); outline-offset:2px; }
+.academy-app [role="status"] { line-height:1.65; }
+@media(max-width:1023px) {
+  .academy-app .academy-sidebar { box-shadow:18px 0 60px rgba(25,27,62,.18)!important; }
+  .academy-app .academy-topbar { padding-left:16px; padding-right:16px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .academy-app .academy-sidebar,
+  .academy-app .academy-topbar,
+  .academy-app .academy-page-content * { scroll-behavior:auto!important; transition-duration:.01ms!important; }
+}
