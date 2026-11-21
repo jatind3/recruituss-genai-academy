@@ -561,3 +561,78 @@ main.ambient .mx-auto > div > section:first-child .rounded-full.border-violet-20
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
 }
+
+
+/* User-selectable dark theme — paired with the light academy palette */
+main.ambient.theme-dark {
+  color:#f4f2ff !important;
+  background:
+    radial-gradient(ellipse at 84% 4%,rgba(115,86,226,.22),transparent 34%),
+    radial-gradient(ellipse at 4% 35%,rgba(50,94,160,.14),transparent 32%),
+    linear-gradient(135deg,#0c0b18 0%,#111126 52%,#171020 100%) !important;
+}
+main.ambient.theme-dark > .animated-grid { opacity:.2 !important; background-image:radial-gradient(rgba(173,158,255,.35) .8px,transparent .8px) !important; }
+main.ambient.theme-dark .glass,
+main.ambient.theme-dark header,
+main.ambient.theme-dark aside {
+  color:#f4f2ff !important;
+  background:rgba(20,18,39,.88) !important;
+  border-color:rgba(164,151,226,.18) !important;
+  box-shadow:0 12px 38px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.035) !important;
+}
+main.ambient.theme-dark [class*="bg-[#151120"],
+main.ambient.theme-dark [class*="bg-[#171126"],
+main.ambient.theme-dark [class*="bg-[#211832"],
+main.ambient.theme-dark [class*="bg-[#201632"],
+main.ambient.theme-dark [class*="bg-[#14101e"],
+main.ambient.theme-dark [class*="bg-[#100c1c"] {
+  color:#f4f2ff !important;
+  background:linear-gradient(145deg,#211c3b,#151326) !important;
+  border-color:rgba(164,151,226,.18) !important;
+  box-shadow:0 16px 42px rgba(0,0,0,.22) !important;
+}
+main.ambient.theme-dark [class*="text-[#"] { color:#b9b2d2 !important; }
+main.ambient.theme-dark [class*="text-white"],
+main.ambient.theme-dark [class*="text-violet-100"],
+main.ambient.theme-dark [class*="text-violet-200"],
+main.ambient.theme-dark [class*="text-violet-300"],
+main.ambient.theme-dark [class*="text-fuchsia-200"],
+main.ambient.theme-dark [class*="text-cyan-200"] { color:#e5ddff !important; }
+main.ambient.theme-dark .mx-auto > div > section:first-child {
+  background:
+    radial-gradient(circle at 78% 35%,rgba(126,93,225,.30),transparent 32%),
+    radial-gradient(circle at 12% 100%,rgba(211,105,170,.15),transparent 35%),
+    linear-gradient(120deg,#201936 0%,#17152b 56%,#21172b 100%) !important;
+  border-color:rgba(174,157,255,.24) !important;
+  box-shadow:0 28px 80px rgba(0,0,0,.32) !important;
+}
+main.ambient.theme-dark .mx-auto > div > section:first-child > div:first-child {
+  background:
+    radial-gradient(ellipse at 78% 25%,rgba(142,113,255,.30),transparent 35%),
+    radial-gradient(ellipse at 10% 100%,rgba(255,147,205,.12),transparent 40%),
+    linear-gradient(120deg,#211a36 0%,#17152b 58%,#21172c 100%) !important;
+}
+main.ambient.theme-dark .mx-auto > div > section:first-child h2 { color:#f7f4ff !important; }
+main.ambient.theme-dark .mx-auto > div > section:first-child p { color:#c4bddb !important; }
+main.ambient.theme-dark .mx-auto > div > section:first-child .rounded-[38px] {
+  background:linear-gradient(145deg,#e8e2ff,#bdb0ff) !important;
+}
+main.ambient.theme-dark input,
+main.ambient.theme-dark textarea,
+main.ambient.theme-dark select { color:#f4f2ff !important; background:#211d39 !important; border-color:#49416e !important; }
+main.ambient.theme-dark input::placeholder { color:#a49abb !important; }
+main.ambient.theme-dark button[class*="bg-violet-500/15"],
+main.ambient.theme-dark button[class*="bg-violet-500/10"] { background:rgba(139,119,255,.18) !important; color:#e3dcff !important; }
+main.ambient.theme-dark [class*="bg-white/\[.025\]"],
+main.ambient.theme-dark [class*="bg-white/\[.04\]"],
+main.ambient.theme-dark [class*="bg-white/\[.05\]"] { background:rgba(255,255,255,.045) !important; }
+main.ambient.theme-dark .border-white\/\[\.07\],
+main.ambient.theme-dark .border-white\/\[\.08\],
+main.ambient.theme-dark .border-white\/\[\.09\] { border-color:rgba(185,172,239,.16) !important; }
+main.ambient.theme-dark .gradient-text {
+  background:linear-gradient(100deg,#fff 8%,#c4b5fd 48%,#f0a1d0 100%) !important;
+  -webkit-background-clip:text !important; background-clip:text !important; color:transparent !important;
+}
+main.ambient.theme-dark footer { border-color:rgba(185,172,239,.16) !important; color:#9189aa !important; }
+main.ambient.theme-dark .text-slate-800 { color:#eeeaff !important; }
+main.ambient.theme-dark .text-slate-500 { color:#a9a2bf !important; }
