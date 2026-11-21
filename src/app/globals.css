@@ -930,3 +930,35 @@ html[data-theme="dark"] .experience-world > div:first-child > div:first-child {
   background:linear-gradient(125deg,#211b39,#2a1c3c 60%,#17182e) !important;
 }
 html[data-theme="dark"] .experience-world > div:first-child .bg-slate-900 { background:#eee9ff !important; color:#2b2351 !important; }
+
+
+/* Adaptive workspace hero: one design language, section-specific colour worlds */
+.workspace-hero { transform-style:preserve-3d; }
+.workspace-hero .learning-orb { margin-inline:auto; }
+html[data-theme="dark"] .workspace-hero {
+  background:linear-gradient(125deg,#211b39 0%,#251b3a 55%,#17182e 100%) !important;
+  border-color:rgba(183,168,246,.24) !important;
+  box-shadow:0 25px 85px rgba(0,0,0,.28) !important;
+}
+html[data-theme="dark"] .workspace-hero h1 { color:#f7f4ff !important; }
+html[data-theme="dark"] .workspace-hero p { color:#c8c1dd !important; }
+html[data-theme="dark"] .workspace-hero .bg-white\/80,
+html[data-theme="dark"] .workspace-hero .bg-white\/75 {
+  background:rgba(37,31,65,.9) !important;
+  border-color:rgba(183,168,246,.22) !important;
+  color:#e9e3ff !important;
+}
+html[data-theme="dark"] .workspace-hero .text-violet-700 { color:#c9bdff !important; }
+html[data-theme="dark"] .workspace-hero .bg-slate-900 { background:#e8e2ff !important; color:#30264f !important; }
+html[data-theme="dark"] .workspace-hero .bg-violet-300\/30 { background:rgba(139,92,246,.18) !important; }
+html[data-theme="light"] .workspace-hero h1 { color:#17162f !important; }
+html[data-theme="light"] .workspace-hero p { color:#5b617b !important; }
+.zone-worlds .learning-orb { filter:drop-shadow(0 16px 30px rgba(34,211,238,.18)); }
+.zone-projects .learning-orb { filter:drop-shadow(0 16px 30px rgba(249,115,22,.15)); }
+.zone-labs .learning-orb { filter:drop-shadow(0 16px 30px rgba(59,130,246,.18)); }
+.zone-passport .learning-orb { filter:drop-shadow(0 16px 30px rgba(16,185,129,.15)); }
+@media (max-width:640px) {
+  .workspace-hero { border-radius:22px !important; padding:20px !important; }
+  .workspace-hero .learning-orb { height:148px !important; width:148px !important; }
+  .experience-frame { border-radius:22px !important; padding:16px !important; }
+}
