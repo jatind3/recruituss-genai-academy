@@ -7,7 +7,7 @@ import {
 } from "framer-motion";
 import {
   ArrowRight, Sparkles, BrainCircuit, Workflow, Database, ShieldCheck,
-  Code2, Activity, ChevronRight, Zap, Layers3, Terminal, Orbit
+  Code2, Activity, Zap, Layers3, Terminal, Orbit
 } from "lucide-react";
 
 const spring = { type: "spring" as const, stiffness: 360, damping: 29, mass: 1 };
@@ -84,11 +84,11 @@ export default function MotionSystemPage() {
     </section>
     <section className="marquee-section" id="technology"><div className="marquee-label">TOOLS YOU WILL WORK WITH</div><div className="marquee-mask"><div className="marquee-track">{[...stack,...stack].map((s,i)=><span key={i}>{s}<i>✳</i></span>)}</div></div></section>
     <section className="feature-section" id="features"><div className="section-intro"><Reveal><div className="eyebrow">A COMPLETE ENGINEERING PATH</div><h2>More than learning.<br/><span className="gradient-text">A place to build.</span></h2><p>Everything you need to move from fundamentals to systems that work in the real world.</p></Reveal></div>
-      <div className="bento-grid">{features.map((f,i)=><motion.article key={f.n} className={"bento-card tone-"+f.tone} initial={reduce?false:{opacity:0,y:25}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{...spring,delay:i*.08}} whileHover={{y:-8,scale:1.012,borderColor:"rgba(163,140,255,.55)"}}>
+      <div className="bento-grid">{features.map((f,i)=><motion.a key={f.n} href={["/learn","/worlds","/learn","/projects"][i]} aria-label={`Explore ${f.title}`} className={"bento-card tone-"+f.tone} initial={reduce?false:{opacity:0,y:25}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{...spring,delay:i*.08}} whileHover={{y:-8,scale:1.012,borderColor:"rgba(163,140,255,.55)"}}>
         <div className="bento-top"><span>{f.n} / CAPABILITY</span><f.icon size={19}/></div><div className="bento-copy"><div className="bento-tag">{f.tag}</div><h3>{f.title}</h3><p>{f.desc}</p></div>
         <div className="bento-foot"><div className="metric"><strong>{f.metric}</strong><span>{f.label}</span></div><span className="bento-arrow"><ArrowRight size={17}/></span></div>
         {i===1&&<div className="node-graphic"><span/><span/><span/><i/><i/></div>}{i===2&&<div className="data-bars"><i/><i/><i/><i/><i/><i/><i/></div>}{i===3&&<div className="secure-ring"><ShieldCheck size={26}/></div>}
-      </motion.article>)}</div>
+      </motion.a>)}</div>
     </section>
     <section className="showcase-section" id="showcase" ref={sectionRef}><div className="showcase-sticky"><div className="showcase-intro"><Reveal><div className="eyebrow">THE LEARNING LOOP</div><h2>Understand it.<br/><span className="gradient-text">Build it. Prove it.</span></h2><p>A connected journey from first principles to deployable AI systems.</p></Reveal></div>
       <div className="stack-stage">
