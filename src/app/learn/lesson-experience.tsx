@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import LearningExperienceScene from "./experience-scenes";
+import WorkspaceHero from "../workspace-hero";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, BrainCircuit, CheckCircle2, CircleHelp, Flame, LockKeyhole, Sparkles, Trophy, Zap, GitBranch, Network, TerminalSquare, ShieldCheck, Lightbulb, RotateCcw } from "lucide-react";
 
@@ -81,16 +82,12 @@ export default function LessonExperience({title,code,objective,content,minutes,c
   return <main className="lesson-shell min-h-screen overflow-hidden">
     <div className="pointer-events-none fixed inset-0 -z-0 opacity-70" style={{background:"radial-gradient(ellipse at 70% 0%,rgba(124,58,237,.22),transparent 42%),radial-gradient(ellipse at 0% 60%,rgba(79,70,229,.10),transparent 38%)"}}/>
     <div className="relative mx-auto max-w-6xl px-5 py-7 md:px-9">
-      <motion.header initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} className="mb-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div><div className="text-[10px] font-bold uppercase tracking-[.22em] text-violet-300">RecruitUSS · Field training</div><div className="mt-2 flex items-center gap-2 text-xs text-[#aaa0bd]"><span>{code}</span><span>·</span><span>{minutes} min</span><span>·</span><span>Foundation level</span></div></div>
-          <div className="flex items-center gap-2 rounded-full border border-amber-300/20 bg-amber-300/[.07] px-3 py-2 text-xs text-amber-200"><Flame size={14}/> {xp} XP</div>
-        </div>
-        <h1 className="mt-5 max-w-3xl text-3xl font-semibold tracking-tight md:text-4xl">{title}</h1>
-        <p className="mt-3 max-w-3xl text-sm leading-6 text-[#b9b0c8]">{objective}</p>
-        <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-white/[.08]"><motion.div initial={{width:completed?"100%":"8%"}} animate={{width:completed?"100%":answer||reflection?"58%":"22%"}} transition={{duration:.8,ease:"easeOut"}} className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-400"/></div>
-        <div className="mt-2 flex justify-between text-[10px] text-[#81768f]"><span>MISSION PROGRESS</span><span>{completed?"Mastered":answer||reflection?"Checkpoint reached":"In progress"}</span></div>
-      </motion.header>
+      <WorkspaceHero variant="studio" moduleCode={code.slice(0,3)} eyebrow={code+" · FIELD TRAINING"} title={title} description={objective||"Explore the concept, inspect its engineering trade-offs and prove your understanding through a practical checkpoint."} tag={completed?"Lesson mastered · revisit any concept":"Learn the concept · complete the checkpoint · unlock practical work"} stats={[minutes+" min",completed?"Completed":"In progress",xp+" XP"]}/>
+      <div className="mb-7 rounded-2xl border border-violet-200/60 bg-white/75 p-4 shadow-sm dark:border-violet-300/15 dark:bg-[#211b39]/80">
+        <div className="flex items-center justify-between gap-3 text-[10px] font-bold uppercase tracking-wider text-violet-700 dark:text-violet-200"><span>Mission progress</span><span>{completed?"Mastered":answer||reflection?"Checkpoint reached":"In progress"}</span></div>
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-violet-100 dark:bg-white/10"><motion.div initial={{width:completed?"100%":"8%"}} animate={{width:completed?"100%":answer||reflection?"58%":"22%"}} transition={{duration:.8,ease:"easeOut"}} className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-400"/></div>
+        <div className="mt-2 text-right text-[10px] font-semibold text-slate-500 dark:text-slate-300">{xp} XP earned</div>
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="space-y-4">
