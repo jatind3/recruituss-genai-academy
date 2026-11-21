@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { LucideIcon } from "lucide-react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity, ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, BrainCircuit,
   Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Code2, Compass,
   Cpu, Flame, GraduationCap, LayoutDashboard, LockKeyhole, Menu, PanelLeftClose,
   PanelLeftOpen, Play, Search, Settings2, Sparkles, Target, Trophy, Users, Zap,
-  X, BookMarked, Clock3, ListChecks, Lightbulb, ShieldCheck, BarChart3, LogOut, Globe2, BadgeCheck, FolderKanban
+  X, BookMarked, Clock3, ListChecks, Lightbulb, ShieldCheck, BarChart3, LogOut, Globe2, BadgeCheck, FolderKanban, Sun, Moon
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -90,6 +90,12 @@ function EmptyState({icon:Icon,title,description}:{icon:LucideIcon;title:string;
   return <div className="glass rounded-2xl px-6 py-14 text-center"><div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-violet-500/15 text-violet-200"><Icon size={25}/></div><h3 className="mt-4 text-base font-semibold">{title}</h3><p className="mx-auto mt-2 max-w-md text-xs leading-5 text-[#948aa5]">{description}</p></div>;
 }
 
+const heroScenes = [
+  { eyebrow:"AI FOUNDATIONS", title:"Understand the intelligence", detail:"Build strong fundamentals before you engineer real-world AI.", tag:"Learn the core concepts", icon:"brain" },
+  { eyebrow:"BUILD REAL SYSTEMS", title:"Turn ideas into products", detail:"Experiment with models, tools and workflows through guided practice.", tag:"Create something useful", icon:"code" },
+  { eyebrow:"PROVE YOUR SKILLS", title:"Make your work visible", detail:"Ship portfolio projects and demonstrate skills with real evidence.", tag:"Show what you can do", icon:"spark" }
+];
+
 export default function Home() {
   const [collapsed,setCollapsed] = useState(false);
   const [mobileNav,setMobileNav] = useState(false);
@@ -111,6 +117,18 @@ export default function Home() {
   const [leaderboardRows,setLeaderboardRows] = useState<{rank_position:number;display_name:string;xp_total:number;active_days:number}[]>([]);
   const [role,setRole] = useState<"admin"|"learner">("learner");
   const [authReady,setAuthReady] = useState(false);
+  const [theme,setTheme] = useState<"light"|"dark">("light");
+  const [heroScene,setHeroScene] = useState(0);
+
+  useEffect(()=>{
+    const savedTheme=window.localStorage.getItem("recruituss-theme");
+    if(savedTheme==="light"||savedTheme==="dark") setTheme(savedTheme);
+  },[]);
+
+  useEffect(()=>{
+    const timer=window.setInterval(()=>setHeroScene(current=>(current+1)%heroScenes.length),6500);
+    return ()=>window.clearInterval(timer);
+  },[]);
 
   useEffect(()=>{
     let active = true;
@@ -200,15 +218,16 @@ export default function Home() {
     </div>
   );
 
+  const scene=heroScenes[heroScene];
   const renderOverview=()=> <div className="space-y-8">
     <motion.section initial={{opacity:0,y:24}} animate={{opacity:1,y:0}} transition={{duration:.65,ease:[.22,1,.36,1]}} className="relative isolate overflow-hidden rounded-[30px] border border-violet-300/20 bg-[#100c1c] shadow-[0_30px_100px_rgba(72,32,130,.28)]">
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_78%_28%,rgba(139,92,246,.34),transparent_34%),radial-gradient(ellipse_at_12%_100%,rgba(79,70,229,.18),transparent_42%),linear-gradient(120deg,#211432_0%,#130f20_58%,#0d0b16_100%)]"/>
       <div className="absolute inset-0 -z-10 opacity-25 [background-image:linear-gradient(rgba(196,181,253,.12)_1px,transparent_1px),linear-gradient(90deg,rgba(196,181,253,.12)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:linear-gradient(to_right,black,transparent_90%)]"/>
       <div className="grid min-h-[430px] lg:grid-cols-[1.15fr_.85fr]">
         <div className="relative z-10 flex flex-col justify-center p-7 md:p-11 xl:p-14">
-          <div className="mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-violet-200/25 bg-violet-300/10 px-4 py-2 text-[10px] font-bold uppercase tracking-[.2em] text-violet-100"><Sparkles size={13}/> Your AI engineering journey starts here</div>
-          <h2 className="max-w-3xl text-4xl font-black leading-[1.04] tracking-[-.045em] md:text-6xl">Master the future<br/>of <span className="gradient-text">Artificial Intelligence.</span></h2>
-          <p className="mt-6 max-w-xl text-sm leading-7 text-[#c9bfd9] md:text-base">From your first AI concept to production-grade GenAI systems. Learn the foundations, build real projects and prove what you can do.</p>
+          <motion.div key={scene.eyebrow} initial={{opacity:0,y:10}} animate={{opacity:1,y:0}} transition={{duration:.5}} className="mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-violet-200/40 bg-white/70 px-4 py-2 text-[10px] font-bold uppercase tracking-[.2em] text-violet-700 shadow-sm"><Sparkles size={13}/> {scene.eyebrow}</motion.div>
+          <motion.h2 key={scene.title} initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} transition={{duration:.55}} className="max-w-3xl text-4xl font-black leading-[1.04] tracking-[-.045em] md:text-6xl">{scene.title}<br/><span className="gradient-text">{scene.icon==="brain"?"Artificial Intelligence.":scene.icon==="code"?"Build. Test. Launch.":"Skills that stand out."}</span></motion.h2>
+          <motion.p key={scene.detail} initial={{opacity:0}} animate={{opacity:1}} transition={{duration:.65,delay:.08}} className="mt-6 max-w-xl text-sm leading-7 text-[#69708c] md:text-base">{scene.detail} Explore the academy, learn by doing and prove what you can do.</motion.p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <button onClick={()=>setPage("Learning paths")} className="group inline-flex items-center gap-3 rounded-xl bg-violet-500 px-6 py-3.5 text-xs font-extrabold text-white shadow-[0_10px_35px_rgba(139,92,246,.35)] transition hover:-translate-y-1 hover:bg-violet-400">Explore learning paths <ArrowUpRight size={16} className="transition group-hover:translate-x-1 group-hover:-translate-y-1"/></button>
             <button onClick={()=>setPage("My learning")} className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[.06] px-5 py-3.5 text-xs font-semibold text-white/90 transition hover:bg-white/10"><Play size={14}/> Continue learning</button>
@@ -221,7 +240,7 @@ export default function Home() {
           <div className="absolute h-[390px] w-[390px] animate-[spin_48s_linear_infinite] rounded-full border border-violet-200/20"><span className="absolute -top-2 left-1/2 h-4 w-4 rounded-full bg-fuchsia-300 shadow-[0_0_28px_8px_rgba(232,121,249,.5)]"/></div>
           <div className="absolute h-[310px] w-[310px] animate-[spin_34s_linear_infinite_reverse] rounded-full border border-dashed border-violet-200/25"><span className="absolute right-7 top-10 h-3 w-3 rounded-full bg-cyan-200 shadow-[0_0_24px_7px_rgba(103,232,249,.35)]"/></div>
           <div className="absolute h-[225px] w-[225px] rounded-full border border-violet-200/25 bg-violet-400/[.04] shadow-[0_0_90px_rgba(139,92,246,.2)]"/>
-          <motion.div animate={{y:[-8,8,-8],rotate:[-2,2,-2]}} transition={{duration:7,repeat:Infinity,ease:"easeInOut"}} className="relative grid h-36 w-36 place-items-center rounded-[34px] border border-violet-100/30 bg-gradient-to-br from-violet-300/25 to-fuchsia-500/10 shadow-[0_0_90px_rgba(139,92,246,.32)] backdrop-blur-xl"><BrainCircuit size={76} strokeWidth={1.25} className="text-violet-100 drop-shadow-[0_0_20px_rgba(196,181,253,.8)]"/><span className="absolute -bottom-5 rounded-full border border-violet-200/20 bg-[#171126] px-4 py-1.5 text-[9px] font-bold uppercase tracking-[.22em] text-violet-100">Build · Learn · Create</span></motion.div>
+          <AnimatePresence mode="wait"><motion.div key={scene.icon} initial={{opacity:0,scale:.72,rotate:-12}} animate={{opacity:1,scale:1,rotate:0}} exit={{opacity:0,scale:.8,rotate:12}} transition={{duration:.55}} className="relative grid h-40 w-40 place-items-center rounded-[38px] border border-violet-100/50 bg-gradient-to-br from-white to-violet-100 shadow-[0_25px_80px_rgba(139,92,246,.28)]"><motion.div animate={{y:[-5,5,-5],rotate:[-3,3,-3]}} transition={{duration:5,repeat:Infinity,ease:"easeInOut"}}>{scene.icon==="brain"?<BrainCircuit size={82} strokeWidth={1.25} className="text-violet-600"/>:scene.icon==="code"?<Code2 size={82} strokeWidth={1.35} className="text-violet-600"/>:<Sparkles size={82} strokeWidth={1.35} className="text-violet-600"/>}</motion.div><span className="absolute -bottom-5 rounded-full border border-violet-200/70 bg-white px-4 py-2 text-[9px] font-extrabold uppercase tracking-[.2em] text-violet-700 shadow-lg">{scene.tag}</span></motion.div></AnimatePresence>
           <motion.div animate={{y:[0,-9,0]}} transition={{duration:5,repeat:Infinity}} className="absolute right-8 top-16 rounded-2xl border border-white/10 bg-[#171126]/85 p-3 shadow-xl backdrop-blur-xl"><div className="flex items-center gap-2 text-[10px] font-semibold text-white"><Cpu size={14} className="text-cyan-200"/> AI foundations</div><div className="mt-1 text-[9px] text-[#a99fbb]">Start with the core concepts</div></motion.div>
           <motion.div animate={{y:[0,9,0]}} transition={{duration:6,repeat:Infinity}} className="absolute bottom-16 left-8 rounded-2xl border border-white/10 bg-[#171126]/85 p-3 shadow-xl backdrop-blur-xl"><div className="flex items-center gap-2 text-[10px] font-semibold text-white"><Code2 size={14} className="text-fuchsia-200"/> Production projects</div><div className="mt-1 text-[9px] text-[#a99fbb]">Turn knowledge into evidence</div></motion.div>
         </div>
@@ -275,7 +294,7 @@ export default function Home() {
   const view=active==="Overview"?renderOverview():active==="Learning paths"?renderLearningPaths():active==="My learning"?renderMyLearning():active==="Practice lab"?renderPractice():active==="Achievements"?renderAchievements():active==="Skill progress"?renderSkills():active==="Leaderboard"?renderLeaderboard():active==="Settings"?renderSettings():active==="M01"?renderModule():<EmptyState icon={BookOpen} title={active} description="This section is being prepared."/>;
   const title=active==="Overview"?"Your learning command center":active==="M01"?"Module workspace":active;
 
-  return <main className="ambient min-h-screen overflow-hidden"><div className="pointer-events-none fixed inset-0 animated-grid opacity-70"/>
+  return <main className={`ambient theme-${theme} min-h-screen overflow-hidden`}><div className="pointer-events-none fixed inset-0 animated-grid opacity-70"/>
     {mobileNav&&<button aria-label="Close navigation overlay" onClick={()=>setMobileNav(false)} className="fixed inset-0 z-40 bg-black/60 lg:hidden"/>}
     <div className="relative flex min-h-screen">
       <aside className={`glass fixed inset-y-0 left-0 z-50 flex flex-col border-y-0 border-l-0 transition-all duration-300 ${mobileNav?"translate-x-0":"-translate-x-full"} lg:translate-x-0 ${collapsed?"lg:w-[82px]":"lg:w-[264px]"} w-[264px]`}>
@@ -287,7 +306,7 @@ export default function Home() {
         <div className="border-t border-white/[.07] p-3">{role==="admin"&&<button onClick={()=>window.location.assign("/admin")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-violet-200 hover:bg-violet-500/10"><ShieldCheck size={18}/>{!collapsed&&"Admin console"}</button>}<button onClick={()=>setPage("Settings")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#a99fbb] hover:bg-white/[.04]"><Settings2 size={18}/>{!collapsed&&"Settings"}</button><button onClick={()=>setCollapsed(!collapsed)} className="mt-1 hidden w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#a99fbb] hover:bg-white/[.04] lg:flex">{collapsed?<PanelLeftOpen size={18}/>:<><PanelLeftClose size={18}/>Collapse sidebar</>}</button></div>
       </aside>
       <section className={`min-w-0 flex-1 transition-all duration-300 ${collapsed?"lg:ml-[82px]":"lg:ml-[264px]"}`}>
-        <header className="glass sticky top-0 z-20 flex h-[82px] items-center justify-between border-x-0 border-t-0 px-4 md:px-8"><div className="flex min-w-0 items-center gap-3"><button onClick={()=>setMobileNav(true)} className="lg:hidden"><Menu size={20}/></button><div className="min-w-0"><div className="truncate text-xs text-[#8e849f]">RecruitUSS GenAI Academy <span className="px-1 text-violet-400">/</span> {active}</div><div className="mt-1 truncate text-sm font-semibold">{title}</div></div></div><div className="flex items-center gap-2 md:gap-3"><div className="hidden items-center gap-2 rounded-xl border border-white/[.08] bg-white/[.025] px-3 py-2 md:flex"><Search size={15} className="text-[#8e849f]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search modules..." className="w-36 bg-transparent text-xs outline-none placeholder:text-[#716780]"/></div><div className="hidden items-center gap-2 rounded-xl border border-orange-400/15 bg-orange-400/[.07] px-3 py-2 text-xs text-orange-200 sm:flex"><Flame size={15}/> {engagement.streak} day streak</div><div className="hidden items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs text-violet-700 sm:flex"><Sparkles size={14}/> {engagement.xp} XP</div>{role==="admin"&&<button onClick={()=>window.location.assign("/admin")} className="hidden items-center gap-1.5 rounded-lg border border-violet-300/20 bg-violet-500/10 px-3 py-2 text-[10px] font-semibold text-violet-200 sm:inline-flex"><ShieldCheck size={13}/> Admin</button>}<div title={displayName} className="grid h-9 w-9 place-items-center rounded-full border border-violet-300/30 bg-violet-500/20 text-xs font-bold text-violet-100">{displayName.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase()}</div><button title="Sign out" aria-label="Sign out" onClick={async()=>{const supabase=createClient();await supabase.auth.signOut();window.location.assign("/login");}} className="rounded-lg border border-white/[.08] p-2 text-[#a99fbb] hover:bg-white/[.05]"><LogOut size={15}/></button></div></header>
+        <header className="glass sticky top-0 z-20 flex h-[82px] items-center justify-between border-x-0 border-t-0 px-4 md:px-8"><div className="flex min-w-0 items-center gap-3"><button onClick={()=>setMobileNav(true)} className="lg:hidden"><Menu size={20}/></button><div className="min-w-0"><div className="truncate text-xs text-[#8e849f]">RecruitUSS GenAI Academy <span className="px-1 text-violet-400">/</span> {active}</div><div className="mt-1 truncate text-sm font-semibold">{title}</div></div></div><div className="flex items-center gap-2 md:gap-3"><div className="hidden items-center gap-2 rounded-xl border border-white/[.08] bg-white/[.025] px-3 py-2 md:flex"><Search size={15} className="text-[#8e849f]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search modules..." className="w-36 bg-transparent text-xs outline-none placeholder:text-[#716780]"/></div><button type="button" title={theme==="light"?"Switch to dark mode":"Switch to light mode"} aria-label={theme==="light"?"Switch to dark mode":"Switch to light mode"} onClick={()=>setTheme(current=>{const next=current==="light"?"dark":"light";window.localStorage.setItem("recruituss-theme",next);return next;})} className="grid h-10 w-10 place-items-center rounded-xl border border-violet-200/70 bg-white/80 text-violet-700 shadow-sm hover:shadow-md">{theme==="light"?<Moon size={17}/>:<Sun size={17}/>}</button><div className="hidden items-center gap-2 rounded-xl border border-orange-400/15 bg-orange-400/[.07] px-3 py-2 text-xs text-orange-200 sm:flex"><Flame size={15}/> {engagement.streak} day streak</div><div className="hidden items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs text-violet-700 sm:flex"><Sparkles size={14}/> {engagement.xp} XP</div>{role==="admin"&&<button onClick={()=>window.location.assign("/admin")} className="hidden items-center gap-1.5 rounded-lg border border-violet-300/20 bg-violet-500/10 px-3 py-2 text-[10px] font-semibold text-violet-200 sm:inline-flex"><ShieldCheck size={13}/> Admin</button>}<div title={displayName} className="grid h-9 w-9 place-items-center rounded-full border border-violet-300/30 bg-violet-500/20 text-xs font-bold text-violet-100">{displayName.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase()}</div><button title="Sign out" aria-label="Sign out" onClick={async()=>{const supabase=createClient();await supabase.auth.signOut();window.location.assign("/login");}} className="rounded-lg border border-white/[.08] p-2 text-[#a99fbb] hover:bg-white/[.05]"><LogOut size={15}/></button></div></header>
         <div className="mx-auto max-w-[1500px] px-5 py-8 md:px-9">{view}<footer className="mt-10 flex flex-col justify-between gap-2 border-t border-white/[.07] py-6 text-[10px] text-[#6f657f] sm:flex-row"><span>© 2026 RecruitUSS GenAI Academy</span><span>Learn deeply · Build intelligently · Engineer the future</span></footer></div>
       </section>
     </div>
