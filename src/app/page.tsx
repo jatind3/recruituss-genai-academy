@@ -237,7 +237,7 @@ export default function Home() {
             {[["14","Modules"],["4","Learning levels"],["5","Portfolio projects"]].map(([v,l],i)=><motion.div key={l} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{delay:.25+i*.12}}><div className="text-3xl font-black tracking-tight text-white">{v}</div><div className="mt-1 text-[10px] font-medium uppercase tracking-wider text-violet-200/70">{l}</div></motion.div>)}
           </div>
         </div>
-        <div className="relative hidden min-h-[430px] items-center justify-center overflow-hidden lg:flex">
+        <div className="relative flex min-h-[270px] items-center justify-center overflow-hidden lg:min-h-[430px]">
           <div className="absolute h-[390px] w-[390px] animate-[spin_48s_linear_infinite] rounded-full border border-violet-200/20"><span className="absolute -top-2 left-1/2 h-4 w-4 rounded-full bg-fuchsia-300 shadow-[0_0_28px_8px_rgba(232,121,249,.5)]"/></div>
           <div className="absolute h-[310px] w-[310px] animate-[spin_34s_linear_infinite_reverse] rounded-full border border-dashed border-violet-200/25"><span className="absolute right-7 top-10 h-3 w-3 rounded-full bg-cyan-200 shadow-[0_0_24px_7px_rgba(103,232,249,.35)]"/></div>
           <div className="absolute h-[225px] w-[225px] rounded-full border border-violet-200/25 bg-violet-400/[.04] shadow-[0_0_90px_rgba(139,92,246,.2)]"/>
