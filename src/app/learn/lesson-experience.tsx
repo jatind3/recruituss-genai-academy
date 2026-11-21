@@ -76,7 +76,7 @@ export default function LessonExperience({title,code,objective,content,minutes,c
   },[content]);
   const challenge=challenges[code];
   const correct=Boolean(challenge)&&answer===challenge?.correct;
-  const questionMode=({S01:"Scenario simulator",S02:"Safety decision gate",S03:"Logic trace",S04:"Agent system map",S05:"Capability selector",S06:"Evidence review",S07:"Business task match",S08:"Policy control room",S09:"Incident response",S10:"Architecture decision"} as Record<string,string>)[code.slice(-3)]||"Teach-back checkpoint";
+  const questionMode=questionModes[code.slice(-3)]||{label:"Teach-back checkpoint",hint:"Connect this lesson to a real engineering decision in your own words.",layout:"reflection"};
   return <main className="lesson-shell min-h-screen overflow-hidden bg-[#090711] text-white">
     <div className="pointer-events-none fixed inset-0 -z-0 opacity-70" style={{background:"radial-gradient(ellipse at 70% 0%,rgba(124,58,237,.22),transparent 42%),radial-gradient(ellipse at 0% 60%,rgba(79,70,229,.10),transparent 38%)"}}/>
     <div className="relative mx-auto max-w-6xl px-5 py-7 md:px-9">
@@ -106,9 +106,9 @@ export default function LessonExperience({title,code,objective,content,minutes,c
           </motion.section>)}</div>
 
           <motion.section layout className="lesson-surface overflow-hidden rounded-3xl border border-fuchsia-300/20 bg-gradient-to-br from-[#261538] to-[#15101f] p-6 md:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-fuchsia-600"><Sparkles size={14}/> {questionMode}</div><span className="rounded-full bg-violet-100 px-3 py-1 text-[9px] font-bold text-violet-700">MISSION CHECKPOINT</span></div>
+            <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-fuchsia-600"><Sparkles size={14}/> {questionMode.label}</div><span className="rounded-full bg-violet-100 px-3 py-1 text-[9px] font-bold text-violet-700">MISSION CHECKPOINT</span></div>
             <h2 className="mt-3 text-xl font-semibold">{challenge?.title||"Teach it back: your engineering checkpoint"}</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-600">{challenge?.prompt||objective||"Summarize the central idea of this lesson and connect it to a real engineering situation."}</p>
+            <p className="mt-3 text-sm leading-6 text-slate-600">{challenge?.prompt||objective||"Summarize the central idea of this lesson and connect it to a real engineering situation."}</p><div className="mt-4 flex items-start gap-2 rounded-xl border border-violet-200 bg-violet-50/80 p-3 text-[11px] leading-5 text-violet-800"><Sparkles size={14} className="mt-0.5 shrink-0"/>{questionMode.hint}</div>
             {challenge ? <div className={`mt-5 grid gap-3 \${code.endsWith("S02")||code.endsWith("S08")?"md:grid-cols-2":"sm:grid-cols-2"}`}>
               {challenge.options.map((o,i)=><button type="button" key={o.id} onClick={()=>{setAnswer(o.id);setXp(o.id===challenge.correct?100:20)}} className={`lesson-choice rounded-2xl border p-4 text-left text-xs leading-6 transition \${answer===o.id?(o.id===challenge.correct?"border-emerald-400 bg-emerald-50":"border-rose-300 bg-rose-50"):"border-violet-100 bg-white hover:border-violet-300 hover:bg-violet-50"}`}>
                 <span className="mb-2 flex items-center justify-between"><span className="grid h-7 w-7 place-items-center rounded-lg bg-violet-100 text-[10px] font-black text-violet-700">{String.fromCharCode(65+i)}</span><span className="text-[9px] font-bold uppercase tracking-wider text-violet-500">{code.endsWith("S03")?"Inference":code.endsWith("S04")?"System element":code.endsWith("S09")?"Response":"Choose"}</span></span><span className="block text-slate-700">{o.label}</span>
