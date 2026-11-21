@@ -972,3 +972,12 @@ html[data-theme="light"] .workspace-hero p { color:#5b617b !important; }
   content:""; position:absolute; inset:3%; border:1px solid rgba(167,139,250,.55);
   border-radius:999px; transform:rotateX(65deg) rotateY(-18deg);
 }
+
+html[data-theme="dark"] .question-type-lab {
+  background:#2a2346 !important;
+  border-color:rgba(178,163,245,.25) !important;
+}
+html[data-theme="dark"] .question-type-lab .text-violet-900 { color:#e5ddff !important; }
+html[data-theme="dark"] .question-type-lab .bg-white { background:#1a1730 !important; color:#e8e2ff !important; }
+html[data-theme="dark"] .question-type-lab .border-violet-200 { border-color:#51476f !important; }
+html[data-theme="dark"] .question-type-lab .bg-violet-200 { background:#514779 !important; }
