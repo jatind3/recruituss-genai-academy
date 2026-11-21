@@ -917,3 +917,16 @@ html[data-theme="dark"] .experience-frame .bg-amber-300\/10 { background:rgba(24
 @media (prefers-reduced-motion:reduce) {
   .experience-frame { animation:none !important; transition:none !important; }
 }
+
+.learning-orb { perspective:1000px; filter:drop-shadow(0 18px 36px rgba(109,75,210,.18)); }
+.learning-orb canvas { display:block; width:100% !important; height:100% !important; }
+html[data-theme="dark"] .experience-world > div:first-child {
+  color:#f5f2ff;
+}
+html[data-theme="dark"] .experience-world > div:first-child h2 { color:#f5f2ff !important; }
+html[data-theme="dark"] .experience-world > div:first-child p { color:#c9c1df !important; }
+html[data-theme="dark"] .experience-world > div:first-child > div:first-child {
+  border-color:rgba(183,168,246,.24) !important;
+  background:linear-gradient(125deg,#211b39,#2a1c3c 60%,#17182e) !important;
+}
+html[data-theme="dark"] .experience-world > div:first-child .bg-slate-900 { background:#eee9ff !important; color:#2b2351 !important; }
