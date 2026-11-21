@@ -821,3 +821,13 @@ html[data-theme="dark"] .zone-passport h2 { color:#f5f2ff !important; }
 html[data-theme="dark"] .zone-projects p,
 html[data-theme="dark"] .zone-labs p,
 html[data-theme="dark"] .zone-passport p { color:#c0b8d7 !important; }
+
+html[data-theme="dark"] .academy-global-theme-toggle {
+  background:#211d38 !important; color:#e8e1ff !important;
+  border-color:rgba(183,168,246,.28) !important;
+  box-shadow:0 12px 34px rgba(0,0,0,.32) !important;
+}
+html[data-theme="light"] .academy-global-theme-toggle {
+  background:rgba(255,255,255,.96) !important; color:#5f52d6 !important;
+  border-color:#dedaf8 !important;
+}
