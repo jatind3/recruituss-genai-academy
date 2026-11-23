@@ -129,3 +129,28 @@ Verify authenticated learner/admin flows, row-level access isolation, role autho
 Until implemented and tested, do not claim live Jira/GitHub/Slack/Azure/Oracle/Kafka/Databricks connectivity, autonomous AI colleagues, secure server-side arbitrary-code execution, real employment experience, verified employer credentials or job-placement outcomes.
 
 **First shippable increment:** persistent Nexora company workspace + role context + Jira ticket lifecycle, connected to the existing SQL Learning Worlds and universal workbench.
+
+
+## Implementation log
+
+### Milestone 1 — Nexora company workspace and starter Jira lifecycle
+
+**Implemented on `feature/recruituss-motion-system`:**
+- Added authenticated, per-learner simulation workspace initialization for Nexora Logistics Technologies.
+- Added the Junior Data Engineer role, Data & AI department, Sarah Johnson manager persona and Enterprise Shipment Analytics project context.
+- Added starter assignment NEX-001 for a shipment-ingestion schema evolution incident.
+- Added a six-stage delivery board: Backlog, To Do, In Progress, Code Review, QA and Done.
+- Added server-side ownership checks and ordered ticket status transitions.
+- Added database trigger enforcement and narrow column grants so learners cannot directly edit ticket content or skip lifecycle stages.
+- Added RLS to both new tables; anonymous access is not granted.
+- Connected the Learning Worlds landing page to the new Company Workspace route.
+
+**Verification performed:**
+- Supabase migrations applied successfully.
+- Confirmed both tables have RLS enabled.
+- Confirmed anonymous SELECT is denied, authenticated owner-scoped SELECT/INSERT is granted, and DELETE/full-row UPDATE are denied.
+- Confirmed ticket status has a narrow update grant and the transition-guard trigger exists.
+- Supabase security advisor returned one existing Auth warning: leaked-password protection is disabled. No new finding was attributed to the simulation tables.
+- Vercel has not produced a deployment for the implementation commit yet. TypeScript/build and browser QA remain pending; do not treat this milestone as live until a matching preview is READY and tested.
+
+**Next milestone:** assignment comments and evidence attachments, then connect ticket work to the existing SQL/Python universal workbench.
