@@ -127,7 +127,6 @@ export default function UniversalWorkbench() {
   const [activeTab, setActiveTab] = useState<"output" | "guide">("output");
   const [runtimeLabel, setRuntimeLabel] = useState("Browser runtime");
   const [busy, setBusy] = useState(false);
-  const [lineScroll, setLineScroll] = useState(0);
   const [showSchema, setShowSchema] = useState(false);
   const pyodideRef = useRef<any>(null);
   const sqlDbRef = useRef<any>(null);
@@ -288,7 +287,7 @@ export default function UniversalWorkbench() {
               <div className="flex items-center justify-between border-b border-slate-700 px-4 py-2"><span className="text-[11px] text-slate-300">main.{language === "python" || language === "pyspark" ? "py" : language === "sql" ? "sql" : language}</span><span className="text-[10px] text-slate-500">UTF-8 · {lineCount} lines · Tab indentation</span></div>
               <div className="flex min-h-[590px] bg-[#0b1220]">
                 <pre ref={gutterRef} aria-hidden="true" className="select-none overflow-hidden border-r border-slate-800 px-3 pt-5 text-right font-mono text-[13px] leading-7 text-slate-600">{Array.from({length:lineCount},(_,i)=>i+1).join("\n")}</pre>
-                <textarea ref={editorRef} aria-label="Universal code editor" spellCheck={false} autoCapitalize="off" autoCorrect="off" wrap="off" value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={handleEditorKeyDown} onScroll={e=>{if(gutterRef.current)gutterRef.current.scrollTop=e.currentTarget.scrollTop;setLineScroll(e.currentTarget.scrollTop);}} className="min-h-[590px] min-w-0 flex-1 resize-y border-0 bg-transparent p-5 font-mono text-[13px] leading-7 text-[#d6e5fa] outline-none focus:ring-0" />
+                <textarea ref={editorRef} aria-label="Universal code editor" spellCheck={false} autoCapitalize="off" autoCorrect="off" wrap="off" value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={handleEditorKeyDown} onScroll={e=>{if(gutterRef.current)gutterRef.current.scrollTop=e.currentTarget.scrollTop;}} className="min-h-[590px] min-w-0 flex-1 resize-y border-0 bg-transparent p-5 font-mono text-[13px] leading-7 text-[#d6e5fa] outline-none focus:ring-0" />
               </div>
             </div>
             <aside className="flex min-h-[300px] flex-col bg-[#0e1727]">
