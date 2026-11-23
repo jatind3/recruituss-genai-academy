@@ -42,7 +42,10 @@ const rows = [
  {id:1002,customer:"Meera",city:"Mumbai",status:"Pending",amount:8400},
  {id:1003,customer:"Kabir",city:"Bengaluru",status:"Shipped",amount:21900},
  {id:1004,customer:"Isha",city:"Pune",status:"Returned",amount:5600},
- {id:1005,customer:"Rohan",city:"Mumbai",status:"Pending",amount:17300}
+ {id:1005,customer:"Rohan",city:"Mumbai",status:"Pending",amount:17300},
+ {id:1006,customer:"Aarav",city:"Bengaluru",status:"Shipped",amount:9800},
+ {id:1007,customer:"Meera",city:"Mumbai",status:"Shipped",amount:14600},
+ {id:1008,customer:"Kabir",city:"Bengaluru",status:"Cancelled",amount:3200}
 ];
 
 export default function LearningWorldsPage() {
