@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/academy-auth-admin
+      - feature/recruituss-motion-system
   pull_request:
     branches:
       - feature/academy-auth-admin
