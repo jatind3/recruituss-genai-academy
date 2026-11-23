@@ -360,3 +360,30 @@ M01 is estimated at 60–75 guided hours plus project practice, subject to pilot
 M01-specific assets include 18 exercises, 24 starter questions, six hands-on lab specifications, five industry case studies, four M01 assessment components and four M01-specific projects. These M01 projects (M01-P01 through M01-P04) are distinct from the five academy-wide progressive projects (P01–P05); retain the namespace distinction.
 
 **M01 source conflicts to preserve until owner review:** the M01 Assessment Plan weights A01/A02/A03/A04 as 30/30/15/25, while the Assessment Framework proposes unit/practical/final/capstone weights of 20/30/20/30. The M01 Overview suggests an 80% final knowledge threshold, while the Assessment Framework suggests 70% for unit/final assessments. The S01 scenario difficulty rows total 5/12/3 while its coverage target says 5/10/5. Do not silently reconcile these differences. See docs/SOURCE_RECONCILIATION_REGISTER.md.
+
+
+## 14. Learning Worlds — approved connected learning experience
+
+**Decision:** The academy includes four connected learning worlds rather than four separate courses. They share one curriculum graph, one progression model and one evidence-based mastery engine. The first end-to-end demonstration is the SQL Engineer journey; the same experience model can later be extended to Python, Azure, Databricks and GenAI.
+
+### 14.1 Knowledge Universe
+An interactive concept map that makes prerequisites, relationships and learning order visible. Learners explore concept definitions, dependencies, practical outcomes and the next concept in a path. The initial SQL path includes table grain, data types/NULL, keys, joins/cardinality, aggregation, subqueries/CTEs, window functions and query performance.
+
+### 14.2 Challenge Arena
+A mission-based environment for prediction, debugging, data reasoning and coding challenges. Challenges support Independent, Mentor and Assessment modes plus adaptive difficulty. Assessment answer keys and scoring logic must remain server-side; assessment mode must not reveal correctness or explanations before review.
+
+### 14.3 Digital Twin Laboratory
+A safe simulated system where learners inspect data, run experiments, observe outputs and reason about system behavior. The initial SQL twin uses synthetic retail customers, orders and order-line data. The browser SQLite runtime is for learning only; it is not connected to production data and is not a hardened execution environment.
+
+### 14.4 Job Simulator
+A realistic engineering work queue with company context, ticket acceptance criteria, investigation notes, SQL/code evidence, stakeholder communication and a final handoff. The first SQL mission is ticket REV-2041, investigating overstated monthly revenue and reconciling to finance rules.
+
+### 14.5 Shared mastery and evidence
+- Every meaningful activity can produce a learner evidence record associated with a world and activity code.
+- Evidence is stored in `learning_world_attempts`; administrators review and grade submissions.
+- Official skill mastery is derived from trusted graded evidence in `learner_skill_mastery`, not from lesson views, local correctness state or a successful sandbox run.
+- Adaptive difficulty can recommend Expert only after sufficient graded evidence. The initial threshold is at least three evidence items and 80% average mastery.
+- The Skill Passport surfaces demonstrated capability and evidence across the connected worlds.
+- Mentor mode initially uses curated hints. A generative AI mentor is a later integration and must have clear boundaries, cost controls and no ability to reveal assessment answer keys.
+
+**Implementation status (2026-11-23):** SQL vertical slice exists across all four worlds, with server-side challenge answer keys, a SQLite WebAssembly Digital Twin, a ticket-based Job Simulator, persisted attempts and administrator grading. Full E2E/security/accessibility testing and production deployment remain outstanding.
