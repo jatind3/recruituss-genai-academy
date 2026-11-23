@@ -51,18 +51,32 @@ async function loadRuntimeScript(src: string) {
 }
 
 const sqlSetup = `
-CREATE TABLE IF NOT EXISTS employees (
-  id INTEGER PRIMARY KEY, name TEXT, department TEXT, salary REAL
-);
-INSERT OR IGNORE INTO employees VALUES
-  (1,'Asha','Data',90000),(2,'Ravi','AI',110000),(3,'Meera','Data',105000),
-  (4,'Kabir','Platform',95000),(5,'Nina','AI',120000);
-CREATE TABLE IF NOT EXISTS documents (
-  id INTEGER PRIMARY KEY, title TEXT, department TEXT, access_level TEXT, version INTEGER
-);
-INSERT OR IGNORE INTO documents VALUES
-  (1,'HR Leave Policy','HR','employee',3),(2,'Vector Search Runbook','Engineering','restricted',2),
-  (3,'Customer Support Guide','Support','employee',5),(4,'Model Risk Standard','Risk','restricted',4);
+CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department TEXT, salary REAL);
+INSERT INTO employees VALUES (1,'Asha','Data',90000),(2,'Ravi','AI',110000),(3,'Meera','Data',105000),(4,'Kabir','Platform',95000),(5,'Nina','AI',120000);
+CREATE TABLE tickets (ticket_id TEXT, category TEXT, priority TEXT, confidence REAL, status TEXT);
+INSERT INTO tickets VALUES ('T-1001','account_access','high',0.94,'open'),('T-1002','billing','medium',0.81,'closed'),('T-1003','rag_retrieval','high',0.91,'open');
+CREATE TABLE rag_documents (doc_id INTEGER PRIMARY KEY, title TEXT, owner_team TEXT, access_level TEXT, version INTEGER, is_active INTEGER);
+INSERT INTO rag_documents VALUES (1,'HR Leave Policy','HR','employee',3,1),(2,'Vector Search Runbook','Engineering','restricted',2,1),(3,'Customer Support Guide','Support','employee',5,1),(4,'Model Risk Standard','Risk','restricted',4,1);
+CREATE TABLE document_chunks (chunk_id INTEGER PRIMARY KEY, doc_id INTEGER, chunk_index INTEGER, token_count INTEGER, embedding_model TEXT, updated_at TEXT);
+INSERT INTO document_chunks VALUES (101,1,0,420,'text-embedding-3-small','2026-11-20'),(102,1,1,380,'text-embedding-3-small','2026-11-20'),(201,2,0,510,'text-embedding-3-large','2026-11-21'),(301,3,0,290,'text-embedding-3-small','2026-11-22'),(401,4,0,610,'text-embedding-3-large','2026-11-22');
+CREATE TABLE retrieval_events (query_id TEXT, user_id TEXT, chunk_id INTEGER, rank_position INTEGER, similarity_score REAL, is_authorized INTEGER, created_at TEXT);
+INSERT INTO retrieval_events VALUES ('Q-1','U-1',101,1,0.94,1,'2026-11-22 10:00'),('Q-1','U-1',201,2,0.91,0,'2026-11-22 10:00'),('Q-1','U-1',301,3,0.86,1,'2026-11-22 10:00'),('Q-2','U-2',201,1,0.96,1,'2026-11-22 10:05'),('Q-2','U-2',401,2,0.89,0,'2026-11-22 10:05');
+CREATE TABLE llm_requests (request_id TEXT, model_name TEXT, prompt_tokens INTEGER, completion_tokens INTEGER, latency_ms INTEGER, status TEXT, created_at TEXT);
+INSERT INTO llm_requests VALUES ('R-1','gpt-4.1-mini',1200,280,820,'success','2026-11-22 09:00'),('R-2','gpt-4.1-mini',1800,360,910,'success','2026-11-22 09:10'),('R-3','gpt-4.1',2400,520,1850,'success','2026-11-22 09:15'),('R-4','gpt-4.1',900,0,5000,'timeout','2026-11-22 09:20');
+CREATE TABLE agent_tool_events (event_id INTEGER PRIMARY KEY, run_id TEXT, agent_name TEXT, tool_name TEXT, status TEXT, retry_count INTEGER, duration_ms INTEGER);
+INSERT INTO agent_tool_events VALUES (1,'A-1','ticket_triage','search_kb','success',0,120),(2,'A-1','ticket_triage','get_ticket','success',0,85),(3,'A-2','refund_agent','update_order','timeout',2,3000),(4,'A-2','refund_agent','update_order','success',1,450);
+CREATE TABLE pipeline_runs (run_id TEXT, pipeline_name TEXT, source_system TEXT, status TEXT, records_processed INTEGER, duration_ms INTEGER, started_at TEXT);
+INSERT INTO pipeline_runs VALUES ('P-1','ingest_documents','SharePoint','success',1200,42000,'2026-11-22 08:00'),('P-2','embed_chunks','ADLS Gen2','success',9800,125000,'2026-11-22 08:10'),('P-3','silver_to_gold','Databricks','failed',0,180000,'2026-11-22 08:20'),('P-4','ingest_documents','SharePoint','success',1400,39000,'2026-11-22 09:00');
+CREATE TABLE prompt_runs (run_id TEXT, prompt_version TEXT, model_name TEXT, passed INTEGER, latency_ms INTEGER, total_tokens INTEGER);
+INSERT INTO prompt_runs VALUES ('PR-1','v1','gpt-4.1-mini',1,760,900),('PR-2','v1','gpt-4.1-mini',0,820,980),('PR-3','v2','gpt-4.1-mini',1,690,850),('PR-4','v2','gpt-4.1-mini',1,710,870);
+CREATE TABLE fine_tuning_runs (run_id TEXT, base_model TEXT, adapter TEXT, eval_score REAL, train_tokens INTEGER, duration_minutes INTEGER, status TEXT);
+INSERT INTO fine_tuning_runs VALUES ('FT-1','base-small','lora-r8',0.78,120000,34,'completed'),('FT-2','base-small','lora-r16',0.83,160000,48,'completed'),('FT-3','base-small','qlora-r8',0.81,90000,29,'completed');
+CREATE TABLE multimodal_assets (asset_id TEXT, modality TEXT, status TEXT, pages INTEGER, duration_seconds REAL, extracted_tokens INTEGER);
+INSERT INTO multimodal_assets VALUES ('AS-1','pdf','processed',12,0,4200),('AS-2','audio','processed',0,180,2300),('AS-3','image','failed',0,0,0),('AS-4','video','processed',0,300,5100);
+CREATE TABLE agent_runs (run_id TEXT, supervisor TEXT, agent_count INTEGER, status TEXT, total_duration_ms INTEGER);
+INSERT INTO agent_runs VALUES ('AG-1','support_supervisor',3,'completed',4200),('AG-2','research_supervisor',4,'failed',9800),('AG-3','support_supervisor',2,'completed',3100);
+CREATE TABLE security_events (event_id INTEGER, user_id TEXT, event_type TEXT, resource_id TEXT, allowed INTEGER, created_at TEXT);
+INSERT INTO security_events VALUES (1,'U-1','document_read','DOC-1',1,'2026-11-22 10:00'),(2,'U-1','document_read','DOC-2',0,'2026-11-22 10:01'),(3,'U-2','document_read','DOC-4',0,'2026-11-22 10:02');
 `;
 
 export default function LabWorkspaceClient({ lab, tasks, attempts, submitted }: {
