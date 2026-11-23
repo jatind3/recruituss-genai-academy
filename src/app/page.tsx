@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity, ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, BrainCircuit,
   Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Code2, Compass,
-  Cpu, Flame, GraduationCap, LayoutDashboard, LockKeyhole, Menu, PanelLeftClose,
+  Cpu, Database, Cloud, Flame, GraduationCap, LayoutDashboard, LockKeyhole, Menu, PanelLeftClose,
   PanelLeftOpen, Play, Search, Settings2, Sparkles, Target, Trophy, Users, Zap,
   X, BookMarked, Clock3, ListChecks, Lightbulb, ShieldCheck, BarChart3, LogOut, Globe2, BadgeCheck, FolderKanban, Sun, Moon
 } from "lucide-react";
