@@ -1433,3 +1433,39 @@ main.academy-app.ambient .overview-hero .overview-visual {
 main.academy-app.ambient.theme-dark .overview-hero {
   background:linear-gradient(135deg,#151127 0%,#1c1730 52%,#211426 100%) !important;
 }
+
+
+/* Shared section hero: editorial motion treatment, no white 3D orb or floating white cards. */
+.academy-app .workspace-hero {
+  color:#f7f4ff !important; background:linear-gradient(130deg,#171329 0%,#1d1732 56%,#211528 100%) !important;
+  border:1px solid rgba(181,164,255,.2) !important; box-shadow:0 26px 75px rgba(0,0,0,.24) !important;
+}
+.academy-app .workspace-hero h1 { color:#f7f4ff !important; }
+.academy-app .workspace-hero p { color:#b8b0ce !important; }
+.academy-app .workspace-hero-eyebrow { color:#c4b5fd !important; }
+.academy-app .workspace-hero-stat {
+  border:1px solid rgba(194,179,255,.18); border-radius:9px; padding:9px 12px;
+  color:#dcd5f2; background:rgba(255,255,255,.045); font-size:10px; font-weight:650;
+}
+.academy-app .workspace-hero-visual {
+  border:1px solid rgba(190,177,255,.13);
+  background:radial-gradient(ellipse at 50% 50%,rgba(118,91,208,.22),transparent 58%),rgba(7,7,15,.28);
+}
+.academy-app .workspace-hero-grid {
+  opacity:.4; background-image:linear-gradient(rgba(180,163,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(180,163,255,.07) 1px,transparent 1px);
+  background-size:32px 32px; mask-image:radial-gradient(ellipse at center,black,transparent 78%);
+}
+.academy-app .workspace-hero-index { color:#82789f; }
+.academy-app .workspace-hero-monogram {
+  color:#f6f2ff; font-size:clamp(5rem,10vw,8rem); font-weight:950; line-height:.8;
+  letter-spacing:-.1em; text-shadow:0 0 48px rgba(169,145,255,.3);
+}
+.academy-app .workspace-hero-monogram span { color:#c5a4f3; }
+.academy-app .workspace-hero-visual .relative.z-10 > div:last-child { color:#c1b5e9; }
+.academy-app .workspace-hero-ring {
+  width:70%; aspect-ratio:1; border:1px solid rgba(176,155,255,.18); border-radius:50%; pointer-events:none;
+}
+.academy-app .workspace-hero-ring.ring-a { animation:academy-ring-spin 24s linear infinite; }
+.academy-app .workspace-hero-ring.ring-b { width:52%; border-color:rgba(227,147,204,.18); animation:academy-ring-spin 32s linear infinite reverse; }
+@keyframes academy-ring-spin { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce) { .academy-app .workspace-hero-ring { animation:none !important; } }
