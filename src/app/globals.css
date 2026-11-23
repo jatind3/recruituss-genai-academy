@@ -168,3 +168,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .zone-passport .bg-emerald-400\/\[\.04\]{background:#edfaf5!important;border-color:#c8eee0!important}
 .zone-passport .text-emerald-200{color:#08775e!important}
 .zone-passport a.rounded-xl.bg-violet-500,.zone-passport a.rounded-lg.bg-violet-500{background:linear-gradient(100deg,#1765ed,#0cbfae)!important;color:#fff!important}
+
+/* LeetCode-style learning workspace and universal editor */
+.zone-workbench{background:#f3f6fb!important;color:#14284d!important}
+.zone-workbench textarea,.zone-workbench select{border-radius:0!important}
+.zone-workbench button:focus-visible,.zone-workbench select:focus-visible,.zone-workbench textarea:focus-visible{outline:2px solid #20d7bd!important;outline-offset:2px}
+.zone-workbench textarea{caret-color:#22dfc5!important;tab-size:4}
+.zone-workbench section{color:#e6eefb}
+@media(min-width:1280px){.zone-labs aside.xl\\:sticky{max-height:calc(100vh - 2rem)}}
