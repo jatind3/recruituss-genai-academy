@@ -1,28 +1,28 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 type Runtime = "idle" | "loading" | "success" | "error";
 type Language = "python" | "sql" | "pyspark" | "kql" | "json" | "yaml";
 
 const starters: Record<Language, string> = {
-  python: `# Python practice
+  python: `# Python practice — variables persist between runs
 def solve(nums):
     # Write your solution here
     return nums
 
 print(solve([1, 2, 3]))
 `,
-  sql: `-- SQL practice
+  sql: `-- SQL practice — the SQLite session persists between runs
 SELECT
     department,
     COUNT(*) AS employee_count,
-    AVG(salary) AS average_salary
+    ROUND(AVG(salary), 2) AS average_salary
 FROM employees
 GROUP BY department
 ORDER BY average_salary DESC;
 `,
-  pyspark: `# PySpark practice (syntax workspace)
+  pyspark: `# PySpark practice (authoring mode)
 from pyspark.sql import functions as F
 
 result = (
@@ -53,10 +53,35 @@ steps:
 `
 };
 
-const samples = [
-  { name: "employees", sql: "CREATE TABLE employees (id INTEGER, name TEXT, department TEXT, salary REAL); INSERT INTO employees VALUES (1,'Asha','Data',90000),(2,'Ravi','AI',110000),(3,'Meera','Data',105000),(4,'Kabir','Platform',95000),(5,'Nina','AI',120000);" },
-  { name: "tickets", sql: "CREATE TABLE tickets (ticket_id TEXT, category TEXT, priority TEXT, confidence REAL); INSERT INTO tickets VALUES ('T-1001','account_access','high',0.94),('T-1002','billing','medium',0.81),('T-1003','product_feedback','low',0.76);" }
-];
+const sampleSetup = `
+CREATE TABLE employees (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  department TEXT NOT NULL,
+  salary REAL NOT NULL,
+  joining_date TEXT
+);
+INSERT INTO employees (id,name,department,salary,joining_date) VALUES
+  (1,'Asha','Data',90000,'2023-01-12'),
+  (2,'Ravi','AI',110000,'2022-08-03'),
+  (3,'Meera','Data',105000,'2021-11-19'),
+  (4,'Kabir','Platform',95000,'2024-02-15'),
+  (5,'Nina','AI',120000,'2020-06-21'),
+  (6,'Arjun','Platform',98000,'2023-09-10');
+
+CREATE TABLE tickets (
+  ticket_id TEXT PRIMARY KEY,
+  category TEXT NOT NULL,
+  priority TEXT NOT NULL,
+  confidence REAL,
+  status TEXT
+);
+INSERT INTO tickets VALUES
+  ('T-1001','account_access','high',0.94,'open'),
+  ('T-1002','billing','medium',0.81,'closed'),
+  ('T-1003','product_feedback','low',0.76,'open'),
+  ('T-1004','rag_retrieval','high',0.91,'open');
+`;
 
 declare global {
   interface Window {
@@ -84,6 +109,15 @@ async function loadScript(src: string) {
   });
 }
 
+function formatSqlResults(results: any[]) {
+  if (!results?.length) return "Statement executed successfully. No rows returned.";
+  return results.map((result: any) => {
+    const header = result.columns.join(" | ");
+    const rows = result.values.map((row: unknown[]) => row.map(value => String(value ?? "NULL")).join(" | "));
+    return [header, ...rows].join("\n");
+  }).join("\n\n");
+}
+
 export default function UniversalWorkbench() {
   const [language, setLanguage] = useState<Language>("python");
   const [code, setCode] = useState(starters.python);
@@ -92,14 +126,20 @@ export default function UniversalWorkbench() {
   const [activeTab, setActiveTab] = useState<"output" | "guide">("output");
   const [runtimeLabel, setRuntimeLabel] = useState("Browser runtime");
   const [busy, setBusy] = useState(false);
+  const [lineScroll, setLineScroll] = useState(0);
+  const [showSchema, setShowSchema] = useState(false);
+  const pyodideRef = useRef<any>(null);
+  const sqlDbRef = useRef<any>(null);
+  const editorRef = useRef<HTMLTextAreaElement>(null);
+  const gutterRef = useRef<HTMLPreElement>(null);
 
   const descriptions = useMemo(() => ({
-    python: "Execute Python in an isolated WebAssembly runtime. No server-side code execution.",
-    sql: "Run SQL against a temporary in-browser SQLite database with sample employees and tickets tables.",
-    pyspark: "PySpark syntax and notebook practice. A Spark cluster is not attached, so distributed Spark jobs do not execute here.",
-    kql: "Write Azure Data Explorer and Log Analytics queries. Query execution requires an Azure-connected Kusto cluster.",
-    json: "Validate JSON syntax locally.",
-    yaml: "YAML authoring workspace. Validation is not enabled in this browser build."
+    python: "Execute Python in a WebAssembly runtime. Variables persist between runs in this browser session. No server-side code execution.",
+    sql: "Execute SQL against a persistent in-browser SQLite database. Create tables, insert records, then query them across runs.",
+    pyspark: "PySpark notebook authoring. This browser build has no Spark cluster, so distributed Spark jobs must run in Databricks.",
+    kql: "Write Azure Data Explorer and Log Analytics KQL. Execution requires an Azure-connected Kusto cluster.",
+    json: "Parse and pretty-print JSON locally.",
+    yaml: "YAML authoring workspace. YAML parsing is not configured in this browser build."
   } as Record<Language, string>), []);
 
   function changeLanguage(next: Language) {
@@ -107,68 +147,108 @@ export default function UniversalWorkbench() {
     setCode(starters[next]);
     setRuntime("idle");
     setOutput("Ready. Run your code to see output here.");
-    setRuntimeLabel(next === "python" ? "Pyodide · WebAssembly" : next === "sql" ? "SQLite · WebAssembly" : "Local editor");
+    setRuntimeLabel(next === "python" ? "Pyodide · WebAssembly" : next === "sql" ? "SQLite · WebAssembly" : "Local authoring");
+  }
+
+  function resetEditor() {
+    setCode(starters[language]);
+    setRuntime("idle");
+    setOutput("Editor reset. Your runtime session was preserved.");
+  }
+
+  function resetSqlSession() {
+    if (sqlDbRef.current) {
+      sqlDbRef.current.close();
+      sqlDbRef.current = null;
+    }
+    setRuntime("idle");
+    setOutput("SQLite database reset. Sample employees and tickets tables will be recreated on the next run.");
+  }
+
+  function handleEditorKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Tab") {
+      event.preventDefault();
+      const target = event.currentTarget;
+      const start = target.selectionStart;
+      const end = target.selectionEnd;
+      const next = code.slice(0, start) + "    " + code.slice(end);
+      setCode(next);
+      requestAnimationFrame(() => {
+        target.selectionStart = target.selectionEnd = start + 4;
+      });
+    }
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      event.preventDefault();
+      void runCode();
+    }
   }
 
   async function runCode() {
+    if (busy) return;
     setBusy(true);
     setRuntime("loading");
     setActiveTab("output");
     setOutput("Preparing runtime…");
+    const startedAt = performance.now();
     try {
-      if (language === "python" || language === "pyspark") {
-        if (language === "pyspark" && /from pyspark|SparkSession|\.show\(/.test(code)) {
-          throw new Error("This workspace does not include a Spark cluster or PySpark package. Use the PySpark editor for authoring; run Spark jobs in your Databricks workspace.");
+      if (language === "python") {
+        if (!pyodideRef.current) {
+          if (!window.loadPyodide) {
+            await loadScript("https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js");
+          }
+          if (!window.loadPyodide) throw new Error("Python runtime did not initialize.");
+          pyodideRef.current = await window.loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/" });
         }
-        if (!window.loadPyodide) {
-          await loadScript("https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js");
-        }
-        if (!window.loadPyodide) throw new Error("Python runtime did not initialize.");
-        const py = await window.loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/" });
+        const py = pyodideRef.current;
         await py.runPythonAsync("import sys\nfrom io import StringIO\n_output = StringIO()\n_old_stdout = sys.stdout\nsys.stdout = _output");
-        await py.runPythonAsync(code);
-        const result = await py.runPythonAsync("sys.stdout = _old_stdout\n_output.getvalue()");
+        let result = "";
+        try {
+          await py.runPythonAsync(code);
+          result = await py.runPythonAsync("_output.getvalue()");
+        } finally {
+          await py.runPythonAsync("sys.stdout = _old_stdout");
+        }
         setOutput(String(result || "Execution completed. No output was printed."));
         setRuntime("success");
         setRuntimeLabel("Pyodide · WebAssembly");
       } else if (language === "sql") {
-        if (!window.initSqlJs) {
-          await loadScript("https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js");
-        }
-        if (!window.initSqlJs) throw new Error("SQLite runtime did not initialize.");
-        const SQL = await window.initSqlJs({ locateFile: (file: string) => "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/" + file });
-        const db = new SQL.Database();
-        samples.forEach((sample) => db.run(sample.sql));
-        const statements = code.split(";").map((s) => s.trim()).filter(Boolean);
-        const results: string[] = [];
-        for (const statement of statements) {
-          const rows = db.exec(statement);
-          if (rows.length) {
-            const table = [rows[0].columns.join(" | "), ...rows[0].values.map((row: unknown[]) => row.map((v) => String(v ?? "NULL")).join(" | "))];
-            results.push(table.join("\n"));
-          } else {
-            results.push("Statement executed successfully.");
+        if (!sqlDbRef.current) {
+          if (!window.initSqlJs) {
+            await loadScript("https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js");
           }
+          if (!window.initSqlJs) throw new Error("SQLite runtime did not initialize.");
+          const SQL = await window.initSqlJs({ locateFile: (file: string) => "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/" + file });
+          const db = new SQL.Database();
+          db.run(sampleSetup);
+          sqlDbRef.current = db;
         }
-        db.close();
-        setOutput(results.join("\n\n") || "Query completed. No rows returned.");
+        const results = sqlDbRef.current.exec(code);
+        setOutput(formatSqlResults(results));
         setRuntime("success");
-        setRuntimeLabel("SQLite · WebAssembly");
+        setRuntimeLabel("SQLite · persistent browser session");
       } else if (language === "json") {
         const parsed = JSON.parse(code);
         setOutput("Valid JSON\n\n" + JSON.stringify(parsed, null, 2));
         setRuntime("success");
         setRuntimeLabel("JSON parser");
+      } else if (language === "pyspark") {
+        if (!code.trim()) throw new Error("Enter a PySpark example first.");
+        setOutput("PySpark authoring mode only. No Spark runtime or cluster is attached. Copy this notebook code into Databricks to execute it.");
+        setRuntime("success");
+        setRuntimeLabel("PySpark · authoring only");
       } else if (language === "kql") {
         if (!code.trim()) throw new Error("Enter a KQL query first.");
-        setOutput("KQL syntax workspace only. To execute this query, connect it to an Azure Data Explorer or Log Analytics workspace. No Azure query was sent.");
+        setOutput("KQL authoring mode only. No Azure Data Explorer or Log Analytics query was sent. Connect an authorized Kusto workspace to execute this query.");
         setRuntime("success");
-        setRuntimeLabel("KQL · editor validation only");
+        setRuntimeLabel("KQL · authoring only");
       } else {
-        setOutput("YAML editor is ready. YAML parsing is not configured in this browser build, so this content has not been validated.");
+        if (!code.trim()) throw new Error("Enter YAML content first.");
+        setOutput("YAML editor is ready. YAML parsing is not configured, so this content has not been syntax-validated.");
         setRuntime("success");
-        setRuntimeLabel("YAML · editor only");
+        setRuntimeLabel("YAML · authoring only");
       }
+      const elapsed = Math.round(performance.now() - startedAt);
+      setOutput(previous => previous + "\n\n⏱ " + elapsed + " ms");
     } catch (error) {
       setRuntime("error");
       setOutput(error instanceof Error ? error.message : "Execution failed.");
@@ -177,13 +257,15 @@ export default function UniversalWorkbench() {
     }
   }
 
+  const lineCount = Math.max(1, code.split("\n").length);
+
   return (
     <main className="zone-workbench min-h-screen px-4 py-6 md:px-7">
       <div className="mx-auto max-w-[1600px]">
         <a href="/practice-lab" className="text-xs font-semibold text-blue-700">← Practical labs</a>
         <header className="mb-6 mt-4 flex flex-wrap items-end justify-between gap-4">
           <div><div className="text-[10px] font-bold uppercase tracking-[.22em] text-teal-700">RECRUITUSS · ENGINEERING WORKSPACE</div><h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950 md:text-4xl">Universal Code Workbench</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">One workspace for Python, SQL, GenAI engineering and Azure data-platform practice.</p></div>
-          <div className="flex flex-wrap gap-2 text-[11px]"><span className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-600">Python runtime</span><span className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-600">SQL runtime</span><span className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-600">Azure authoring</span></div>
+          <div className="flex flex-wrap gap-2 text-[11px]"><span className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-600">Python · executable</span><span className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-600">SQL · executable</span><span className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-600">Azure · authoring</span></div>
         </header>
 
         <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -197,23 +279,26 @@ export default function UniversalWorkbench() {
 
         <section className="overflow-hidden rounded-2xl border border-slate-800 bg-[#0b1220] shadow-2xl">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 bg-[#111b2d] px-4 py-3">
-            <div className="flex items-center gap-3"><div className="flex gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-rose-400"/><i className="h-2.5 w-2.5 rounded-full bg-amber-300"/><i className="h-2.5 w-2.5 rounded-full bg-emerald-400"/></div><span className="text-xs font-semibold text-slate-200">practice / main</span></div>
-            <div className="flex flex-wrap items-center gap-2"><label htmlFor="language" className="text-[10px] text-slate-400">LANGUAGE</label><select id="language" value={language} onChange={(e) => changeLanguage(e.target.value as Language)} className="rounded-lg border border-slate-600 bg-[#1a2940] px-3 py-2 text-xs text-slate-100"><option value="python">Python 3</option><option value="sql">SQL · SQLite</option><option value="pyspark">PySpark</option><option value="kql">Azure KQL</option><option value="json">JSON</option><option value="yaml">YAML / Pipelines</option></select><button onClick={() => setCode(starters[language])} className="rounded-lg border border-slate-600 px-3 py-2 text-xs text-slate-300 hover:bg-slate-700">Reset</button><button onClick={runCode} disabled={busy} className="rounded-lg bg-emerald-400 px-4 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">{busy ? "Running…" : "▶ Run"}</button></div>
+            <div className="flex items-center gap-3"><div className="flex gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-rose-400"/><i className="h-2.5 w-2.5 rounded-full bg-amber-300"/><i className="h-2.5 w-2.5 rounded-full bg-emerald-400"/></div><span className="text-xs font-semibold text-slate-200">recruituss / universal-workbench</span></div>
+            <div className="flex flex-wrap items-center gap-2"><label htmlFor="language" className="text-[10px] text-slate-400">LANGUAGE</label><select id="language" value={language} onChange={(e) => changeLanguage(e.target.value as Language)} className="rounded-lg border border-slate-600 bg-[#1a2940] px-3 py-2 text-xs text-slate-100"><option value="python">Python 3</option><option value="sql">SQL · SQLite</option><option value="pyspark">PySpark · Databricks</option><option value="kql">Azure KQL</option><option value="json">JSON</option><option value="yaml">YAML / Pipelines</option></select><button onClick={resetEditor} className="rounded-lg border border-slate-600 px-3 py-2 text-xs text-slate-300 hover:bg-slate-700">Reset code</button>{language === "sql" && <button onClick={resetSqlSession} className="rounded-lg border border-rose-400/30 px-3 py-2 text-xs text-rose-200 hover:bg-rose-400/10">Reset database</button>}<button onClick={() => void runCode()} disabled={busy} className="rounded-lg bg-emerald-400 px-4 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">{busy ? "Running…" : "▶ Run · Ctrl+Enter"}</button></div>
           </div>
-          <div className="grid min-h-[590px] lg:grid-cols-[minmax(0,1fr)_390px]">
+          <div className="grid min-h-[650px] lg:grid-cols-[minmax(0,1fr)_390px]">
             <div className="min-w-0 border-b border-slate-700 lg:border-b-0 lg:border-r">
-              <div className="flex items-center justify-between border-b border-slate-700 px-4 py-2"><span className="text-[11px] text-slate-300">main.{language === "python" ? "py" : language === "sql" ? "sql" : language === "pyspark" ? "py" : language === "kql" ? "kql" : language}</span><span className="text-[10px] text-slate-500">UTF-8 · editable</span></div>
-              <textarea aria-label="Universal code editor" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={code} onChange={(e) => setCode(e.target.value)} className="min-h-[520px] w-full resize-y border-0 bg-[#0b1220] p-5 font-mono text-[13px] leading-7 text-[#d6e5fa] outline-none focus:ring-0" />
+              <div className="flex items-center justify-between border-b border-slate-700 px-4 py-2"><span className="text-[11px] text-slate-300">main.{language === "python" || language === "pyspark" ? "py" : language === "sql" ? "sql" : language}</span><span className="text-[10px] text-slate-500">UTF-8 · {lineCount} lines · Tab indentation</span></div>
+              <div className="flex min-h-[590px] bg-[#0b1220]">
+                <pre ref={gutterRef} aria-hidden="true" className="select-none overflow-hidden border-r border-slate-800 px-3 pt-5 text-right font-mono text-[13px] leading-7 text-slate-600">{Array.from({length:lineCount},(_,i)=>i+1).join("\n")}</pre>
+                <textarea ref={editorRef} aria-label="Universal code editor" spellCheck={false} autoCapitalize="off" autoCorrect="off" wrap="off" value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={handleEditorKeyDown} onScroll={e=>{if(gutterRef.current)gutterRef.current.scrollTop=e.currentTarget.scrollTop;setLineScroll(e.currentTarget.scrollTop);}} className="min-h-[590px] min-w-0 flex-1 resize-y border-0 bg-transparent p-5 font-mono text-[13px] leading-7 text-[#d6e5fa] outline-none focus:ring-0" />
+              </div>
             </div>
             <aside className="flex min-h-[300px] flex-col bg-[#0e1727]">
               <div className="flex border-b border-slate-700"><button onClick={() => setActiveTab("output")} className={"px-4 py-3 text-xs " + (activeTab === "output" ? "border-b-2 border-emerald-400 text-white" : "text-slate-400")}>Console</button><button onClick={() => setActiveTab("guide")} className={"px-4 py-3 text-xs " + (activeTab === "guide" ? "border-b-2 border-emerald-400 text-white" : "text-slate-400")}>Runtime guide</button></div>
-              {activeTab === "output" ? <div className="flex-1 p-4"><div className="mb-3 flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Output</span><span className={"text-[10px] " + (runtime === "error" ? "text-rose-300" : runtime === "success" ? "text-emerald-300" : "text-slate-500")}>{runtime.toUpperCase()}</span></div><pre className="whitespace-pre-wrap break-words font-mono text-xs leading-6 text-slate-200">{output}</pre></div> : <div className="p-4"><div className="text-xs font-semibold text-slate-200">{runtimeLabel}</div><p className="mt-2 text-xs leading-6 text-slate-400">{descriptions[language]}</p>{language === "sql" && <div className="mt-4 rounded-lg bg-slate-800 p-3 text-[11px] leading-5 text-slate-300">Available tables: <code>employees</code>, <code>tickets</code>. The database resets on each run.</div>}{language === "python" && <div className="mt-4 rounded-lg bg-slate-800 p-3 text-[11px] leading-5 text-slate-300">Standard Python runs in WebAssembly. Internet access and arbitrary local file access are not provided.</div>}</div>}
-              <div className="border-t border-slate-700 p-4 text-[10px] leading-5 text-slate-500">Execution happens in your browser for Python and SQLite. This does not connect to production Azure, Databricks, Supabase or external GenAI APIs.</div>
+              {activeTab === "output" ? <div className="flex-1 p-4"><div className="mb-3 flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Output</span><span className={"text-[10px] " + (runtime === "error" ? "text-rose-300" : runtime === "success" ? "text-emerald-300" : "text-slate-500")}>{runtime.toUpperCase()}</span></div><pre className="whitespace-pre-wrap break-words font-mono text-xs leading-6 text-slate-200">{output}</pre></div> : <div className="p-4"><div className="text-xs font-semibold text-slate-200">{runtimeLabel}</div><p className="mt-2 text-xs leading-6 text-slate-400">{descriptions[language]}</p>{language === "sql" && <><button onClick={()=>setShowSchema(v=>!v)} className="mt-4 text-[11px] font-semibold text-emerald-300">{showSchema?"Hide":"Show"} sample schema</button>{showSchema&&<pre className="mt-2 overflow-x-auto rounded-lg bg-slate-800 p-3 text-[10px] leading-5 text-slate-300}>employees(id,name,department,salary,joining_date)\ntickets(ticket_id,category,priority,confidence,status)</pre>}</>}{language === "python" && <div className="mt-4 rounded-lg bg-slate-800 p-3 text-[11px] leading-5 text-slate-300">Standard Python runs in WebAssembly. Internet access and arbitrary local file access are not provided.</div>}{language === "pyspark" && <div className="mt-4 rounded-lg bg-slate-800 p-3 text-[11px] leading-5 text-slate-300">Author in this editor, then run in your Databricks workspace with a configured cluster.</div>}</div>}
+              <div className="border-t border-slate-700 p-4 text-[10px] leading-5 text-slate-500">Python and SQLite execute locally in WebAssembly. PySpark, KQL and YAML are authoring modes until connected to their real cloud runtimes. No code is sent to a RecruitUSS server.</div>
             </aside>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-700 bg-[#111b2d] px-4 py-2 text-[10px] text-slate-500"><span>{runtimeLabel}</span><span>RecruitUSS Learning Environment</span></div>
         </section>
-        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-900"><strong>Execution boundaries:</strong> Python and SQLite are executable locally. PySpark, KQL and Azure pipeline files are authoring modes until connected to their real cloud runtimes. Never paste production credentials or secrets into this practice editor.</div>
+        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-900"><strong>Execution boundaries:</strong> Python and SQLite run locally in the browser. PySpark, KQL, Azure Data Factory and Synapse examples are authoring modes until connected to real cloud runtimes. Never paste production credentials or secrets into this practice editor.</div>
       </div>
     </main>
   );
