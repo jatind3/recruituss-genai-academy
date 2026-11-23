@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import AcademyThemeToggle from "./theme-toggle";
 
 export const metadata: Metadata = {
   title: "RecruitUSS GenAI Academy",
@@ -15,5 +14,5 @@ const themeBoot = `try {
 }`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeBoot }} /></head><body>{children}<AcademyThemeToggle /></body></html>;
+  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeBoot }} /></head><body>{children}</body></html>;
 }
