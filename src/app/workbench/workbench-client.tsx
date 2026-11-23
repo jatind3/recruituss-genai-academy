@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 
 type Runtime = "idle" | "loading" | "success" | "error";
 type Language = "python" | "sql" | "pyspark" | "kql" | "json" | "yaml";
@@ -165,7 +166,7 @@ export default function UniversalWorkbench() {
     setOutput("SQLite database reset. Sample employees and tickets tables will be recreated on the next run.");
   }
 
-  function handleEditorKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+  function handleEditorKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Tab") {
       event.preventDefault();
       const target = event.currentTarget;
@@ -292,7 +293,7 @@ export default function UniversalWorkbench() {
             </div>
             <aside className="flex min-h-[300px] flex-col bg-[#0e1727]">
               <div className="flex border-b border-slate-700"><button onClick={() => setActiveTab("output")} className={"px-4 py-3 text-xs " + (activeTab === "output" ? "border-b-2 border-emerald-400 text-white" : "text-slate-400")}>Console</button><button onClick={() => setActiveTab("guide")} className={"px-4 py-3 text-xs " + (activeTab === "guide" ? "border-b-2 border-emerald-400 text-white" : "text-slate-400")}>Runtime guide</button></div>
-              {activeTab === "output" ? <div className="flex-1 p-4"><div className="mb-3 flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Output</span><span className={"text-[10px] " + (runtime === "error" ? "text-rose-300" : runtime === "success" ? "text-emerald-300" : "text-slate-500")}>{runtime.toUpperCase()}</span></div><pre className="whitespace-pre-wrap break-words font-mono text-xs leading-6 text-slate-200">{output}</pre></div> : <div className="p-4"><div className="text-xs font-semibold text-slate-200">{runtimeLabel}</div><p className="mt-2 text-xs leading-6 text-slate-400">{descriptions[language]}</p>{language === "sql" && <><button onClick={()=>setShowSchema(v=>!v)} className="mt-4 text-[11px] font-semibold text-emerald-300">{showSchema?"Hide":"Show"} sample schema</button>{showSchema&&<pre className="mt-2 overflow-x-auto rounded-lg bg-slate-800 p-3 text-[10px] leading-5 text-slate-300}>employees(id,name,department,salary,joining_date)\ntickets(ticket_id,category,priority,confidence,status)</pre>}</>}{language === "python" && <div className="mt-4 rounded-lg bg-slate-800 p-3 text-[11px] leading-5 text-slate-300">Standard Python runs in WebAssembly. Internet access and arbitrary local file access are not provided.</div>}{language === "pyspark" && <div className="mt-4 rounded-lg bg-slate-800 p-3 text-[11px] leading-5 text-slate-300">Author in this editor, then run in your Databricks workspace with a configured cluster.</div>}</div>}
+              {activeTab === "output" ? <div className="flex-1 p-4"><div className="mb-3 flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Output</span><span className={"text-[10px] " + (runtime === "error" ? "text-rose-300" : runtime === "success" ? "text-emerald-300" : "text-slate-500")}>{runtime.toUpperCase()}</span></div><pre className="whitespace-pre-wrap break-words font-mono text-xs leading-6 text-slate-200">{output}</pre></div> : <div className="p-4"><div className="text-xs font-semibold text-slate-200">{runtimeLabel}</div><p className="mt-2 text-xs leading-6 text-slate-400">{descriptions[language]}</p>{language === "sql" && <><button onClick={()=>setShowSchema(v=>!v)} className="mt-4 text-[11px] font-semibold text-emerald-300">{showSchema?"Hide":"Show"} sample schema</button>{showSchema&&<pre className="mt-2 overflow-x-auto rounded-lg bg-slate-800 p-3 text-[10px] leading-5 text-slate-300">employees(id,name,department,salary,joining_date)\ntickets(ticket_id,category,priority,confidence,status)</pre>}</>}{language === "python" && <div className="mt-4 rounded-lg bg-slate-800 p-3 text-[11px] leading-5 text-slate-300">Standard Python runs in WebAssembly. Internet access and arbitrary local file access are not provided.</div>}{language === "pyspark" && <div className="mt-4 rounded-lg bg-slate-800 p-3 text-[11px] leading-5 text-slate-300">Author in this editor, then run in your Databricks workspace with a configured cluster.</div>}</div>}
               <div className="border-t border-slate-700 p-4 text-[10px] leading-5 text-slate-500">Python and SQLite execute locally in WebAssembly. PySpark, KQL and YAML are authoring modes until connected to their real cloud runtimes. No code is sent to a RecruitUSS server.</div>
             </aside>
           </div>
