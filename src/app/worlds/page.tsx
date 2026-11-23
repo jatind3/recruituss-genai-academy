@@ -1,12 +1,26 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Award, BriefcaseBusiness, Check, ChevronRight, Database, GitBranch, Globe2, Lightbulb, LockKeyhole, Play, RefreshCw, Send, ShieldCheck, Sparkles, Target, Terminal, Workflow } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import LearningOrb from "../learn/learning-orb";
 
 type World = "knowledge_universe" | "challenge_arena" | "digital_twin_lab" | "job_simulator";
 type Mode = "independent" | "mentor" | "assessment";
+declare global {
+ interface Window { initSqlJs?: (options?: Record<string, unknown>) => Promise<any>; }
+}
+async function loadWorldSqlRuntime() {
+ const src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js";
+ await new Promise<void>((resolve,reject)=>{
+  const existing=document.querySelector('script[data-world-sql="true"]') as HTMLScriptElement|null;
+  if(existing?.dataset.loaded==="true")return resolve();
+  if(existing){existing.addEventListener("load",()=>resolve(),{once:true});existing.addEventListener("error",()=>reject(new Error("SQL runtime could not be loaded.")),{once:true});return;}
+  const script=document.createElement("script");script.src=src;script.async=true;script.dataset.worldSql="true";
+  script.onload=()=>{script.dataset.loaded="true";resolve();};script.onerror=()=>reject(new Error("Could not load the SQL runtime. Check your network connection."));
+  document.head.appendChild(script);
+ });
+}
 const worlds = [
  {code:"knowledge_universe" as World,name:"Knowledge Universe",tag:"Explore the connections",desc:"Navigate SQL concepts and their prerequisites.",icon:Globe2,verb:"Explore"},
  {code:"challenge_arena" as World,name:"Challenge Arena",tag:"Prove what you know",desc:"Solve prediction, debugging and reasoning challenges.",icon:Target,verb:"Solve"},
@@ -56,8 +70,11 @@ export default function LearningWorldsPage() {
  const [count,setCount]=useState(0);
  const [recentAttempts,setRecentAttempts]=useState<{id:string;world_code:string;activity_code:string;mode:string;difficulty:string;status:string;score:number|null;max_score:number|null;feedback:string|null;submitted_at:string}[]>([]);
  const [adaptiveReason,setAdaptiveReason]=useState("Foundation is the default until reviewed evidence is available.");
- const [twinSql,setTwinSql]=useState("SELECT order_id, customer, city, status, amount\nFROM orders\nWHERE status = 'Shipped' AND amount >= 10000\nORDER BY amount DESC\nLIMIT 10;");
+ const [twinSql,setTwinSql]=useState("SELECT o.order_id, c.customer_name AS customer, c.city, o.status, o.amount\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\nWHERE o.status = 'Shipped' AND o.amount >= 10000\nORDER BY o.amount DESC\nLIMIT 10;");
  const [twinResult,setTwinResult]=useState<{columns:string[];rows:Record<string,unknown>[];error:string|null;duration:string}|null>(null);
+ const [sqlRunning,setSqlRunning]=useState(false);
+ const [sqlRuntimeReady,setSqlRuntimeReady]=useState(false);
+ const twinDbRef=useRef<any>(null);
 
  useEffect(()=>{let alive=true;async function loadLearnerEvidence(){const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return;const [masteryResult,attemptResult]=await Promise.all([supabase.from("learner_skill_mastery").select("mastery_score,evidence_count").eq("user_id",user.id),supabase.from("learning_world_attempts").select("id,world_code,activity_code,mode,difficulty,status,score,max_score,feedback,submitted_at").eq("user_id",user.id).order("submitted_at",{ascending:false}).limit(8)]);if(!alive)return;const items=masteryResult.data||[];const evidence=items.reduce((n,x)=>n+Number(x.evidence_count||0),0);const avg=items.length?items.reduce((n,x)=>n+Number(x.mastery_score||0),0)/items.length:0;if(evidence>=3&&avg>=80){setExpertEligible(true);setDifficulty("expert");setAdaptiveReason("Expert recommended from "+evidence+" graded evidence items (average mastery "+Math.round(avg)+"%).");}else{setExpertEligible(false);setDifficulty("foundation");setAdaptiveReason("Foundation recommended. "+evidence+" graded evidence item(s) recorded; expert mode unlocks as mastery evidence grows.");}setRecentAttempts(attemptResult.data||[]);}void loadLearnerEvidence();return()=>{alive=false;};},[]);
  const selected=worlds.find(w=>w.code===world)!;
@@ -87,44 +104,49 @@ export default function LearningWorldsPage() {
   } catch(e) {setNotice(e instanceof Error?e.message:"Could not save this attempt. Please try again.");}
   finally {setSaving(false);}
  }
- function runTwinSql(){
+ async function runTwinSql(){
+  if(sqlRunning)return;
+  setSqlRunning(true);
   const started=performance.now();
-  const raw=twinSql.trim().replace(/;\s*$/,"");
-  if(!/^select\s+/i.test(raw)||/\b(insert|update|delete|drop|alter|create|truncate|grant|revoke|copy|call|execute)\b/i.test(raw)){
-   setTwinResult({columns:[],rows:[],error:"Only read-only SELECT statements are supported in this sandbox.",duration:"0 ms"});return;
+  const raw=twinSql.trim();
+  const normalized=raw.replace(/--[^\n]*/g,"").trim();
+  const statements=normalized.split(";").map(x=>x.trim()).filter(Boolean);
+  const forbidden=/\b(insert|update|delete|drop|alter|create|truncate|grant|revoke|copy|call|execute|attach|detach|pragma|vacuum|replace|reindex|trigger|transaction|begin|commit|rollback)\b/i;
+  if(statements.length!==1||!/^\s*(select|with)\b/i.test(normalized)||forbidden.test(normalized)){
+   setTwinResult({columns:[],rows:[],error:"Only one read-only SELECT or WITH…SELECT statement is allowed. Write, DDL and database-control statements are blocked.",duration:"0 ms"});
+   setSqlRunning(false);return;
   }
-  const match=raw.match(/^select\s+(.+?)\s+from\s+(?:retail\.)?orders(?:\s+(?:as\s+)?o)?(?:\s+where\s+(.+?))?(?:\s+order\s+by\s+(\w+)(?:\s+(asc|desc))?)?(?:\s+limit\s+(\d+))?$/i);
-  if(!match){setTwinResult({columns:[],rows:[],error:"Supported syntax: SELECT columns FROM orders [WHERE conditions] [ORDER BY column ASC|DESC] [LIMIT n].",duration:"0 ms"});return;}
-  const [,projection,where,sortColumn,sortDirection,limitText]=match;
-  const allowed=["order_id","customer","city","status","amount"];
-  const selected=projection.trim()==="*" ? allowed : projection.split(",").map(x=>(x.trim().split(/\s+as\s+/i)[0] ?? "").split(".").pop()?.trim() ?? "");
-  if(selected.some(x=>!allowed.includes(x))){setTwinResult({columns:[],rows:[],error:"Unknown column. Available columns: "+allowed.join(", ")+".",duration:"0 ms"});return;}
-  let result=[...filtered];
-  if(where){
-   const clauses=where.split(/\s+and\s+/i);
-   for(const clause of clauses){
-    const condition=clause.trim().match(/^(?:o\.)?(order_id|customer|city|status|amount)\s*(=|!=|<>|>=|<=|>|<|like)\s*(?:'([^']*)'|"([^"]*)"|(\d+(?:\.\d+)?))$/i);
-    if(!condition){setTwinResult({columns:[],rows:[],error:"Unsupported WHERE condition: "+clause+". Use AND with =, !=, <, >, <=, >= or LIKE.",duration:"0 ms"});return;}
-    const [,column,operator,single,double,numeric]=condition;
-    const expected=numeric!==undefined?Number(numeric):(single??double??"");
-    result=result.filter(row=>{
-     const actual=row[column as keyof typeof row];
-     if(operator.toLowerCase()==="like")return String(actual).toLowerCase().includes(String(expected).replace(/%/g,"").toLowerCase());
-     if(operator==="=")return String(actual).toLowerCase()===String(expected).toLowerCase();
-     if(operator==="!="||operator==="<>")return String(actual).toLowerCase()!==String(expected).toLowerCase();
-     if(operator===">")return Number(actual)>Number(expected);
-     if(operator==="<")return Number(actual)<Number(expected);
-     if(operator===">=")return Number(actual)>=Number(expected);
-     return Number(actual)<=Number(expected);
-    });
+  try{
+   if(!twinDbRef.current){
+    if(!window.initSqlJs)await loadWorldSqlRuntime();
+    if(!window.initSqlJs)throw new Error("SQLite runtime did not initialize.");
+    const SQL=await window.initSqlJs({locateFile:(file:string)=>"https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/"+file});
+    const db=new SQL.Database();
+    const setup=[
+     "PRAGMA foreign_keys = ON;",
+     "CREATE TABLE customers(id INTEGER PRIMARY KEY, customer_name TEXT NOT NULL, city TEXT NOT NULL);",
+     "INSERT INTO customers VALUES (1,'Aarav','Bengaluru'),(2,'Meera','Mumbai'),(3,'Kabir','Bengaluru'),(4,'Isha','Pune'),(5,'Rohan','Mumbai');",
+     "CREATE TABLE orders(order_id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), status TEXT NOT NULL, amount REAL NOT NULL, order_date TEXT NOT NULL);",
+     "INSERT INTO orders VALUES (1001,1,'Shipped',12500,'2026-01-05'),(1002,2,'Pending',8400,'2026-01-08'),(1003,3,'Shipped',21900,'2026-01-12'),(1004,4,'Returned',5600,'2026-01-15'),(1005,5,'Pending',17300,'2026-01-19'),(1006,1,'Shipped',9800,'2026-02-02'),(1007,2,'Shipped',14600,'2026-02-11'),(1008,3,'Cancelled',3200,'2026-02-14');",
+     "CREATE TABLE order_items(item_id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(order_id), product TEXT NOT NULL, quantity INTEGER NOT NULL, unit_price REAL NOT NULL, line_total REAL NOT NULL);",
+     "INSERT INTO order_items VALUES (1,1001,'Keyboard',1,4500,4500),(2,1001,'Mouse',2,4000,8000),(3,1002,'Monitor',1,8400,8400),(4,1003,'Laptop',1,21900,21900),(5,1004,'Headset',1,5600,5600),(6,1005,'Dock',1,17300,17300),(7,1006,'Keyboard',2,4900,9800),(8,1007,'Monitor',1,14600,14600),(9,1008,'Cable',2,1600,3200);",
+     "CREATE INDEX idx_orders_customer ON orders(customer_id);",
+     "CREATE INDEX idx_order_items_order ON order_items(order_id);"
+    ].join("\n");
+    db.exec(setup);
+    twinDbRef.current=db;
+    setSqlRuntimeReady(true);
    }
-  }
-  if(sortColumn){if(!allowed.includes(sortColumn)){setTwinResult({columns:[],rows:[],error:"ORDER BY column is not available.",duration:"0 ms"});return;}result.sort((a,b)=>{const av=a[sortColumn as keyof typeof a],bv=b[sortColumn as keyof typeof b];const cmp=typeof av==="number"&&typeof bv==="number"?av-bv:String(av).localeCompare(String(bv));return sortDirection?.toLowerCase()==="desc"?-cmp:cmp;});}
-  const limit=Math.min(100,Math.max(0,Number(limitText||100)));
-  result=result.slice(0,limit);
-  const output=result.map(row=>Object.fromEntries(selected.map(key=>[key,row[key as keyof typeof row]])));
-  setTwinResult({columns:selected,rows:output,error:null,duration:(performance.now()-started).toFixed(2)+" ms"});setRan(true);
-  void save("digital_twin_lab","SQL-QUERY-001",{query:raw,row_count:output.length,columns:selected,read_only:true});
+   const result=twinDbRef.current.exec(raw);
+   const first=result[0];
+   const output=first?first.values.map((values:unknown[])=>Object.fromEntries(first.columns.map((column:string,index:number)=>[column,values[index]]))):[];
+   const columns=first?.columns||[];
+   setTwinResult({columns,rows:output,error:null,duration:(performance.now()-started).toFixed(2)+" ms"});
+   setRan(true);
+   void save("digital_twin_lab","SQL-QUERY-001",{query:raw,row_count:output.length,columns,read_only:true});
+  }catch(error){
+   setTwinResult({columns:[],rows:[],error:error instanceof Error?error.message:"SQL execution failed.",duration:(performance.now()-started).toFixed(2)+" ms"});
+  }finally{setSqlRunning(false);}
  }
  function reviewIncidentSql(){
   const q=sqlQuery.toLowerCase().replace(/\s+/g," ");
@@ -162,10 +184,10 @@ export default function LearningWorldsPage() {
 
   {world==="digital_twin_lab"&&<div><div className="mb-5 flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2 text-xs text-[#a99fbb]"><Database size={15} className="text-cyan-300"/> Retail operations · SQL query sandbox</div><span className="rounded-full bg-cyan-500/10 px-3 py-1.5 text-[10px] text-cyan-800">Synthetic dataset · read only</span></div>
    <div className="mb-4 rounded-2xl border border-cyan-300/15 bg-white/[.025] p-4"><div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-xs font-semibold">Retail data explorer</div><p className="mt-1 text-[10px] text-[#857b98]">Inspect the source rows before writing your query. These controls scope the sandbox preview.</p></div><span className="text-[10px] text-cyan-700">{filtered.length} of {rows.length} rows</span></div><div className="mt-3 grid gap-3 sm:grid-cols-3"><label className="text-[10px] text-[#857b98]">Order status<select value={filter} onChange={e=>setFilter(e.target.value)} className="mt-1 block w-full rounded-lg border border-white/10 bg-[#211832] px-3 py-2 text-xs"><option>All</option><option>Shipped</option><option>Pending</option><option>Returned</option></select></label><label className="text-[10px] text-[#857b98]">Customer city<select value={cityFilter} onChange={e=>setCityFilter(e.target.value)} className="mt-1 block w-full rounded-lg border border-white/10 bg-[#211832] px-3 py-2 text-xs"><option>All</option><option>Bengaluru</option><option>Mumbai</option><option>Pune</option></select></label><label className="text-[10px] text-[#857b98]">Minimum order amount<input type="number" min="0" value={amountFloor} onChange={e=>setAmountFloor(e.target.value)} className="mt-1 block w-full rounded-lg border border-white/10 bg-[#211832] px-3 py-2 text-xs"/></label></div><div className="mt-3 overflow-x-auto"><table className="w-full min-w-[520px] text-left text-[10px]"><thead><tr>{["order_id","customer","city","status","amount"].map(col=><th key={col} className="border-b border-white/[.08] px-3 py-2 text-cyan-700">{col}</th>)}</tr></thead><tbody>{filtered.map(row=><tr key={row.id} className="border-b border-white/[.04]"><td className="px-3 py-2">{row.id}</td><td className="px-3 py-2">{row.customer}</td><td className="px-3 py-2">{row.city}</td><td className="px-3 py-2">{row.status}</td><td className="px-3 py-2">₹{row.amount.toLocaleString("en-IN")}</td></tr>)}</tbody></table>{filtered.length===0&&<p className="p-3 text-[10px] text-[#857b98]">No rows match these preview filters.</p>}</div></div>
-   <div className="overflow-hidden rounded-2xl border border-cyan-300/15"><div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[.08] bg-[#211832] px-4 py-3"><div className="flex items-center gap-2 text-xs font-semibold"><Terminal size={14} className="text-cyan-200"/> retail.orders</div><span className="text-[10px] text-[#857b98]">5 sample records · SELECT-only sandbox</span></div>
-    <div className="p-4"><div className="mb-2 flex items-center justify-between"><label className="text-[10px] font-semibold text-cyan-100">SQL editor</label><span className="text-[9px] text-[#857b98]">Supported: SELECT · WHERE · AND · ORDER BY · LIMIT</span></div><textarea spellCheck={false} value={twinSql} onChange={e=>setTwinSql(e.target.value)} rows={7} className="w-full rounded-xl border border-cyan-300/10 bg-[#090d14] p-4 font-mono text-[11px] leading-6 text-cyan-50 outline-none focus:border-cyan-300/40"/><div className="mt-3 flex flex-wrap items-center justify-between gap-3"><span className="text-[9px] text-[#857b98]">Read-only teaching interpreter against the filtered synthetic dataset. It supports only the syntax listed above; no production connection.</span><button disabled={saving} onClick={runTwinSql} className="inline-flex items-center gap-2 rounded-lg bg-cyan-400/15 px-4 py-2.5 text-[10px] font-semibold text-cyan-100 disabled:opacity-40"><Play size={12}/> Run SQL</button></div>
+   <div className="overflow-hidden rounded-2xl border border-cyan-300/15"><div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[.08] bg-[#211832] px-4 py-3"><div className="flex items-center gap-2 text-xs font-semibold"><Terminal size={14} className="text-cyan-200"/> retail.orders</div><span className="text-[10px] text-[#857b98]">8 orders · 9 order lines · SQLite sandbox</span></div>
+    <div className="p-4"><div className="mb-2 flex items-center justify-between"><label className="text-[10px] font-semibold text-cyan-100">SQL editor</label><span className="text-[9px] text-[#857b98]">SQLite SELECT · JOIN · GROUP BY · CTE · ORDER BY · LIMIT</span></div><textarea spellCheck={false} value={twinSql} onChange={e=>setTwinSql(e.target.value)} rows={7} className="w-full rounded-xl border border-cyan-300/10 bg-[#090d14] p-4 font-mono text-[11px] leading-6 text-cyan-50 outline-none focus:border-cyan-300/40"/><div className="mt-3 flex flex-wrap items-center justify-between gap-3"><span className="text-[9px] text-[#857b98]">Actual SQLite execution via WebAssembly against an isolated synthetic database. Preview filters do not alter the SQL database. No production connection.</span><button disabled={sqlRunning||saving} onClick={()=>void runTwinSql()} className="inline-flex items-center gap-2 rounded-lg bg-cyan-400/15 px-4 py-2.5 text-[10px] font-semibold text-cyan-100 disabled:opacity-40"><Play size={12}/> {sqlRunning?"Running…":"Run SQL"}</button></div>
     {twinResult&&<div className="mt-4 rounded-xl border border-white/[.08] bg-black/20 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-semibold">Query results</span><span className="text-[9px] text-[#857b98]">{twinResult.error?"Execution blocked":twinResult.rows.length+" row(s) · "+twinResult.duration}</span></div>{twinResult.error?<p className="mt-3 text-xs text-rose-200">{twinResult.error}</p>:<div className="mt-3 overflow-x-auto"><table className="w-full min-w-[420px] text-left text-[10px]"><thead><tr>{twinResult.columns.map(col=><th key={col} className="border-b border-white/[.08] px-3 py-2 text-cyan-200">{col}</th>)}</tr></thead><tbody>{twinResult.rows.map((row,i)=><tr key={i} className="border-b border-white/[.04]">{twinResult.columns.map(col=><td key={col} className="px-3 py-2 text-[#cfc5dc]">{String(row[col]??"NULL")}</td>)}</tr>)}</tbody></table></div>}</div>}
-   </div></div><div className="mt-4 rounded-xl border border-cyan-300/10 bg-cyan-500/[.05] p-4"><div className="text-xs font-semibold text-cyan-100">Safe SQL practice</div><p className="mt-2 text-[11px] leading-5 text-[#9d92b0]">Try filtering Bengaluru orders, sorting by amount, or limiting the result. Unsupported syntax and all write/DDL statements are rejected. This is a deliberately small SQL teaching interpreter, not PostgreSQL.</p></div></div>}
+   </div></div><div className="mt-4 rounded-xl border border-cyan-300/10 bg-cyan-500/[.05] p-4"><div className="text-xs font-semibold text-cyan-100">Safe SQL practice</div><p className="mt-2 text-[11px] leading-5 text-[#9d92b0]">Try filtering Bengaluru orders, sorting by amount, or limiting the result. Unsupported syntax and all write/DDL statements are rejected. This is SQLite in WebAssembly, not a production PostgreSQL or Azure SQL connection.</p></div></div>}
 
 
     {world==="job_simulator"&&<div>
