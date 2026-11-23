@@ -160,3 +160,15 @@ The M01 assessment sources conflict: one plan weights knowledge/practical/GenAI/
 - Latest preview deployment at audit: READY for commit a54224c4cfdcbc98722ec7c7c353159ceb8d799e. Preview only; no production merge/promotion.
 
 **Still outstanding:** question_bank remains empty until the 100-row U01/S01 JSON import is run through the admin UI; review of all M01 lesson content; detailed U02–U12 subtopic authoring; full question/lab/scenario banks; project learner workspace and submissions; persistent assessment attempts, XP ledger and skill mastery; E2E/RLS/accessibility/performance tests. The import JSON must remain draft-only until reviewed.
+
+
+## J. Practice lab and universal workbench update (2026-11-23)
+
+- The published lab catalogue now contains 14 module-aligned collections.
+- Verified database content after SQL practice seeding: 86 tasks total, including 14 SQL coding tasks (one per module collection), 72 Python-labelled tasks and 9 quiz tasks. Python-labelled count includes task rows whose language defaults to Python; quiz rows are not executable coding challenges.
+- Added a LeetCode-style lab workspace: left problem navigator, problem statement/constraints/examples/hints, line-numbered editor, browser execution console, test-scenario panel, keyboard indentation and Ctrl+Enter run shortcut.
+- Python lab execution uses Pyodide/WebAssembly; SQL lab execution uses SQLite/sql.js in the browser. The lab runtime includes shared synthetic datasets for employees, tickets, RAG documents/chunks/retrieval, LLM requests, prompt experiments, fine-tuning, multimodal assets, agent runs/tool events, security events and pipeline runs.
+- Universal Workbench now retains its in-browser SQLite database between runs, supports reset-code and reset-database separately, caches the Python runtime, and documents PySpark/KQL/YAML as authoring modes until real cloud runtimes are connected.
+- SQL exercises cover M01–M14: workforce aggregates, prompt-version comparison, LLM API reliability, retrieval ranking, permission-aware RAG, agent retries, retrieval quality, stale embeddings, fine-tuning comparison, multimodal ingestion, multi-agent performance, pipeline throughput, denied-access auditing and LLM operations.
+- Submission attempts remain server-persisted through the existing authenticated RPC. Python/SQL execution is browser-side only; hidden-test judging, secure server-side arbitrary-code execution, automatic code acceptance and rubric-based code grading are not implemented. Do not describe a successful run as a passed hidden test.
+- Latest changes are on `feature/recruituss-motion-system`. Vercel preview deployment was queued at the time of this update; build completion and browser QA remain pending.
