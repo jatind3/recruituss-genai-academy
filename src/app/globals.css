@@ -1416,3 +1416,20 @@ html[data-theme="dark"] .lesson-shell .bg-emerald-50 { color:#c7f7e5 !important;
   .academy-app .overview-hero *,
   .academy-app .academy-page-content * { transition-duration:.01ms !important; animation-duration:.01ms !important; }
 }
+
+
+/* Final cascade guard: keep the new hero dominant over legacy theme selectors. */
+main.academy-app.ambient .overview-hero {
+  background:linear-gradient(135deg,#151127 0%,#1c1730 52%,#211426 100%) !important;
+  border-color:rgba(180,163,255,.22) !important;
+  box-shadow:0 34px 100px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.045) !important;
+}
+main.academy-app.ambient .overview-hero .overview-hero-bg {
+  background:radial-gradient(ellipse at 85% 22%,rgba(115,89,219,.24),transparent 34%),radial-gradient(ellipse at 5% 100%,rgba(205,89,162,.12),transparent 36%) !important;
+}
+main.academy-app.ambient .overview-hero .overview-visual {
+  background:linear-gradient(150deg,rgba(8,7,16,.22),rgba(8,7,16,.52)) !important;
+}
+main.academy-app.ambient.theme-dark .overview-hero {
+  background:linear-gradient(135deg,#151127 0%,#1c1730 52%,#211426 100%) !important;
+}
