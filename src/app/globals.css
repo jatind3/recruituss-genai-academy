@@ -1301,3 +1301,118 @@ html[data-theme="dark"] .lesson-shell .bg-emerald-50 { color:#c7f7e5 !important;
 @media(prefers-reduced-motion:reduce) {
   .overview-redesign * { animation:none!important;transition-duration:.01ms!important; }
 }
+
+
+/* RECRUITUSS — Hyperplexed-inspired vertical parallax navigation system.
+   The interaction is adapted from FreeFrontend's Interactive Vertical Parallax Cursor Navigation. */
+.academy-app { --academy-bg:#0b0a13; --academy-panel:#141222; --academy-border:rgba(190,177,255,.15); --academy-text:#f6f3ff; --academy-muted:#a39ab9; }
+.academy-app.ambient {
+  color:var(--academy-text) !important;
+  background:radial-gradient(ellipse at 76% 0%,rgba(92,65,170,.19),transparent 34%),linear-gradient(145deg,#0b0a13 0%,#111020 54%,#17101d 100%) !important;
+}
+.academy-app > .animated-grid { opacity:.16 !important; background-image:radial-gradient(rgba(181,164,255,.38) .7px,transparent .7px) !important; background-size:26px 26px !important; }
+.academy-app .academy-sidebar {
+  width:300px !important; background:rgba(12,11,21,.96) !important; color:#f6f3ff !important;
+  border-right:1px solid rgba(190,177,255,.15) !important; box-shadow:18px 0 70px rgba(0,0,0,.24) !important;
+  backdrop-filter:blur(24px); padding:0 8px;
+}
+.academy-app .academy-sidebar > div:first-child { border-color:rgba(190,177,255,.13) !important; }
+.academy-app .academy-sidebar > div:first-child .text-sm { color:#fff !important; letter-spacing:.04em; }
+.academy-app .academy-sidebar > div:first-child .text-violet-300 { color:#a99aff !important; }
+.academy-app .academy-sidebar .academy-parallax-link {
+  min-height:54px; position:relative; overflow:hidden; isolation:isolate; gap:12px;
+  color:#a8a1bc !important; border:1px solid transparent; border-radius:12px;
+  background:transparent !important; transform-style:preserve-3d;
+  transition:color .24s ease,border-color .24s ease,background .24s ease;
+}
+.academy-app .academy-sidebar .academy-parallax-link::before {
+  content:""; position:absolute; z-index:-1; inset:0; opacity:0;
+  background:linear-gradient(100deg,rgba(126,101,232,.22),rgba(126,101,232,.035) 76%,transparent);
+  transform:translateX(-12%); transition:opacity .28s ease,transform .38s cubic-bezier(.2,.8,.2,1);
+}
+.academy-app .academy-sidebar .academy-parallax-link:hover,
+.academy-app .academy-sidebar .academy-parallax-link.is-active {
+  color:#fff !important; border-color:rgba(174,157,255,.16) !important;
+  box-shadow:inset 2px 0 #9d8aff,0 8px 26px rgba(0,0,0,.14);
+}
+.academy-app .academy-sidebar .academy-parallax-link:hover::before,
+.academy-app .academy-sidebar .academy-parallax-link.is-active::before { opacity:1; transform:translateX(0); }
+.academy-app .academy-nav-index { width:22px; color:#716987; font:700 9px/1 ui-monospace,monospace; letter-spacing:.08em; }
+.academy-app .academy-parallax-link.is-active .academy-nav-index { color:#c2b5ff; }
+.academy-app .academy-nav-arrow { opacity:0; color:#c9bdff; transform:translate(-5px,5px); transition:opacity .24s ease,transform .24s ease; }
+.academy-app .academy-parallax-link:hover .academy-nav-arrow,
+.academy-app .academy-parallax-link.is-active .academy-nav-arrow { opacity:1; transform:translate(0,0); }
+.academy-app .academy-sidebar [class*="YOUR ACADEMY"] { color:#77708c !important; }
+.academy-app .academy-sidebar button:not(.academy-parallax-link) { color:#9c94b2 !important; }
+.academy-app .academy-sidebar button:not(.academy-parallax-link):hover { color:#fff !important; background:rgba(255,255,255,.055) !important; }
+.academy-app .academy-topbar {
+  background:rgba(13,12,23,.88) !important; color:#f5f1ff !important;
+  border-color:rgba(190,177,255,.13) !important; box-shadow:0 12px 36px rgba(0,0,0,.16) !important;
+  backdrop-filter:blur(24px);
+}
+.academy-app .academy-topbar .text-xs,
+.academy-app .academy-topbar .text-sm { color:#c3bbd7 !important; }
+.academy-app .academy-topbar input { color:#f5f1ff !important; background:transparent !important; }
+.academy-app .academy-page-content { max-width:1600px; padding-top:34px; }
+.academy-app .academy-page-content > footer { border-color:rgba(190,177,255,.13) !important; color:#77708c !important; }
+.academy-app .overview-hero {
+  min-height:560px; border-color:rgba(180,163,255,.22) !important; border-radius:28px !important;
+  background:linear-gradient(135deg,#151127 0%,#1c1730 52%,#211426 100%) !important;
+  box-shadow:0 34px 100px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.045) !important;
+}
+.academy-app .overview-hero-bg {
+  background:radial-gradient(ellipse at 85% 22%,rgba(115,89,219,.24),transparent 34%),radial-gradient(ellipse at 5% 100%,rgba(205,89,162,.12),transparent 36%) !important;
+}
+.academy-app .overview-noise { opacity:.13 !important; }
+.academy-app .overview-visual { background:linear-gradient(150deg,rgba(8,7,16,.22),rgba(8,7,16,.52)); border-left:1px solid rgba(190,177,255,.10); }
+.academy-app .parallax-grid {
+  opacity:.42; background-image:linear-gradient(rgba(180,163,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(180,163,255,.07) 1px,transparent 1px);
+  background-size:44px 44px; mask-image:radial-gradient(ellipse at center,black,transparent 78%);
+}
+.academy-app .parallax-kicker { color:#b9aaff !important; }
+.academy-app .parallax-menu-item { color:#827a9b; border-color:rgba(205,195,239,.15) !important; }
+.academy-app .parallax-menu-item:hover,
+.academy-app .parallax-menu-item.is-current { color:#fff; }
+.academy-app .parallax-number { color:#766d8f; font:700 10px/1 ui-monospace,monospace; transition:color .25s ease,transform .3s ease; }
+.academy-app .parallax-menu-item:hover .parallax-number,
+.academy-app .parallax-menu-item.is-current .parallax-number { color:#d2c6ff; transform:translateY(-3px); }
+.academy-app .parallax-menu-title { color:inherit; transition:transform .35s cubic-bezier(.2,.8,.2,1),letter-spacing .35s ease; }
+.academy-app .parallax-menu-item:hover .parallax-menu-title,
+.academy-app .parallax-menu-item.is-current .parallax-menu-title { transform:translateX(8px); letter-spacing:-.055em; }
+.academy-app .parallax-menu-copy { color:#8f87a7; }
+.academy-app .parallax-menu-arrow { color:#bcaeff; opacity:.25; transition:opacity .25s ease,transform .3s ease; }
+.academy-app .parallax-menu-item:hover .parallax-menu-arrow,
+.academy-app .parallax-menu-item.is-current .parallax-menu-arrow { opacity:1; transform:translate(4px,-4px); }
+.academy-app .parallax-foot { color:#7d7495; }
+.academy-app .overview-title-accent {
+  background:linear-gradient(100deg,#b5a5ff 0%,#e5a4d2 90%); color:transparent;
+  -webkit-background-clip:text; background-clip:text;
+}
+.academy-app .overview-primary { background:linear-gradient(110deg,#735ce7,#9b67dc) !important; color:#fff !important; box-shadow:0 12px 30px rgba(107,79,207,.28); }
+.academy-app .overview-secondary { background:rgba(255,255,255,.055) !important; border:1px solid rgba(205,195,239,.17) !important; color:#eee9ff !important; }
+.academy-app .overview-metric,
+.academy-app .overview-panel {
+  color:#f4f0ff !important; background:linear-gradient(145deg,rgba(27,23,46,.94),rgba(17,15,30,.96)) !important;
+  border-color:rgba(190,177,255,.14) !important; box-shadow:0 14px 42px rgba(0,0,0,.18) !important;
+}
+.academy-app .overview-metric [class*="text-white"],
+.academy-app .overview-panel [class*="text-white"] { color:#f6f3ff !important; }
+.academy-app .overview-metric [class*="text-[#"],
+.academy-app .overview-panel [class*="text-[#"] { color:#aaa1c2 !important; }
+.academy-app .overview-metric:hover,
+.academy-app .overview-panel:hover { border-color:rgba(181,164,255,.3) !important; box-shadow:0 22px 55px rgba(0,0,0,.26) !important; }
+.academy-app .academy-page-content section:not(.overview-hero) { scroll-margin-top:110px; }
+@media(max-width:1023px) {
+  .academy-app .academy-sidebar { width:300px !important; }
+  .academy-app .overview-visual { border-left:0; border-top:1px solid rgba(190,177,255,.10); }
+}
+@media(max-width:640px) {
+  .academy-app .overview-hero { border-radius:20px !important; }
+  .academy-app .parallax-menu-title { font-size:1.35rem !important; }
+  .academy-app .parallax-foot span:last-child { display:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .academy-app .academy-sidebar *,
+  .academy-app .overview-hero *,
+  .academy-app .academy-page-content * { transition-duration:.01ms !important; animation-duration:.01ms !important; }
+}
