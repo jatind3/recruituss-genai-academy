@@ -134,6 +134,29 @@ export default function Home() {
   },[]);
 
   useEffect(()=>{
+    const sidebar=document.querySelector(".academy-sidebar");
+    if(!sidebar) return;
+    const move=(event:PointerEvent)=>{
+      const target=(event.target as HTMLElement).closest<HTMLElement>("[data-parallax-nav]");
+      if(!target) return;
+      const rect=target.getBoundingClientRect();
+      const x=(event.clientX-rect.left)/Math.max(rect.width,1)-.5;
+      const y=(event.clientY-rect.top)/Math.max(rect.height,1)-.5;
+      target.animate(
+        [{transform:"translate3d(0,0,0)"},{transform:`translate3d(${x*7}px,${y*5}px,0)`}],
+        {duration:220,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"}
+      );
+    };
+    const leave=(event:PointerEvent)=>{
+      const target=(event.target as HTMLElement).closest<HTMLElement>("[data-parallax-nav]");
+      target?.animate([{transform:"translate3d(0,0,0)"}],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
+    };
+    sidebar.addEventListener("pointermove",move);
+    sidebar.addEventListener("pointerout",leave);
+    return ()=>{sidebar.removeEventListener("pointermove",move);sidebar.removeEventListener("pointerout",leave);};
+  },[]);
+
+  useEffect(()=>{
     let active = true;
     const supabase = createClient();
     async function loadAccount() {
@@ -313,7 +336,7 @@ export default function Home() {
     <div className="relative flex min-h-screen">
       <aside className={`academy-sidebar glass fixed inset-y-0 left-0 z-50 flex flex-col border-y-0 border-l-0 transition-all duration-300 ${mobileNav?"translate-x-0":"-translate-x-full"} lg:translate-x-0 ${collapsed?"lg:w-[82px]":"lg:w-[264px]"} w-[264px]`}>
         <div className="flex h-[82px] items-center gap-3 border-b border-white/[.07] px-5"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 shadow-glow"><BrainCircuit size={22}/></div>{!collapsed&&<div className="min-w-0"><div className="text-sm font-bold tracking-wide">RecruitUSS</div><div className="text-[10px] font-semibold uppercase tracking-[.2em] text-violet-300">GenAI Academy</div></div>}<button onClick={()=>setMobileNav(false)} className="ml-auto lg:hidden"><X size={18}/></button></div>
-        <div className="flex-1 overflow-y-auto px-3 py-6">{navGroups.map(group=><div key={group.label} className="mb-7">{!collapsed&&<div className="mb-3 px-3 text-[10px] font-bold tracking-[.2em] text-[#786d8e]">{group.label}</div>}{group.items.map(({label,Icon})=><button key={label} onClick={()=>setPage(label)} title={collapsed?label:undefined} className={`mb-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[13px] transition ${active===label?"bg-violet-500/15 text-violet-200 ring-1 ring-violet-400/20":"text-[#a99fbb] hover:bg-white/[.04] hover:text-white"}`}><Icon size={18}/>{!collapsed&&<span>{label}</span>}</button>)}</div>)}
+        <div className="flex-1 overflow-y-auto px-3 py-6">{navGroups.map(group=><div key={group.label} className="mb-7">{!collapsed&&<div className="mb-3 px-3 text-[10px] font-bold tracking-[.2em] text-[#786d8e]">{group.label}</div>}{group.items.map(({label,Icon})=><button key={label} onClick={()=>setPage(label)} title={collapsed?label:undefined} data-parallax-nav="true" style={{"--nav-index":group.items.findIndex(item=>item.label===label)} as React.CSSProperties} className={`academy-parallax-link mb-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition ${active===label?"is-active":" "}`}><span className="academy-nav-index">{String(group.items.findIndex(item=>item.label===label)+1).padStart(2,"0")}</span><Icon size={18}/>{!collapsed&&<span>{label}</span>}<ArrowUpRight className="academy-nav-arrow ml-auto" size={15}/></button>)}</div>)}
           <div className="mb-3 flex items-center justify-between px-3">{!collapsed&&<div className="text-[10px] font-bold tracking-[.2em] text-[#786d8e]">YOUR ACADEMY</div>}{!collapsed&&<span className="rounded-md bg-violet-500/15 px-2 py-0.5 text-[10px] text-violet-300">14</span>}</div>
           {modules.map(m=><button key={m.id} title={collapsed?m.title:undefined} onClick={()=>role==="admin"?window.location.assign(`/admin/curriculum?module=${encodeURIComponent(m.id)}`):m.available?setPage("M01"):setPage("Learning paths")} className={`mb-1 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-xs transition ${active===m.id?"bg-violet-500/15 text-violet-200":"text-[#9288a5] hover:bg-white/[.04] hover:text-white"}`}><span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/[.045] text-[9px] font-bold text-violet-300">{m.id}</span>{!collapsed&&<><span className="min-w-0 flex-1 truncate">{m.title}</span>{!m.available&&role!=="admin"&&<LockKeyhole size={11} className="text-[#665c78]"/>}</>}</button>)}
         </div>
