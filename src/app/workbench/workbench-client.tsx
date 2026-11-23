@@ -137,6 +137,20 @@ INSERT INTO pipeline_runs VALUES
   ('P-2','embed_chunks','ADLS Gen2','success',9800,125000,'2026-11-22 08:10'),
   ('P-3','silver_to_gold','Databricks','failed',0,180000,'2026-11-22 08:20'),
   ('P-4','ingest_documents','SharePoint','success',1400,39000,'2026-11-22 09:00');
+CREATE TABLE prompt_runs (run_id TEXT, prompt_version TEXT, model_name TEXT, passed INTEGER, latency_ms INTEGER, total_tokens INTEGER);
+INSERT INTO prompt_runs VALUES ('PR-1','v1','gpt-4.1-mini',1,760,900),('PR-2','v1','gpt-4.1-mini',0,820,980),('PR-3','v2','gpt-4.1-mini',1,690,850),('PR-4','v2','gpt-4.1-mini',1,710,870);
+
+CREATE TABLE fine_tuning_runs (run_id TEXT, base_model TEXT, adapter TEXT, eval_score REAL, train_tokens INTEGER, duration_minutes INTEGER, status TEXT);
+INSERT INTO fine_tuning_runs VALUES ('FT-1','base-small','lora-r8',0.78,120000,34,'completed'),('FT-2','base-small','lora-r16',0.83,160000,48,'completed'),('FT-3','base-small','qlora-r8',0.81,90000,29,'completed');
+
+CREATE TABLE multimodal_assets (asset_id TEXT, modality TEXT, status TEXT, pages INTEGER, duration_seconds REAL, extracted_tokens INTEGER);
+INSERT INTO multimodal_assets VALUES ('AS-1','pdf','processed',12,0,4200),('AS-2','audio','processed',0,180,2300),('AS-3','image','failed',0,0,0),('AS-4','video','processed',0,300,5100);
+
+CREATE TABLE agent_runs (run_id TEXT, supervisor TEXT, agent_count INTEGER, status TEXT, total_duration_ms INTEGER);
+INSERT INTO agent_runs VALUES ('AG-1','support_supervisor',3,'completed',4200),('AG-2','research_supervisor',4,'failed',9800),('AG-3','support_supervisor',2,'completed',3100);
+
+CREATE TABLE security_events (event_id INTEGER, user_id TEXT, event_type TEXT, resource_id TEXT, allowed INTEGER, created_at TEXT);
+INSERT INTO security_events VALUES (1,'U-1','document_read','DOC-1',1,'2026-11-22 10:00'),(2,'U-1','document_read','DOC-2',0,'2026-11-22 10:01'),(3,'U-2','document_read','DOC-4',0,'2026-11-22 10:02');
 `;
 
 declare global {
