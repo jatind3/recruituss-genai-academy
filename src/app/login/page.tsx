@@ -61,7 +61,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="ambient flex min-h-screen items-center justify-center px-5 py-10">
+    <main className="zone-login ambient flex min-h-screen items-center justify-center px-5 py-10">
       <div className="grid-glow pointer-events-none fixed inset-0 opacity-70" />
       <section className="glass relative w-full max-w-md rounded-3xl border border-violet-300/15 p-7 shadow-glow md:p-9">
         <Link href="/" className="mb-8 flex items-center gap-3">
