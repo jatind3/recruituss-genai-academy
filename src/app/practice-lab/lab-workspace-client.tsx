@@ -172,6 +172,10 @@ export default function LabWorkspaceClient({ lab, tasks, attempts, submitted }: 
           pyodideRef.current = await window.loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/" });
         }
         const py = pyodideRef.current;
+        const packages: string[] = [];
+        if (/^\s*(?:import|from)\s+numpy\b/m.test(code)) packages.push("numpy");
+        if (/^\s*(?:import|from)\s+pandas\b/m.test(code)) packages.push("pandas");
+        if (packages.length) await py.loadPackage(packages);
         await py.runPythonAsync("import sys\nfrom io import StringIO\n_output = StringIO()\n_old_stdout = sys.stdout\nsys.stdout = _output");
         let result = "";
         try {
@@ -187,7 +191,7 @@ export default function LabWorkspaceClient({ lab, tasks, attempts, submitted }: 
           if (!window.initSqlJs) throw new Error("SQLite runtime did not initialize.");
           const SQL = await window.initSqlJs({ locateFile: (file: string) => "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/" + file });
           sqlDbRef.current = new SQL.Database();
-          sqlDbRef.current.run(sqlSetup);
+          sqlDbRef.current.exec(sqlSetup);
         }
         const results = sqlDbRef.current.exec(code);
         const formatted = results.length
