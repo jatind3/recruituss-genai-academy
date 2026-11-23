@@ -266,21 +266,18 @@ export default function Home() {
             {[["14","Modules"],["4","Learning levels"],["5","Portfolio projects"]].map(([v,l],i)=><motion.div key={l} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{delay:.3+i*.1}}><div className="text-3xl font-black tracking-tight text-white md:text-4xl">{v}</div><div className="mt-1 text-[9px] font-semibold uppercase tracking-[.16em] text-[#9185b0]">{l}</div></motion.div>)}
           </div>
         </div>
-        <div className="overview-visual relative flex min-h-[350px] items-center justify-center overflow-hidden lg:min-h-[560px]">
-          <div className="overview-visual-grid absolute inset-0"/>
-          <motion.div className="overview-signal signal-one absolute" animate={{rotate:360}} transition={{duration:42,repeat:Infinity,ease:"linear"}}/>
-          <motion.div className="overview-signal signal-two absolute" animate={{rotate:-360}} transition={{duration:54,repeat:Infinity,ease:"linear"}}/>
-          <motion.div className="overview-signal signal-three absolute" animate={{scale:[1,1.035,1],opacity:[.45,.8,.45]}} transition={{duration:5,repeat:Infinity,ease:"easeInOut"}}/>
-          <motion.div className="overview-core relative z-10 flex items-center justify-center" animate={{y:[0,-10,0],rotate:[0,2,0]}} transition={{duration:7,repeat:Infinity,ease:"easeInOut"}}>
-            <div className="overview-core-inner flex flex-col items-center justify-center">
-              <BrainCircuit size={54} strokeWidth={1.15} className="text-[#e6ddff]"/>
-              <span className="mt-4 text-[9px] font-bold uppercase tracking-[.28em] text-[#d2c5ff]">Think · Build · Prove</span>
-            </div>
-          </motion.div>
-          <motion.div className="overview-chip chip-top absolute" animate={{y:[0,-7,0]}} transition={{duration:5,repeat:Infinity,ease:"easeInOut"}}><Cpu size={15}/><span><b>AI foundations</b><small>Understand the system</small></span></motion.div>
-          <motion.div className="overview-chip chip-bottom absolute" animate={{y:[0,7,0]}} transition={{duration:6,repeat:Infinity,ease:"easeInOut"}}><Code2 size={15}/><span><b>Production projects</b><small>Turn knowledge into evidence</small></span></motion.div>
-          <div className="overview-index absolute bottom-7 right-8 text-right"><span>01 — 03</span><small>THE LEARNING ENGINE</small></div>
-        </div>
+        <div className="overview-visual parallax-showcase relative flex min-h-[350px] flex-col justify-center overflow-hidden px-6 py-12 lg:min-h-[560px] lg:px-10">
+          <div className="parallax-grid absolute inset-0"/>
+          <div className="parallax-kicker relative mb-7 text-[9px] font-bold uppercase tracking-[.28em] text-violet-300">Explore the academy <span className="ml-2 text-white/35">— 01 / 03</span></div>
+          <div className="parallax-menu relative z-10">
+            {heroScenes.map((item,index)=><button key={item.eyebrow} data-parallax-nav="true" onClick={()=>{setHeroScene(index);if(index===1)setPage("Practice lab");else if(index===2)setPage("Achievements");else setPage("Learning paths");}} onMouseEnter={()=>setHeroScene(index)} className={`parallax-menu-item group flex w-full items-center gap-4 border-b border-white/10 py-5 text-left transition-colors ${heroScene===index?"is-current":""}`}>
+              <span className="parallax-number">0{index+1}</span>
+              <span className="min-w-0 flex-1"><span className="parallax-menu-title block text-[clamp(1.4rem,2.5vw,2.35rem)] font-black tracking-[-.045em]">{item.eyebrow}</span><span className="parallax-menu-copy mt-1 block text-[10px] tracking-wide">{item.subtitle}</span></span>
+              <ArrowUpRight className="parallax-menu-arrow shrink-0" size={20}/>
+            </button>)}
+          </div>
+          <div className="parallax-foot relative mt-7 flex items-center justify-between text-[9px] font-bold uppercase tracking-[.2em]"><span>Move through what matters</span><span>WAAPI · CURSOR RESPONSE</span></div>
+        </div></div>
       </div>
     </motion.section>
 
