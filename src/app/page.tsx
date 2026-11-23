@@ -136,7 +136,8 @@ export default function Home() {
   useEffect(()=>{
     const sidebar=document.querySelector(".academy-sidebar");
     if(!sidebar) return;
-    const move=(event:PointerEvent)=>{
+    const move=(rawEvent:Event)=>{
+      const event=rawEvent as PointerEvent;
       const target=(event.target as HTMLElement).closest<HTMLElement>("[data-parallax-nav]");
       if(!target) return;
       const rect=target.getBoundingClientRect();
@@ -147,7 +148,8 @@ export default function Home() {
         {duration:220,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"}
       );
     };
-    const leave=(event:PointerEvent)=>{
+    const leave=(rawEvent:Event)=>{
+      const event=rawEvent as PointerEvent;
       const target=(event.target as HTMLElement).closest<HTMLElement>("[data-parallax-nav]");
       target?.animate([{transform:"translate3d(0,0,0)"}],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
     };
