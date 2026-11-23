@@ -14,14 +14,15 @@ def solve(nums):
 
 print(solve([1, 2, 3]))
 `,
-  sql: `-- SQL practice — the SQLite session persists between runs
+  sql: `-- GenAI SQL practice — estimate token spend by model
 SELECT
-    department,
-    COUNT(*) AS employee_count,
-    ROUND(AVG(salary), 2) AS average_salary
-FROM employees
-GROUP BY department
-ORDER BY average_salary DESC;
+    model_name,
+    COUNT(*) AS request_count,
+    SUM(prompt_tokens + completion_tokens) AS total_tokens,
+    ROUND(SUM((prompt_tokens * 0.000002) + (completion_tokens * 0.000008)), 4) AS estimated_cost_usd
+FROM llm_requests
+GROUP BY model_name
+ORDER BY estimated_cost_usd DESC;
 `,
   pyspark: `# PySpark practice (authoring mode)
 from pyspark.sql import functions as F
@@ -82,6 +83,60 @@ INSERT INTO tickets VALUES
   ('T-1002','billing','medium',0.81,'closed'),
   ('T-1003','product_feedback','low',0.76,'open'),
   ('T-1004','rag_retrieval','high',0.91,'open');
+
+CREATE TABLE rag_documents (
+  doc_id INTEGER PRIMARY KEY, title TEXT, owner_team TEXT, access_level TEXT, version INTEGER, is_active INTEGER
+);
+INSERT INTO rag_documents VALUES
+  (1,'HR Leave Policy','HR','employee',3,1),(2,'Vector Search Runbook','Engineering','restricted',2,1),
+  (3,'Customer Support Guide','Support','employee',5,1),(4,'Model Risk Standard','Risk','restricted',4,1);
+
+CREATE TABLE document_chunks (
+  chunk_id INTEGER PRIMARY KEY, doc_id INTEGER, chunk_index INTEGER, token_count INTEGER, embedding_model TEXT, updated_at TEXT
+);
+INSERT INTO document_chunks VALUES
+  (101,1,0,420,'text-embedding-3-small','2026-11-20'),
+  (102,1,1,380,'text-embedding-3-small','2026-11-20'),
+  (201,2,0,510,'text-embedding-3-large','2026-11-21'),
+  (301,3,0,290,'text-embedding-3-small','2026-11-22'),
+  (401,4,0,610,'text-embedding-3-large','2026-11-22');
+
+CREATE TABLE retrieval_events (
+  query_id TEXT, user_id TEXT, chunk_id INTEGER, rank_position INTEGER, similarity_score REAL, is_authorized INTEGER, created_at TEXT
+);
+INSERT INTO retrieval_events VALUES
+  ('Q-1','U-1',101,1,0.94,1,'2026-11-22 10:00'),
+  ('Q-1','U-1',201,2,0.91,0,'2026-11-22 10:00'),
+  ('Q-1','U-1',301,3,0.86,1,'2026-11-22 10:00'),
+  ('Q-2','U-2',201,1,0.96,1,'2026-11-22 10:05'),
+  ('Q-2','U-2',401,2,0.89,0,'2026-11-22 10:05');
+
+CREATE TABLE llm_requests (
+  request_id TEXT, model_name TEXT, prompt_tokens INTEGER, completion_tokens INTEGER, latency_ms INTEGER, status TEXT, created_at TEXT
+);
+INSERT INTO llm_requests VALUES
+  ('R-1','gpt-4.1-mini',1200,280,820,'success','2026-11-22 09:00'),
+  ('R-2','gpt-4.1-mini',1800,360,910,'success','2026-11-22 09:10'),
+  ('R-3','gpt-4.1',2400,520,1850,'success','2026-11-22 09:15'),
+  ('R-4','gpt-4.1',900,0,5000,'timeout','2026-11-22 09:20');
+
+CREATE TABLE agent_tool_events (
+  event_id INTEGER PRIMARY KEY, run_id TEXT, agent_name TEXT, tool_name TEXT, status TEXT, retry_count INTEGER, duration_ms INTEGER
+);
+INSERT INTO agent_tool_events VALUES
+  (1,'A-1','ticket_triage','search_kb','success',0,120),
+  (2,'A-1','ticket_triage','get_ticket','success',0,85),
+  (3,'A-2','refund_agent','update_order','timeout',2,3000),
+  (4,'A-2','refund_agent','update_order','success',1,450);
+
+CREATE TABLE pipeline_runs (
+  run_id TEXT, pipeline_name TEXT, source_system TEXT, status TEXT, records_processed INTEGER, duration_ms INTEGER, started_at TEXT
+);
+INSERT INTO pipeline_runs VALUES
+  ('P-1','ingest_documents','SharePoint','success',1200,42000,'2026-11-22 08:00'),
+  ('P-2','embed_chunks','ADLS Gen2','success',9800,125000,'2026-11-22 08:10'),
+  ('P-3','silver_to_gold','Databricks','failed',0,180000,'2026-11-22 08:20'),
+  ('P-4','ingest_documents','SharePoint','success',1400,39000,'2026-11-22 09:00');
 `;
 
 declare global {
