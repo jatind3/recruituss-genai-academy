@@ -1178,3 +1178,28 @@ html[data-theme="dark"] .lesson-shell .bg-emerald-50 { color:#c7f7e5 !important;
   border-color:#557064 !important;
 }
 .lesson-shell section[class*="border-emerald-300"] textarea::placeholder { color:#b0c2b7 !important; }
+
+
+/* Premium hero surface pass: replace stark white floating UI with coherent tinted glass. */
+.academy-app .hero-float-card {
+  background:linear-gradient(145deg,rgba(39,31,68,.94),rgba(23,20,43,.96)) !important;
+  border:1px solid rgba(181,164,255,.28) !important;
+  color:#f7f4ff !important;
+  box-shadow:0 18px 48px rgba(42,29,92,.22),inset 0 1px 0 rgba(255,255,255,.08) !important;
+  backdrop-filter:blur(18px) saturate(135%) !important;
+  border-radius:16px !important;
+}
+.academy-app .hero-float-card .hero-float-title { color:#f7f4ff !important; }
+.academy-app .hero-float-card .hero-float-copy { color:#c9c1e3 !important; }
+.academy-app .hero-orb-tag {
+  background:linear-gradient(110deg,#5543b8,#7956d9) !important;
+  border:1px solid rgba(218,207,255,.42) !important;
+  color:#fff !important;
+  box-shadow:0 10px 28px rgba(79,55,165,.28),inset 0 1px 0 rgba(255,255,255,.2) !important;
+}
+.academy-app .hero-float-card svg { opacity:.95; }
+.academy-app .hero-float-card,
+.academy-app .hero-orb-tag { -webkit-font-smoothing:antialiased; }
+@media(max-width:640px) {
+  .academy-app .hero-float-card { padding:10px !important; transform:scale(.92); transform-origin:top right; }
+}
