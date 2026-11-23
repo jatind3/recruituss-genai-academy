@@ -19,7 +19,7 @@ SELECT
     model_name,
     COUNT(*) AS request_count,
     SUM(prompt_tokens + completion_tokens) AS total_tokens,
-    ROUND(SUM((prompt_tokens * 0.000002) + (completion_tokens * 0.000008)), 4) AS estimated_cost_usd
+    ROUND(AVG(latency_ms), 1) AS average_latency_ms
 FROM llm_requests
 GROUP BY model_name
 ORDER BY estimated_cost_usd DESC;
