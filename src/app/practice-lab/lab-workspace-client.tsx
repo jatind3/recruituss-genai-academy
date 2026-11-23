@@ -81,7 +81,6 @@ export default function LabWorkspaceClient({ lab, tasks, attempts, submitted }: 
   const [runOutput, setRunOutput] = useState("Run your solution to see the output here.");
   const [runDuration, setRunDuration] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
-  const [lineScroll, setLineScroll] = useState(0);
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const gutterRef = useRef<HTMLPreElement>(null);
   const pyodideRef = useRef<any>(null);
@@ -249,7 +248,7 @@ export default function LabWorkspaceClient({ lab, tasks, attempts, submitted }: 
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 px-4 py-2"><span className="text-[10px] text-slate-400">solution.{language === "sql" ? "sql" : "py"}</span><div className="flex items-center gap-3"><span className={"text-[10px] " + (runStatus === "error" ? "text-rose-300" : runStatus === "passed" ? "text-emerald-300" : "text-slate-500")}>{runStatus === "passed" ? "EXECUTED" : runStatus.toUpperCase()}</span><button type="button" onClick={() => updateCode(starterFor(active, lab))} className="text-[10px] text-slate-400 hover:text-white">Reset code</button></div></div>
               <div className="flex min-h-[410px] bg-[#0b1220]">
                 <pre ref={gutterRef} aria-hidden="true" className="select-none overflow-hidden border-r border-slate-800 px-3 pt-4 text-right font-mono text-[12px] leading-6 text-slate-600">{Array.from({ length: lineCount }, (_, i) => i + 1).join("\n")}</pre>
-                <textarea ref={editorRef} aria-label={"Code editor for " + active.title} spellCheck={false} autoCapitalize="off" autoCorrect="off" wrap="off" value={code} onChange={e => updateCode(e.target.value)} onKeyDown={handleEditorKeyDown} onScroll={e => { if (gutterRef.current) gutterRef.current.scrollTop = e.currentTarget.scrollTop; setLineScroll(e.currentTarget.scrollTop); }} className="min-h-[410px] min-w-0 flex-1 resize-y border-0 bg-transparent p-4 font-mono text-[12px] leading-6 text-slate-100 outline-none focus:ring-0 placeholder:text-slate-600"/>
+                <textarea ref={editorRef} aria-label={"Code editor for " + active.title} spellCheck={false} autoCapitalize="off" autoCorrect="off" wrap="off" value={code} onChange={e => updateCode(e.target.value)} onKeyDown={handleEditorKeyDown} onScroll={e => { if (gutterRef.current) gutterRef.current.scrollTop = e.currentTarget.scrollTop; }} className="min-h-[410px] min-w-0 flex-1 resize-y border-0 bg-transparent p-4 font-mono text-[12px] leading-6 text-slate-100 outline-none focus:ring-0 placeholder:text-slate-600"/>
               </div>
               <div className="flex items-center justify-between border-t border-slate-700 bg-[#111b2d] px-4 py-3"><span className="text-[10px] text-slate-500">Tab indent · Ctrl+Enter to run</span><button type="button" onClick={() => void runCode()} disabled={busy} className="rounded-lg bg-emerald-400 px-4 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">{busy ? "Running…" : "▶ Run code"}</button></div>
             </> : <div className="p-5 text-xs leading-6 text-slate-400">{active?.task_type === "quiz" ? "Select your answer in the problem statement. Your choice is retained as you navigate." : "Write your response in Engineering notes below. It will be included with your submission."}</div>}
