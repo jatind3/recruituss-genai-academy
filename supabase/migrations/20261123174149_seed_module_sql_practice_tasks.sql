@@ -36,3 +36,9 @@ join public.academy_labs l on l.slug=s.slug and l.status='published'
 where not exists (
   select 1 from public.academy_lab_tasks x where x.lab_id=l.id and x.title=s.title
 );
+
+
+-- Make SQL support visible in the catalogue cards for every module lab.
+update public.academy_labs
+set language = language || ' · SQL (SQLite)', updated_at = now()
+where status = 'published' and language not like '%SQL%';
