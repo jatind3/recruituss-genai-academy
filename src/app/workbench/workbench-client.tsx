@@ -14,15 +14,15 @@ def solve(nums):
 
 print(solve([1, 2, 3]))
 `,
-  sql: `-- GenAI SQL practice — estimate token spend by model
+  sql: `-- SalesDB practice — revenue by product category
 SELECT
-    model_name,
-    COUNT(*) AS request_count,
-    SUM(prompt_tokens + completion_tokens) AS total_tokens,
-    ROUND(AVG(latency_ms), 1) AS average_latency_ms
-FROM llm_requests
-GROUP BY model_name
-ORDER BY estimated_cost_usd DESC;
+    p.Category,
+    COUNT(o.OrderID) AS OrderCount,
+    SUM(o.Sales) AS TotalSales
+FROM Orders o
+JOIN Products p ON p.ProductID = o.ProductID
+GROUP BY p.Category
+ORDER BY TotalSales DESC;
 `,
   pyspark: `# PySpark practice (authoring mode)
 from pyspark.sql import functions as F
@@ -151,6 +151,82 @@ INSERT INTO agent_runs VALUES ('AG-1','support_supervisor',3,'completed',4200),(
 
 CREATE TABLE security_events (event_id INTEGER, user_id TEXT, event_type TEXT, resource_id TEXT, allowed INTEGER, created_at TEXT);
 INSERT INTO security_events VALUES (1,'U-1','document_read','DOC-1',1,'2026-11-22 10:00'),(2,'U-1','document_read','DOC-2',0,'2026-11-22 10:01'),(3,'U-2','document_read','DOC-4',0,'2026-11-22 10:02');
+ 
+-- SalesDB practice schema based on the supplied ER diagram
+CREATE TABLE Products (
+  ProductID INTEGER PRIMARY KEY,
+  Product TEXT NOT NULL,
+  Category TEXT NOT NULL,
+  Price REAL NOT NULL
+);
+INSERT INTO Products VALUES
+ (1,'Laptop','Electronics',1200),(2,'Phone','Electronics',800),(3,'Desk','Furniture',350),
+ (4,'Chair','Furniture',180),(5,'Headphones','Accessories',120),(6,'Monitor','Electronics',420),
+ (7,'Keyboard','Accessories',75),(8,'Bookshelf','Furniture',260);
+
+CREATE TABLE Customers (
+  CustomerID INTEGER PRIMARY KEY,
+  FirstName TEXT NOT NULL,
+  LastName TEXT NOT NULL,
+  Country TEXT,
+  Score INTEGER
+);
+INSERT INTO Customers VALUES
+ (1,'Ava','Sharma','India',92),(2,'Noah','Patel','India',78),(3,'Mia','Rossi','Italy',88),
+ (4,'Liam','Smith','USA',65),(5,'Zoe','Chen','Singapore',95),(6,'Ethan','Brown','USA',72),
+ (7,'Isha','Khan','India',NULL),(8,'Leo','Martin','France',84);
+
+CREATE TABLE Employees (
+  EmployeeID INTEGER PRIMARY KEY,
+  FirstName TEXT NOT NULL,
+  LastName TEXT NOT NULL,
+  Department TEXT NOT NULL,
+  BirthDate TEXT,
+  Gender TEXT,
+  Salary REAL,
+  ManagerID INTEGER,
+  FOREIGN KEY (ManagerID) REFERENCES Employees(EmployeeID)
+);
+INSERT INTO Employees VALUES
+ (1,'Olivia','Reed','Sales','1984-04-12','F',125000,NULL),
+ (2,'James','Wilson','Sales','1990-07-22','M',82000,1),
+ (3,'Sophia','Garcia','Sales','1993-02-08','F',79000,1),
+ (4,'Benjamin','Lee','Operations','1987-11-03','M',94000,NULL),
+ (5,'Amelia','Davis','Operations','1994-06-19','F',72000,4),
+ (6,'Lucas','Miller','Technology','1988-09-14','M',118000,NULL),
+ (7,'Isabella','Taylor','Technology','1992-12-01','F',99000,6);
+
+CREATE TABLE Orders (
+  OrderID INTEGER PRIMARY KEY,
+  ProductID INTEGER NOT NULL,
+  CustomerID INTEGER NOT NULL,
+  SalesPersonID INTEGER NOT NULL,
+  OrderDate TEXT NOT NULL,
+  ShipDate TEXT,
+  OrderStatus TEXT NOT NULL,
+  ShipAddress TEXT,
+  BillAddress TEXT,
+  Quantity INTEGER NOT NULL,
+  Sales REAL NOT NULL,
+  CreationTime TEXT,
+  FOREIGN KEY (ProductID) REFERENCES Products(ProductID),
+  FOREIGN KEY (CustomerID) REFERENCES Customers(CustomerID),
+  FOREIGN KEY (SalesPersonID) REFERENCES Employees(EmployeeID)
+);
+INSERT INTO Orders VALUES
+ (1001,1,1,2,'2026-01-05','2026-01-08','Shipped','Bengaluru','Bengaluru',1,1200,'2026-01-05 09:00'),
+ (1002,2,2,3,'2026-01-12','2026-01-14','Shipped','Mumbai','Mumbai',2,1600,'2026-01-12 10:30'),
+ (1003,3,3,2,'2026-02-02','2026-02-07','Shipped','Milan','Milan',1,350,'2026-02-02 11:10'),
+ (1004,4,4,3,'2026-02-16',NULL,'Processing','New York','New York',3,540,'2026-02-16 14:00'),
+ (1005,5,5,2,'2026-03-03','2026-03-04','Shipped','Singapore','Singapore',2,240,'2026-03-03 08:45'),
+ (1006,6,6,3,'2026-03-21','2026-03-24','Shipped','Chicago','Chicago',2,840,'2026-03-21 13:20'),
+ (1007,7,1,2,'2026-04-02',NULL,'Processing','Bengaluru','Bengaluru',4,300,'2026-04-02 16:40'),
+ (1008,8,7,3,'2026-04-18','2026-04-22','Shipped','Delhi','Delhi',1,260,'2026-04-18 09:15'),
+ (1009,1,8,2,'2026-05-09','2026-05-12','Shipped','Paris','Paris',1,1200,'2026-05-09 12:05'),
+ (1010,2,5,3,'2026-05-25',NULL,'Cancelled','Singapore','Singapore',1,800,'2026-05-25 15:00'),
+ (1011,3,2,2,'2026-06-04','2026-06-09','Shipped','Pune','Pune',2,700,'2026-06-04 10:00'),
+ (1012,6,3,3,'2026-06-19','2026-06-21','Shipped','Rome','Rome',1,420,'2026-06-19 17:30');
+
 `;
 
 declare global {
