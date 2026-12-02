@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ArrowLeft, Building2, CheckCircle2, ChevronRight, CircleDot, Clock3, Code2, GitPullRequest, ListTodo, Loader2, RefreshCw, ShieldCheck, MessageSquare, FileText } from "lucide-react";
-import { loadSimulationWorkspace, moveSimulationTicket, loadTicketActivity, addTicketActivity, type TicketActivity, type SimulationTicket, type SimulationWorkspace } from "../workspace-actions";
+import { loadSimulationWorkspace, moveSimulationTicket, loadTicketActivity, addTicketActivity, runTicketCodeReview, recordTicketQaResult, type TicketActivity, type SimulationTicket, type SimulationWorkspace } from "../workspace-actions";
 
 const columns: { key: SimulationTicket["status"]; label: string; icon: typeof CircleDot }[] = [
   { key: "backlog", label: "Backlog", icon: ListTodo },
@@ -34,6 +34,7 @@ export default function NexoraWorkspacePage() {
   const [activityCode, setActivityCode] = useState("");
   const [language, setLanguage] = useState("sql");
   const [savingActivity, setSavingActivity] = useState(false);
+  const [qaChecks, setQaChecks] = useState([false, false, false, false]);
 
   async function refresh() {
     setLoading(true);
@@ -58,6 +59,25 @@ export default function NexoraWorkspacePage() {
     setMoving(true);
     setError("");
     try {
+      if (ticket.status === "code_review") {
+        const review = await runTicketCodeReview(ticket.id);
+        setActivities(await loadTicketActivity(ticket.id));
+        if (!review.approved) {
+          setError("Code review requested changes. Read reviewer feedback in Work history, update your submission, and try again.");
+          return;
+        }
+        const refreshed = await loadSimulationWorkspace();
+        setTicket(refreshed.ticket);
+        return;
+      }
+      if (ticket.status === "qa") {
+        if (!qaChecks.every(Boolean)) throw new Error("Complete all four QA checks before closing the ticket.");
+        await recordTicketQaResult(ticket.id, qaChecks);
+        const updated = await moveSimulationTicket(ticket.id, "done");
+        setTicket(updated);
+        setActivities(await loadTicketActivity(ticket.id));
+        return;
+      }
       const updated = await moveSimulationTicket(ticket.id, nextAction[ticket.status]!.status);
       setTicket(updated);
     } catch (e) {
@@ -156,18 +176,36 @@ export default function NexoraWorkspacePage() {
           </div>
         </section>
 
+        {ticket.status === "qa" && <section className="glass mt-6 rounded-[26px] p-5 md:p-7">
+          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-violet-300"><ShieldCheck size={14}/> Quality assurance gate</div>
+          <h2 className="mt-3 text-lg font-semibold">Validate the shipment recovery</h2>
+          <p className="mt-1 text-xs leading-5 text-[#627692]">Learner-recorded QA checklist. No external pipeline or production data is executed.</p>
+          <div className="mt-5 grid gap-3 md:grid-cols-2">
+            {[
+              "Source schema change and delivery_zone are accounted for",
+              "Schema evolution remains backward-compatible",
+              "Recovery is idempotent and prevents duplicate shipment events",
+              "Row counts and duplicate records are validated"
+            ].map((label,index)=><label key={label} className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[.025] p-4 text-xs leading-5 text-[#526783]">
+              <input type="checkbox" checked={qaChecks[index]} onChange={e=>setQaChecks(current=>current.map((value,i)=>i===index?e.target.checked:value))} className="mt-1 h-4 w-4 accent-teal-500"/>
+              <span>{label}</span>
+            </label>)}
+          </div>
+          <p className="mt-4 text-[10px] text-[#627692]">{qaChecks.filter(Boolean).length} of 4 checks verified. All checks are required to close the ticket.</p>
+        </section>}
+
         <section className="glass mt-6 rounded-[26px] p-5 md:p-7">
           <div className="mb-5 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-violet-300"><MessageSquare size={14}/> Ticket activity &amp; evidence</div>
           <div className="grid gap-6 xl:grid-cols-2">
-            <form onSubmit={saveActivity} className="space-y-4">
+            <form onSubmit={saveActivity} className="nexora-activity-form space-y-4">
               <div><h2 className="text-lg font-semibold">Add to your work log</h2><p className="mt-1 text-[11px] leading-5 text-[#958ba5]">Record your diagnosis, discuss the ticket, or attach a SQL/Python solution. Submissions are saved to your account.</p></div>
-              <div className="flex flex-wrap gap-2">
+              <div className="nexora-activity-tabs flex flex-wrap gap-2">
                 {([["investigation_note","Investigation note"],["comment","Comment"],["code_submission","Code submission"]] as const).map(([value,label]) => <button key={value} type="button" onClick={() => setActivityType(value)} className={"rounded-lg border px-3 py-2 text-[10px] "+(activityType===value?"border-violet-300/40 bg-violet-500/15 text-violet-100":"border-white/10 text-[#a99fbb]")}>{label}</button>)}
               </div>
-              <textarea value={activityBody} onChange={e=>setActivityBody(e.target.value)} rows={4} placeholder={activityType==="comment"?"Write a ticket comment…":"Describe what you investigated, what you found, and why…"} className="w-full rounded-xl border border-white/10 bg-black/20 p-3 text-xs leading-5 text-white outline-none focus:border-violet-400/50" />
+              <textarea value={activityBody} onChange={e=>setActivityBody(e.target.value)} rows={4} placeholder={activityType==="comment"?"Write a ticket comment…":"Describe what you investigated, what you found, and why…"} className="nexora-note-input w-full rounded-xl border border-white/10 p-3 text-xs leading-5 outline-none focus:border-violet-400/50" />
               {activityType==="code_submission" && <>
                 <div className="flex items-center justify-between gap-3"><label className="text-[10px] text-[#a99fbb]">Language</label><select value={language} onChange={e=>setLanguage(e.target.value)} className="rounded-lg border border-white/10 bg-[#171323] px-3 py-2 text-xs text-white"><option value="sql">SQL</option><option value="python">Python</option></select></div>
-                <textarea value={activityCode} onChange={e=>setActivityCode(e.target.value)} rows={10} placeholder={language==="sql"?"-- Add your SQL solution here":"# Add your Python solution here"} spellCheck={false} className="w-full rounded-xl border border-white/10 bg-[#100d18] p-3 font-mono text-[11px] leading-5 text-cyan-100 outline-none focus:border-violet-400/50" />
+                <textarea value={activityCode} onChange={e=>setActivityCode(e.target.value)} rows={10} placeholder={language==="sql"?"-- Add your SQL solution here":"# Add your Python solution here"} spellCheck={false} className="nexora-code-input w-full rounded-xl border border-white/10 p-3 font-mono text-[11px] leading-5 outline-none focus:border-violet-400/50" />
               </>}
               <button disabled={savingActivity || (!activityBody.trim() && !activityCode.trim())} className="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-4 py-3 text-[11px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"><FileText size={14}/>{savingActivity?"Saving…":"Save to ticket"}</button>
             </form>
