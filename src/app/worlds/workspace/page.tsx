@@ -35,6 +35,7 @@ export default function NexoraWorkspacePage() {
   const [language, setLanguage] = useState("sql");
   const [savingActivity, setSavingActivity] = useState(false);
   const [qaChecks, setQaChecks] = useState([false, false, false, false]);
+  const [assessment, setAssessment] = useState<{ id: string; status: string; feedback: string | null; score: number | null; max_score: number | null } | null>(null);
 
   async function refresh() {
     setLoading(true);
@@ -44,6 +45,7 @@ export default function NexoraWorkspacePage() {
       setAuthenticated(result.authenticated);
       setWorkspace(result.workspace);
       setTicket(result.ticket);
+      setAssessment(result.assessment);
       if (result.authenticated && result.ticket) setActivities(await loadTicketActivity(result.ticket.id));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load the company workspace.");
@@ -76,6 +78,8 @@ export default function NexoraWorkspacePage() {
         const updated = await moveSimulationTicket(ticket.id, "done");
         setTicket(updated);
         setActivities(await loadTicketActivity(ticket.id));
+        const refreshed = await loadSimulationWorkspace();
+        setAssessment(refreshed.assessment);
         return;
       }
       const updated = await moveSimulationTicket(ticket.id, nextAction[ticket.status]!.status);
@@ -175,6 +179,16 @@ export default function NexoraWorkspacePage() {
             </aside>
           </div>
         </section>
+
+        {ticket.status === "done" && <section className="glass mt-6 rounded-[26px] border border-emerald-200 p-5 md:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-emerald-700"><CheckCircle2 size={14}/> Work submitted to Learning Worlds</div><h2 className="mt-2 text-lg font-semibold">Job Simulator assessment</h2><p className="mt-1 text-xs leading-5 text-[#627692]">Your ticket evidence has been packaged as a Job Simulator assessment submission.</p></div>
+            <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] font-semibold text-amber-800">{assessment?.status === "graded" ? "Graded" : "Awaiting academy review"}</span>
+          </div>
+          {assessment?.status === "graded" && assessment.score !== null && assessment.max_score !== null && <p className="mt-4 text-sm font-semibold text-emerald-700">Assessment score: {assessment.score} / {assessment.max_score}</p>}
+          {assessment?.feedback && <p className="mt-3 rounded-xl bg-slate-50 p-4 text-xs leading-5 text-slate-600">{assessment.feedback}</p>}
+          <p className="mt-3 text-[10px] text-[#627692]">Skill Passport credit is granted only after an authorized academy assessment. Simulated review and QA do not automatically award mastery.</p>
+        </section>}
 
         {ticket.status === "qa" && <section className="glass mt-6 rounded-[26px] p-5 md:p-7">
           <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-violet-300"><ShieldCheck size={14}/> Quality assurance gate</div>
