@@ -126,3 +126,52 @@ export async function moveSimulationTicket(ticketId: string, nextStatus: Simulat
   revalidatePath("/worlds");
   return updated as SimulationTicket;
 }
+
+
+export type TicketActivity = {
+  id: string;
+  activity_type: "comment" | "investigation_note" | "code_submission" | "code_review" | "qa_result";
+  body: string;
+  language: string | null;
+  code: string | null;
+  created_at: string;
+};
+
+export async function loadTicketActivity(ticketId: string): Promise<TicketActivity[]> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Sign in to view ticket activity.");
+  const { data, error } = await supabase.from("simulation_ticket_activity")
+    .select("id,activity_type,body,language,code,created_at")
+    .eq("ticket_id", ticketId).order("created_at", { ascending: false });
+  if (error) throw new Error("Could not load ticket activity: " + error.message);
+  return (data ?? []) as TicketActivity[];
+}
+
+export async function addTicketActivity(input: {
+  ticketId: string;
+  activityType: TicketActivity["activity_type"];
+  body: string;
+  language?: string;
+  code?: string;
+}) {
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) throw new Error("Sign in to submit ticket evidence.");
+  const body = input.body.trim();
+  const code = (input.code ?? "").trim();
+  if (!input.ticketId || (!body && !code)) throw new Error("Add a note or code before saving.");
+  if (body.length > 12000 || code.length > 30000) throw new Error("Your submission is too large.");
+  const allowed = ["comment", "investigation_note", "code_submission"].includes(input.activityType);
+  if (!allowed) throw new Error("Invalid activity type.");
+  const { data: ticket, error: ticketError } = await supabase.from("simulation_tickets")
+    .select("id,workspace_id").eq("id", input.ticketId).single();
+  if (ticketError || !ticket) throw new Error("Ticket not found in your workspace.");
+  const { error } = await supabase.from("simulation_ticket_activity").insert({
+    ticket_id: ticket.id, workspace_id: ticket.workspace_id, user_id: user.id,
+    activity_type: input.activityType, body, language: input.language ?? null, code: code || null
+  });
+  if (error) throw new Error("Could not save ticket evidence: " + error.message);
+  revalidatePath("/worlds/workspace");
+  return { success: true };
+}
