@@ -111,6 +111,34 @@ This document is the working execution plan for making RecruitUSS commercially l
 - No dedicated public pricing, checkout, public program catalogue, FAQ, or public marketing routes were present in the inspected root route inventory. The root dashboard authenticates users and is not yet a public sales homepage.
 - Payment processing, paid entitlement fulfilment and refund workflows were not found in the inspected route inventory; these require a dedicated code/database audit before implementation.
 
+### Live Supabase inventory — read-only verification on 2026-12-02
+
+Project `vlohypevcxmpzfcxvpll` is `ACTIVE_HEALTHY` in `ap-south-1`. Direct SQL counts returned:
+
+| Entity | Live rows | Publication/review state |
+|---|---:|---|
+| modules | 14 | 14 have published=true |
+| module_lessons | 51 | Mixed; lesson-level publication needs separate audit |
+| curriculum_units | 51 | Parent/child publication consistency needs verification |
+| curriculum_subtopics | 160 | 10 published; 150 draft |
+| question_bank | 550 | All 550 draft |
+| technology_tracks | 8 | Track mapping/content quality needs audit |
+| projects | 5 | All 5 have published=true |
+| academy_labs | 14 | All 14 published |
+| academy_lab_tasks | 86 | Task-level review and runnable test quality need audit |
+| academy_lab_attempts | 0 | No persisted academy-lab attempts observed |
+| learning_world_attempts | 12 | Existing attempts; grade/review integrity needs audit |
+| simulation_workspaces | 1 | Simulation data exists |
+| simulation_tickets | 1 | Simulation data exists |
+
+Important distinction: the 14 modules and five projects being marked published does not establish that their full learning content, assessments, labs and outcomes are ready for paid learners. Only 10 of 160 curriculum subtopics are currently published, and all 550 question-bank records are draft.
+
+### Migration drift requiring review
+- The live database migration history currently ends with `20261202044724` (`202612020002_fix_ticket_activity_workspace_policy`).
+- The working branch contains additional migration files `202612020003_nexora_incident_room.sql` and `202612020004_nexora_performance_reviews.sql` which are not present in the live migration history.
+- Do not run these automatically. First inspect dependent application routes, constraints, RLS and migration idempotency; then decide whether they belong in a controlled preview migration.
+- The live schema includes simulation tables for ticket activity, incident activity and performance reviews, so compare the exact live schema with the two unapplied files before taking any action.
+
 ### Existing capabilities and known gaps
 - The repository includes substantial learning, lab, project, passport, admin and Learning Worlds foundations.
 - Existing documentation records a 14-module, eight-track, four-career-pathway and five-project target. Catalogue records must not be mistaken for fully authored, reviewed, published content.
