@@ -260,3 +260,24 @@ This audit did not change broad table grants, private-schema usage, other functi
 - Removed public SELECT access to the legacy table and restricted it to authenticated admins using migration `202612020005_lock_legacy_quiz_answer_table.sql`.
 - Live migration `20261202154951` is recorded. Catalog verification confirms anon SELECT is false and the only remaining RLS policy is admin-only.
 - No quiz data was modified. The broader grant/RLS cleanup remains pending.
+
+
+### M1 admin Edge Function review — read-only, 2026-12-02
+
+Active function: `academy-team-admin`, version 1, JWT verification enabled.
+
+**Positive controls**
+- Validates the bearer token by calling `auth.getUser(token)`.
+- Checks the caller's `profiles.role` equals `admin` before creating the service-role client or performing admin actions.
+- Prevents an administrator from suspending their own account.
+- Prevents suspension of another profile whose role is admin.
+- Uses `Cache-Control: no-store` on JSON responses.
+- Service-role key is read from server-managed function environment and is not present in the inspected source file.
+
+**Issues to address before commercial use**
+1. CORS allows every origin (`Access-Control-Allow-Origin: *`). Authentication is still required, so this is not by itself an authorization bypass, but it is broader than necessary for an admin-only endpoint. Restrict to explicit approved academy origins and validate OPTIONS requests.
+2. Invitation redirect URL is constructed from the caller-supplied `Origin` header, with a fallback to `https://recruituss-genai-academy.vercel.app`. Use a server-side allowlist of verified preview/production origins instead of trusting arbitrary Origin input. Verify Supabase Auth redirect allowlist as well.
+3. Member listing fetches only page 1 with `perPage: 200`; beyond 200 accounts, the admin console silently omits users. Implement pagination or a documented hard limit with visible UI feedback.
+4. The function is version 1 and no live admin-vs-learner E2E tests were performed in this audit.
+
+No Edge Function code was changed or redeployed during this review. The above are implementation tasks, not proof of an exploitable privilege escalation.
