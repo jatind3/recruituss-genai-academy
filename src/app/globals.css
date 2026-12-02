@@ -215,3 +215,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .zone-nexora .nexora-studio p{color:#526d83!important}
 .zone-nexora footer,.zone-nexora .border-t{border-color:#dce5f0}
 @media(max-width:640px){.zone-nexora .glass{padding:16px}}
+
+
+/* Nexora contrast hardening — override legacy low-contrast utility colors */
+.zone-nexora [class*="text-[#"]{color:#526783!important}
+.zone-nexora p,.zone-nexora li,.zone-nexora small{color:#526783!important}
+.zone-nexora .text-violet-300,.zone-nexora .text-violet-200{color:#3d56bd!important}
+.zone-nexora .text-emerald-200{color:#08775e!important}
+.zone-nexora .text-amber-100,.zone-nexora .text-amber-200{color:#87530a!important}
+.zone-nexora .text-cyan-100,.zone-nexora .text-cyan-200{color:#087b83!important}
+.zone-nexora .text-rose-200{color:#a52b38!important}
+.zone-nexora .bg-amber-300\/\[.06\],.zone-nexora .bg-amber-400\/10{background:#fff4df!important;border-color:#f0d9aa!important;color:#80500b!important}
+.zone-nexora .bg-emerald-300\/\[.06\]{background:#eaf8f2!important;border-color:#c8e9dc!important;color:#08775e!important}
+.zone-nexora .bg-violet-500\/\[.07\]{background:#eef1ff!important;color:#344b9e!important}
+.zone-nexora .nexora-ticket .text-\[\#b6acc6\],.zone-nexora .nexora-ticket .text-\[\#c9bfd7\]{color:#526783!important}
+.zone-nexora .nexora-side-card p{color:#526783!important}
+.zone-nexora .nexora-studio p{color:#42677a!important}
+.zone-nexora button{color:#fff!important}
+.zone-nexora button:disabled{opacity:.58!important}
+.zone-nexora .nexora-ticket .text-violet-300{color:#3d56bd!important}
