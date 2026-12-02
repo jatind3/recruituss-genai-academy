@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .zone-incident textarea{resize:vertical}
 .zone-incident table th,.zone-incident table td{white-space:nowrap}
 .zone-incident .shadow-sm{box-shadow:0 5px 18px rgba(25,55,100,.055)!important}
-@media(max-width:640px){.zone-incident .grid-cols-\\[58px_92px_minmax\\(0\\,1fr\\)\\]{grid-template-columns:52px 72px minmax(0,1fr)}}
+@media(max-width:640px){.zone-incident [class~="grid-cols-[58px_92px_minmax(0,1fr)]"]{grid-template-columns:52px 72px minmax(0,1fr)}}
 
 
 /* Nexora career progression and Work Passport */
