@@ -116,6 +116,20 @@ export async function moveSimulationTicket(ticketId: string, nextStatus: Simulat
     throw new Error("That status transition is not allowed. Move through the workflow in order.");
   }
 
+  if (nextStatus === "code_review") {
+    const { data: evidence } = await supabase.from("simulation_ticket_activity").select("activity_type").eq("ticket_id", ticketId);
+    const kinds = new Set((evidence ?? []).map((item) => item.activity_type));
+    if (!kinds.has("investigation_note") || !kinds.has("code_submission")) throw new Error("Before code review, save an investigation note and a SQL/Python code submission.");
+  }
+  if (nextStatus === "qa") {
+    const { data: reviews } = await supabase.from("simulation_ticket_activity").select("body").eq("ticket_id", ticketId).eq("activity_type", "code_review").order("created_at", { ascending: false }).limit(1);
+    if (!reviews?.[0]?.body.includes("REVIEW APPROVED")) throw new Error("Complete and pass the simulated code review before moving to QA.");
+  }
+  if (nextStatus === "done") {
+    const { data: qa } = await supabase.from("simulation_ticket_activity").select("body").eq("ticket_id", ticketId).eq("activity_type", "qa_result").order("created_at", { ascending: false }).limit(1);
+    if (!qa?.[0]?.body.includes("QA PASSED")) throw new Error("Complete all QA checks and record a passing result before closing this ticket.");
+  }
+
   const { data: updated, error: updateError } = await supabase.from("simulation_tickets")
     .update({ status: nextStatus, updated_at: new Date().toISOString() })
     .eq("id", ticketId)
@@ -174,4 +188,75 @@ export async function addTicketActivity(input: {
   if (error) throw new Error("Could not save ticket evidence: " + error.message);
   revalidatePath("/worlds/workspace");
   return { success: true };
+}
+
+
+export async function runTicketCodeReview(ticketId: string) {
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) throw new Error("Sign in to run the code review.");
+  const { data: ticket, error } = await supabase.from("simulation_tickets").select("id,workspace_id,status").eq("id", ticketId).single();
+  if (error || !ticket || ticket.status !== "code_review") throw new Error("This ticket is not in Code Review.");
+  const { data: items, error: evidenceError } = await supabase.from("simulation_ticket_activity")
+    .select("activity_type,body,code,language").eq("ticket_id", ticketId)
+    .in("activity_type", ["investigation_note", "code_submission"]).order("created_at", { ascending: false });
+  if (evidenceError) throw new Error("Could not inspect submitted evidence.");
+  const note = items?.find((item) => item.activity_type === "investigation_note");
+  const submission = items?.find((item) => item.activity_type === "code_submission");
+  if (!note || !submission?.code) throw new Error("Add an investigation note and code submission before review.");
+  const code = submission.code.trim();
+  const checks = [
+    { label: "Submission is present and readable", passed: code.length >= 20 },
+    { label: "Implementation is not an empty or placeholder snippet", passed: !/TODO|your code here|implement me|hello world/i.test(code) },
+    { label: "Investigation rationale is documented", passed: note.body.trim().length >= 40 },
+  ];
+  const passed = checks.filter((item) => item.passed).length;
+  const approved = passed === checks.length;
+  const feedback = [
+    approved ? "REVIEW APPROVED" : "CHANGES REQUESTED",
+    "Simulated reviewer assessment (static checks only; code was not executed).",
+    ...checks.map((item) => (item.passed ? "PASS" : "ACTION") + " · " + item.label),
+    approved
+      ? "Reviewer note: Evidence is complete enough to proceed to QA. Verify schema compatibility, idempotency and duplicate handling in the QA checklist."
+      : "Reviewer note: Improve the investigation rationale and/or replace placeholder code, then submit an updated version for another review."
+  ].join("\n");
+  const { error: insertError } = await supabase.from("simulation_ticket_activity").insert({
+    ticket_id: ticket.id, workspace_id: ticket.workspace_id, user_id: user.id,
+    activity_type: "code_review", body: feedback
+  });
+  if (insertError) throw new Error("Could not save code review feedback: " + insertError.message);
+  if (approved) {
+    const { error: updateError } = await supabase.from("simulation_tickets").update({ status: "qa", updated_at: new Date().toISOString() }).eq("id", ticketId);
+    if (updateError) throw new Error("Review saved, but ticket status could not be advanced.");
+  }
+  revalidatePath("/worlds/workspace");
+  return { approved, feedback };
+}
+
+export async function recordTicketQaResult(ticketId: string, checks: boolean[]) {
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) throw new Error("Sign in to record QA results.");
+  if (checks.length !== 4) throw new Error("All four QA checks are required.");
+  const { data: ticket, error } = await supabase.from("simulation_tickets").select("id,workspace_id,status").eq("id", ticketId).single();
+  if (error || !ticket || ticket.status !== "qa") throw new Error("This ticket is not in QA.");
+  const labels = [
+    "Source schema change and delivery_zone are accounted for",
+    "Schema evolution remains backward-compatible",
+    "Recovery is idempotent and prevents duplicate shipment events",
+    "Row counts and duplicate records are validated"
+  ];
+  const passed = checks.every(Boolean);
+  const body = [
+    passed ? "QA PASSED" : "QA FAILED",
+    "Learner-recorded QA checklist (training simulation; no external pipeline was executed).",
+    ...labels.map((label, index) => (checks[index] ? "PASS" : "NOT VERIFIED") + " · " + label)
+  ].join("\n");
+  const { error: insertError } = await supabase.from("simulation_ticket_activity").insert({
+    ticket_id: ticket.id, workspace_id: ticket.workspace_id, user_id: user.id,
+    activity_type: "qa_result", body
+  });
+  if (insertError) throw new Error("Could not save QA result: " + insertError.message);
+  revalidatePath("/worlds/workspace");
+  return { passed, body };
 }
