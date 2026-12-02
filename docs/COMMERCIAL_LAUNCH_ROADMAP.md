@@ -281,3 +281,13 @@ Active function: `academy-team-admin`, version 1, JWT verification enabled.
 4. The function is version 1 and no live admin-vs-learner E2E tests were performed in this audit.
 
 No Edge Function code was changed or redeployed during this review. The above are implementation tasks, not proof of an exploitable privilege escalation.
+
+
+### M1 remediation log — admin Edge Function CORS and invite redirect hardening
+
+- Updated `supabase/functions/academy-team-admin/index.ts` on the feature branch in commit `2e751666efd0d457b8aa513935e1042ce9961032`.
+- Replaced wildcard CORS with an explicit origin allowlist from server-side `ACADEMY_ALLOWED_ORIGINS`; the safe fallback is the canonical Vercel project domain `https://recruituss-genai-academy.vercel.app`.
+- Requests with a browser Origin not in the allowlist are rejected. Responses vary on Origin.
+- Invitation redirect now uses server-side `ACADEMY_SITE_URL`, validates HTTPS and requires its origin to be in the allowed-origin set. It no longer trusts a caller-supplied Origin for redirect construction.
+- The function has **not** been redeployed. Before redeployment, configure `ACADEMY_ALLOWED_ORIGINS` with the verified production/custom domain(s) and `ACADEMY_SITE_URL` with the canonical public site URL. Without that configuration, non-default domains/previews will be rejected by design.
+- Member listing pagination beyond the first 200 users remains open. Real learner/admin JWT integration tests remain open.
