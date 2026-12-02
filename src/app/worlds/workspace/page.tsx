@@ -23,6 +23,7 @@ const nextAction: Partial<Record<SimulationTicket["status"], { status: Simulatio
 
 export default function NexoraWorkspacePage() {
   const [workspace, setWorkspace] = useState<SimulationWorkspace | null>(null);
+  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [ticket, setTicket] = useState<SimulationTicket | null>(null);
   const [loading, setLoading] = useState(true);
   const [moving, setMoving] = useState(false);
@@ -39,9 +40,10 @@ export default function NexoraWorkspacePage() {
     setError("");
     try {
       const result = await loadSimulationWorkspace();
+      setAuthenticated(result.authenticated);
       setWorkspace(result.workspace);
       setTicket(result.ticket);
-      setActivities(await loadTicketActivity(result.ticket.id));
+      if (result.authenticated && result.ticket) setActivities(await loadTicketActivity(result.ticket.id));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load the company workspace.");
     } finally {
@@ -95,6 +97,16 @@ export default function NexoraWorkspacePage() {
 
       {loading && <div className="glass flex items-center gap-3 rounded-2xl p-8 text-sm text-[#b6acc6]"><Loader2 className="animate-spin" size={18}/> Preparing your company workspace…</div>}
       {!loading && error && <div className="glass rounded-2xl p-6"><p className="text-sm text-rose-200">{error}</p><button onClick={() => void refresh()} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-violet-500 px-4 py-2 text-xs font-semibold"><RefreshCw size={13}/> Try again</button></div>}
+
+      {!loading && authenticated === false && <section className="glass rounded-2xl p-7 md:p-9">
+        <div className="grid h-12 w-12 place-items-center rounded-xl border border-violet-300/20 bg-violet-500/10 text-violet-200"><ShieldCheck size={22}/></div>
+        <h2 className="mt-5 text-xl font-semibold">Sign in to enter Nexora</h2>
+        <p className="mt-2 max-w-xl text-sm leading-6 text-[#a99fbb]">Your company workspace, assigned tickets and engineering evidence are private to your learner account. Sign in or create your RecruitUSS account to continue.</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a href="/login?next=%2Fworlds%2Fworkspace" className="rounded-xl bg-violet-500 px-5 py-3 text-xs font-semibold text-white">Sign in</a>
+          <a href="/login?next=%2Fworlds%2Fworkspace" className="rounded-xl border border-white/10 px-5 py-3 text-xs font-semibold text-[#c9bfd7]">Create account</a>
+        </div>
+      </section>}
 
       {!loading && workspace && ticket && <>
         <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
