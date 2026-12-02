@@ -1,0 +1,135 @@
+# RecruitUSS Commercial Launch Roadmap
+
+**Owner:** RecruitUSS  
+**Working branch:** `feature/recruituss-motion-system`  
+**Roadmap status:** Active  
+**Last verified:** 2026-12-02
+
+This document is the working execution plan for making RecruitUSS commercially launchable. Work proceeds in order, one milestone at a time. A milestone is not complete until its acceptance checks have evidence.
+
+## Operating rules
+
+1. Do not skip milestones or start unrelated polish while a launch blocker remains.
+2. Do not describe planned, partial, or untested capabilities as complete.
+3. Preserve existing learner data and curriculum; prefer additive, reversible changes.
+4. Do not make destructive production changes, promote production, or activate paid services without owner approval.
+5. Keep private answer keys, learner data, credentials, and privileged operations server-side.
+6. Every implementation milestone requires typecheck/build, relevant functional tests, and an honest status report.
+7. The public website must make a clear distinction between currently available and forthcoming learning content.
+
+## Commercial launch milestones
+
+### M1 — Product and technical audit
+- Confirm the canonical application, branch strategy, Vercel project configuration and production state.
+- Inventory public, learner, admin and API routes.
+- Map existing features to the Master Product Blueprint.
+- Review database migrations, RLS, Edge Functions, authentication, secrets handling and deployment configuration.
+- Verify build/typecheck and test coverage.
+- Produce a prioritised, evidence-backed gap register and release plan.
+
+**Exit criteria:** canonical release branch and application root are documented; route and feature inventories exist; critical security/deployment risks are recorded; no production changes were made without approval.
+
+### M2 — Public sales website
+- Public landing page and product positioning.
+- Programs, curriculum, learning outcomes, projects and delivery model.
+- Pricing, FAQ, contact and trust/credibility sections.
+- Public sample lesson and sample lab experience.
+- Clear sign-up, enrolment-interest and contact calls to action.
+- SEO metadata, analytics consent/privacy and responsive accessibility.
+- Keep learner dashboard and admin workspace protected.
+
+**Exit criteria:** anonymous visitors can understand the offer, inspect a real sample, compare plans and submit an enquiry without an account.
+
+### M3 — Complete the first sellable learning pathway
+- Select and finish one coherent pathway before claiming all 14 modules are complete.
+- Detailed beginner-to-advanced explanations, worked examples, diagrams, realistic scenarios and exercises.
+- Approved question banks, lab specifications, rubrics and project linkage.
+- Content review and publication workflow.
+- Resolve source-document assessment conflicts before enabling high-stakes grading.
+
+**Exit criteria:** a pilot learner can complete the pathway end-to-end using reviewed content and documented outcomes.
+
+### M4 — Labs, assessments and learner evidence
+- SQL/Python execution and language capability labels that accurately describe each runtime.
+- Deterministic tests and hidden-test handling where supported.
+- Server-authoritative attempt records, scoring, feedback and answer protection.
+- Persistent progress, skill evidence and instructor review.
+- Sandboxing, quotas and abuse controls for executable code.
+
+**Exit criteria:** tests prove correct/incorrect submissions, persistent attempts, protected solutions and reliable learner progress.
+
+### M5 — Payments and academy operations
+- Approved payment provider and merchant configuration.
+- Plans, checkout, payment verification/webhooks, refunds and receipts.
+- Idempotent payment-to-enrolment workflow.
+- Cohorts, instructors, learner management and operational reporting.
+- Transactional email and support workflow.
+
+**Exit criteria:** test transactions can be reconciled and grant/revoke the correct learner entitlement; no live payment activation without owner approval.
+
+### M6 — Security, QA and production readiness
+- RLS and role-boundary tests.
+- Authentication, recovery and invitation tests.
+- Payment/webhook security tests.
+- Browser, mobile, accessibility and performance tests.
+- Backup/restore and incident/rollback procedures.
+- Production environment and domain checks.
+
+**Exit criteria:** release checklist passes with recorded evidence and owner approval.
+
+### M7 — Launch and growth
+- Pilot cohort and onboarding.
+- Learner feedback, completion and outcome measurement.
+- Case studies and verified testimonials with consent.
+- Conversion analytics and controlled landing-page improvements.
+- Expand remaining pathways and enterprise offering based on evidence.
+
+**Exit criteria:** first cohort is delivered with measurable learner outcomes and an operational feedback loop.
+
+## Verified initial audit snapshot — 2026-12-02
+
+### Repository and release state
+- Repository: `jatind3/recruituss-genai-academy`.
+- Working feature branch: `feature/recruituss-motion-system`.
+- Verified feature head: `900c08510cb14bba5226158544e9d03b6daa89e0`.
+- GitHub default branch is `main`, currently at `327f7bc516c5b9bb918764ac7c59967547deaa6a`; it is not the same as the verified feature head. Do not assume main contains the current academy work.
+- Pull request #3 remains open and draft; it concerns an earlier authentication/admin foundation branch and is not the current feature branch release PR.
+- Vercel project framework is Next.js. Latest inspected deployment is READY for the feature branch commit above, with target null (preview), not production.
+- Vercel project reports `live: false`. SSO protection is enabled for deployments except custom domains. The project currently lists Vercel project aliases; public custom-domain launch readiness has not been verified.
+- One commit status for the feature head is successful on the main Vercel project and another separate Vercel context reports failure. The failing context must be identified before release.
+
+### Application structure
+- Root application uses Next.js 15.5.29, React 19.3.1, TypeScript, Tailwind, Framer Motion, Supabase SSR/Auth/Postgres and Vercel.
+- Root scripts include `build` and `typecheck`.
+- A nested `recruituss-genai-academy/` legacy Vite application also exists. Root TypeScript configuration excludes that nested folder. Confirm Vercel Root Directory and which application is intended to be canonical; do not delete the nested application until dependencies and deployment references are understood.
+- The root app has authenticated learner, admin, SQL, universal workbench, practice lab, projects, passport and Learning Worlds routes.
+- Inspected route inventory:
+  - Learner: `/`, `/learn`, `/learn/[subtopicCode]`, `/learn/[subtopicCode]/assessment`, `/practice-lab`, `/practice-lab/[slug]`, `/projects`, `/projects/[projectCode]`, `/passport`, `/sql`, `/workbench`, `/worlds`, `/worlds/workspace`, `/worlds/workspace/career`, `/worlds/workspace/incident-room`.
+  - Admin: `/admin`, `/admin/curriculum`, `/admin/questions`, `/admin/assessments`, `/admin/labs`, `/admin/projects`, `/admin/world-attempts`.
+  - Identity: `/login`, `/auth/callback`.
+  - Internal: `/motion-system`.
+- No dedicated public pricing, checkout, public program catalogue, FAQ, or public marketing routes were present in the inspected root route inventory. The root dashboard authenticates users and is not yet a public sales homepage.
+- Payment processing, paid entitlement fulfilment and refund workflows were not found in the inspected route inventory; these require a dedicated code/database audit before implementation.
+
+### Existing capabilities and known gaps
+- The repository includes substantial learning, lab, project, passport, admin and Learning Worlds foundations.
+- Existing documentation records a 14-module, eight-track, four-career-pathway and five-project target. Catalogue records must not be mistaken for fully authored, reviewed, published content.
+- SQL/Python lab execution is browser-side (SQLite/sql.js and Pyodide according to the implementation register); this is not equivalent to a hardened server-side code execution service.
+- The implementation register records outstanding E2E, security/RLS, accessibility, performance and browser QA.
+- Existing content sources contain assessment weighting and pass-threshold conflicts. Keep assessments in draft until the content owner resolves these conflicts.
+- Do not represent the AI mentor as a generative AI service where only pre-authored hints are available.
+
+## Immediate M1 work queue
+
+1. Verify Vercel Root Directory, Git production branch, build settings and environment separation.
+2. Inspect GitHub branch history and reconcile main/feature/PR strategy without merging or promoting prematurely.
+3. Inspect all public route access behavior and identify a clean public marketing route architecture.
+4. Audit Supabase migrations, tables, triggers, RLS policies, grants and Edge Functions against learner/admin test cases.
+5. Verify auth redirect allowlists, invitation flow, account recovery and admin role enforcement.
+6. Review secret exposure and client/server boundaries; do not print secret values.
+7. Run the root build/typecheck and record the exact commit and result.
+8. Update this document with evidence and prioritised M1 findings before starting M2.
+
+## Change log
+
+- 2026-12-02: Created roadmap and initial repository/Vercel audit snapshot. No production configuration, database, payment provider or live deployment was changed.
