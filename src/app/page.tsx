@@ -80,7 +80,7 @@ const unitConcepts = [
 ];
 
 const navGroups: {label:string;items:NavItem[]}[] = [
-  {label:"LEARN",items:[{label:"Overview",Icon:LayoutDashboard},{label:"Learning paths",Icon:Compass},{label:"Learning Worlds",Icon:Globe2},{label:"Nexora Workspace",Icon:FolderKanban},{label:"Skill Passport",Icon:BadgeCheck},{label:"My learning",Icon:BookOpen},{label:"Practice lab",Icon:Code2},{label:"Industry projects",Icon:FolderKanban},{label:"Learning Studio",Icon:BookMarked}]},
+  {label:"LEARN",items:[{label:"Overview",Icon:LayoutDashboard},{label:"Learning paths",Icon:Compass},{label:"Learning Worlds",Icon:Globe2},{label:"Nexora Workspace",Icon:FolderKanban},{label:"Skill Passport",Icon:BadgeCheck},{label:"My learning",Icon:BookOpen},{label:"Practice lab",Icon:Code2},{label:"Industry projects",Icon:FolderKanban},{label:"Learning Studio",Icon:BookMarked},{label:"SQL Academy",Icon:Database}]},
   {label:"PROGRESS",items:[{label:"Achievements",Icon:Trophy},{label:"Skill progress",Icon:Activity},{label:"Leaderboard",Icon:Users}]}
 ];
 
@@ -234,7 +234,7 @@ export default function Home() {
   const filtered = useMemo(()=>modules.filter(m=>(m.id+" "+m.title+" "+m.description).toLowerCase().includes(query.toLowerCase())),[query]);
   const completedCount=completed.length;
   const progress=Math.round((completedCount/units.length)*100);
-  const setPage=(label:string)=>{if(label==="Nexora Workspace"){window.location.assign("/worlds/workspace");return;}if(label==="Industry projects"){window.location.assign("/projects");return;}if(label==="Practice lab"){window.location.assign("/practice-lab");return;}if(label==="Skill Passport"){window.location.assign("/passport");return;}if(label==="Learning Worlds"){window.location.assign("/worlds");return;}if(label==="Learning Studio"){window.location.assign("/learn");return;}setActive(label);setSelectedUnit(null);setMobileNav(false);window.scrollTo({top:0,behavior:"smooth"});};
+  const setPage=(label:string)=>{if(label==="Nexora Workspace"){window.location.assign("/worlds/workspace");return;}if(label==="Industry projects"){window.location.assign("/projects");return;}if(label==="Practice lab"){window.location.assign("/practice-lab");return;}if(label==="Skill Passport"){window.location.assign("/passport");return;}if(label==="Learning Worlds"){window.location.assign("/worlds");return;}if(label==="Learning Studio"){window.location.assign("/learn");return;}if(label==="SQL Academy"){window.location.assign("/sql");return;}setActive(label);setSelectedUnit(null);setMobileNav(false);window.scrollTo({top:0,behavior:"smooth"});};
   const openModule=(moduleCode="M01")=>{if(moduleCode==="M01"){setPage("M01");return;}window.location.assign("/learn");};
   const renderModuleCards=(list:Module[])=>(
     <div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
