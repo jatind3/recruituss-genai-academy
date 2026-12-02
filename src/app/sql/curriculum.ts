@@ -46,6 +46,39 @@ export const sqlModules: SqlModule[] = [
 {id:"08-05",title:"Data transformation, analytics and reporting",minutes:40,objective:"Build measures, dimensions, rankings, trends and exploratory analysis.",notes:["The analytics project identifies dimensions vs measures, database/date exploration, magnitude and big-number exploration, ranking (top/bottom N), data segmentation, part-to-whole proportional analysis, performance analysis, cumulative analysis, change-over-time trends and reporting.","The analytics PDF also frames Exploratory Data Analysis (EDA) and reporting.","State the grain, metric definition, filters and time period for every reported measure."],example:"WITH Monthly AS (\n SELECT YEAR(OrderDate) AS SalesYear, MONTH(OrderDate) AS SalesMonth, SUM(Sales) AS Revenue\n FROM Orders GROUP BY YEAR(OrderDate), MONTH(OrderDate)\n)\nSELECT *, Revenue - LAG(Revenue) OVER (ORDER BY SalesYear, SalesMonth) AS ChangeFromPriorMonth\nFROM Monthly;"},
 {id:"08-06",title:"AI-assisted SQL workflow",minutes:25,objective:"Use AI tools to solve, refactor, optimize and debug SQL while validating results.",notes:["The AI and SQL material presents ChatGPT for brainstorming, project planning, learning/research, documentation, architecture and complex problem-solving.","It presents Copilot for coding assistance, debugging, refactoring, inline comments, quick fixes and formatting.","Use AI output as a hypothesis: verify schema, edge cases, row counts, execution plans, security and correctness."],example:"-- Ask an assistant to explain the plan, then verify it yourself\n-- 1. State database engine and table definitions\n-- 2. Share query + actual execution plan\n-- 3. Ask for alternatives and trade-offs\n-- 4. Benchmark before/after with identical parameters"}]}
 ];
+export const sqlPerformanceTips = [
+"Select only the columns you need; avoid SELECT *.",
+"Avoid DISTINCT or ORDER BY unless they are required.",
+"Use TOP during SQL Server exploration to limit rows returned.",
+"Consider nonclustered indexes on frequently filtered columns.",
+"Avoid wrapping filtered columns in functions when it prevents index use.",
+"A leading wildcard such as LIKE '%example' can prevent ordinary index seeks.",
+"Use IN for readable membership checks instead of long OR chains where appropriate.",
+"Understand join semantics and choose the join that matches the required rows.",
+"Use explicit ANSI JOIN syntax instead of implicit comma joins.",
+"Review indexes on join predicates for high-volume workloads.",
+"Filter large inputs before joining when semantics allow.",
+"Aggregate before joining large inputs when it preserves the required grain.",
+"Consider UNION as an alternative to complex OR join logic only after validating semantics.",
+"Inspect nested-loop joins and other operators in the actual execution plan; hints are a last resort.",
+"Prefer UNION ALL when duplicates are valid and should be retained.",
+"The source suggests UNION ALL plus DISTINCT as an alternative duplicate-removal pattern; benchmark it against UNION on the target engine.",
+"Consider columnstore indexes for large analytical scans and aggregations.",
+"Pre-aggregate recurring reporting workloads when freshness and maintenance trade-offs are acceptable.",
+"Choose JOIN, EXISTS or IN based on semantics, cardinality and execution plans; avoid huge literal IN lists.",
+"Use CTEs to make complex logic clearer and remove duplicated query expressions.",
+"Choose precise data types rather than unnecessarily broad VARCHAR or TEXT types.",
+"Avoid excessive declared lengths such as VARCHAR(MAX) unless required.",
+"Use NOT NULL constraints where the business rule requires a value.",
+"Define primary keys and clustered storage intentionally; a clustered primary key is not universally optimal for every workload.",
+"Index frequently queried foreign-key columns where measured access patterns justify it.",
+"Avoid over-indexing because indexes increase storage and write costs.",
+"Review and remove unused or redundant indexes.",
+"Keep optimizer statistics current; the source suggests weekly updates, but cadence should follow platform guidance and workload.",
+"Monitor index fragmentation and maintain indexes when measured benefit justifies the operation; the source suggests weekly review.",
+"Consider partitioning large fact tables and columnstore indexes for analytic workloads."
+];
+
 export const sqlDialectNotes = [
 {dialect:"SQL Server / T-SQL",note:"Primary teaching dialect because the supplied materials use SQL Server concepts and syntax (TOP, LEN, DATENAME, TRY/CATCH, EXEC, clustered indexes)."},
 {dialect:"PostgreSQL",note:"Use LIMIT/FETCH, LENGTH, date/time operators and PostgreSQL-specific DDL/procedure syntax; FULL OUTER JOIN is supported."},
