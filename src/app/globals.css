@@ -176,3 +176,42 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .zone-workbench textarea{caret-color:#22dfc5!important;tab-size:4}
 .zone-workbench section{color:#e6eefb}
 @media(min-width:1280px){.zone-labs aside.xl\\:sticky{max-height:calc(100vh - 2rem)}}
+
+
+/* Nexora simulated workplace — explicit light-dashboard palette (scoped) */
+.zone-nexora{min-height:100vh;background:#f3f6fb!important;color:#14284d!important;font-family:'DM Sans',sans-serif}
+.zone-nexora .animated-grid{opacity:.22!important;background-image:radial-gradient(#9db4d2 .8px,transparent .8px)!important;background-size:22px 22px!important;mask-image:linear-gradient(#000,transparent 78%)}
+.zone-nexora a{color:#526887}
+.zone-nexora h1,.zone-nexora h2,.zone-nexora h3{color:#14284d!important;font-family:'Manrope',sans-serif;letter-spacing:-.035em}
+.zone-nexora .gradient-text{background:linear-gradient(90deg,#1765ed,#08a99e)!important;background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important}
+.zone-nexora .text-violet-300,.zone-nexora .text-violet-200{color:#425bc5!important}
+.zone-nexora .text-\[\#a99fbb\],.zone-nexora .text-\[\#b6acc6\],.zone-nexora .text-\[\#958ba5\],.zone-nexora .text-\[\#857b98\],.zone-nexora .text-\[\#746b83\],.zone-nexora .text-\[\#c9bfd7\],.zone-nexora .text-\[\#786f87\],.zone-nexora .text-\[\#756b85\]{color:#627692!important}
+.zone-nexora .glass{background:#fff!important;color:#14284d!important;border:1px solid #dce5f0!important;border-radius:16px!important;box-shadow:0 8px 24px rgba(24,55,100,.055)!important;backdrop-filter:none!important}
+.zone-nexora .glass:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(24,55,100,.085)!important}
+.zone-nexora .glass .text-\[\#857b98\],.zone-nexora .glass .text-\[\#958ba5\]{color:#657894!important}
+.zone-nexora .glass .text-violet-300{color:#425bc5!important}
+.zone-nexora .glass .text-emerald-200{color:#08775e!important}
+.zone-nexora .glass .text-amber-100{color:#8a570b!important}
+.zone-nexora .rounded-xl.border,.zone-nexora .rounded-2xl.border{border-color:#dce5f0}
+.zone-nexora .bg-amber-300\/\[.06\]{background:#fff7e8!important;border-color:#f2dfb8!important;color:#86530a!important}
+.zone-nexora .bg-emerald-300\/\[.06\]{background:#eaf8f2!important;border-color:#ccecdf!important;color:#08775e!important}
+.zone-nexora .bg-violet-500{background:linear-gradient(100deg,#315fe0,#087fbd)!important;color:#fff!important;box-shadow:0 6px 15px rgba(49,95,224,.18)}
+.zone-nexora .bg-violet-500\/10{background:#edf1ff!important}
+.zone-nexora .border-violet-300\/35{border-color:#9eafff!important}
+.zone-nexora .bg-white\/\[.02\]{background:#f7f9fc!important}
+.zone-nexora .border-white\/\[.07\],.zone-nexora .border-white\/\[.08\],.zone-nexora .border-white\/10{border-color:#e2e9f2!important}
+.zone-nexora .nexora-ticket{background:#fff!important;border-color:#dce5f0!important;box-shadow:0 8px 24px rgba(24,55,100,.055)}
+.zone-nexora .nexora-ticket .text-violet-300{color:#425bc5!important}
+.zone-nexora .nexora-ticket .text-\[\#b6acc6\],.zone-nexora .nexora-ticket .text-\[\#c9bfd7\]{color:#526783!important}
+.zone-nexora .nexora-ticket .text-\[\#958ba5\],.zone-nexora .nexora-ticket .text-\[\#857b98\]{color:#657894!important}
+.zone-nexora .nexora-ticket .border-white\/\[.08\]{border-color:#e4eaf2!important}
+.zone-nexora .nexora-ticket .bg-amber-400\/10{background:#fff4df!important;color:#8a570b!important}
+.zone-nexora .nexora-side-card{background:#fff!important;border-color:#dce5f0!important;box-shadow:0 6px 18px rgba(24,55,100,.045)}
+.zone-nexora .nexora-side-card .text-violet-300{color:#425bc5!important}
+.zone-nexora .nexora-side-card .text-\[\#958ba5\],.zone-nexora .nexora-side-card .text-\[\#c5b8d9\],.zone-nexora .nexora-side-card .text-\[\#786f87\]{color:#5f718c!important}
+.zone-nexora .nexora-side-card .bg-violet-500\/\[.07\]{background:#f0f2ff!important;color:#344b9e!important}
+.zone-nexora .nexora-studio{background:#f0fbfa!important;border-color:#ccece8!important}
+.zone-nexora .nexora-studio .text-cyan-100,.zone-nexora .nexora-studio .text-cyan-200{color:#087e87!important}
+.zone-nexora .nexora-studio p{color:#526d83!important}
+.zone-nexora footer,.zone-nexora .border-t{border-color:#dce5f0}
+@media(max-width:640px){.zone-nexora .glass{padding:16px}}
