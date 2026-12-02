@@ -286,3 +286,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .zone-career textarea,.zone-career select{color:#14284d!important;background:#fff!important;border:1px solid #d5e0ed!important}
 .zone-career textarea::placeholder{color:#91a0b5!important}
 .zone-career .shadow-sm{box-shadow:0 5px 18px rgba(25,55,100,.055)!important}
+
+/* SQL Academy: gentle, reduced-motion-aware learning animations */
+@keyframes lessonRiseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes lessonProgress{from{width:0}to{width:100%}}
+@keyframes lessonGlow{0%,100%{box-shadow:0 0 0 rgba(34,211,238,0)}50%{box-shadow:0 0 22px rgba(34,211,238,.12)}}
+.lesson-arrive{animation:lessonRiseIn .55s cubic-bezier(.2,.75,.25,1) both}
+.lesson-step{opacity:0;animation:lessonRiseIn .5s ease forwards}
+.lesson-progress{width:0;animation:lessonProgress 1.15s ease forwards}
+.lesson-step:nth-child(2){animation-delay:.14s}
+.lesson-step:nth-child(3){animation-delay:.28s}
+.lesson-step:nth-child(4){animation-delay:.42s}
+.lesson-step:hover{transform:translateY(-3px);border-color:rgba(103,232,249,.35);transition:transform .2s ease,border-color .2s ease}
+@media(prefers-reduced-motion:reduce){.lesson-arrive,.lesson-step,.lesson-progress{animation:none!important;opacity:1!important;width:100%!important}.lesson-step:hover{transform:none}}
