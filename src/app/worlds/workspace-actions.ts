@@ -427,7 +427,7 @@ export async function loadNexoraCareerPassport() {
   supabase.from("simulation_performance_reviews").select("id,period_code,self_reflection,manager_feedback,strengths,focus_areas,status,created_at").eq("ticket_id",ticket.id).order("created_at",{ascending:false})
  ]);
  for(const result of [attempts,mastery,activities,reviews]) if(result.error) throw new Error("Could not load Work Passport evidence: "+result.error.message);
- const incident=await supabase.from("simulation_incident_activity").select("id,activity_type,body,payload,created_at").eq("ticket_id",ticket.id).order("created_at",{ascending:false});
+ const incident=await supabase.from("simulation_incident_activity").select("id,activity_type,actor_role,body,payload,created_at").eq("ticket_id",ticket.id).order("created_at",{ascending:false});
  if(incident.error) throw new Error("Could not load incident evidence: "+incident.error.message);
  return {workspace,ticket,attempts:attempts.data??[],mastery:mastery.data??[],activities:activities.data??[],incident:incident.data??[],reviews:reviews.data??[]};
 }
