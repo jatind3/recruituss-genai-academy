@@ -60,7 +60,7 @@ export default function NexoraWorkspacePage() {
 
   const activeColumn = ticket ? columns.findIndex(c => c.key === ticket.status) : -1;
 
-  return <main className="ambient min-h-screen text-[#F8F7FC]">
+  return <main className="zone-nexora min-h-screen">
     <div className="pointer-events-none fixed inset-0 animated-grid opacity-50" />
     <div className="relative mx-auto max-w-[1500px] px-4 py-6 md:px-8 md:py-9">
       <a href="/worlds" className="mb-7 inline-flex items-center gap-2 text-xs text-[#a99fbb] hover:text-white"><ArrowLeft size={14}/> Back to Learning Worlds</a>
@@ -105,7 +105,7 @@ export default function NexoraWorkspacePage() {
           </div>
 
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
-            <article className="rounded-2xl border border-violet-300/15 bg-[#151120]/80 p-5">
+            <article className="nexora-ticket rounded-2xl border p-5">
               <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-[10px] font-bold tracking-[.16em] text-violet-300">{ticket.ticket_key} · DATA ENGINEERING</span><span className="rounded-full bg-amber-400/10 px-3 py-1 text-[9px] text-amber-100">Priority · {ticket.priority}</span></div>
               <h3 className="mt-4 text-lg font-semibold">{ticket.title}</h3>
               <p className="mt-3 text-xs leading-6 text-[#b6acc6]">{ticket.description}</p>
@@ -119,8 +119,8 @@ export default function NexoraWorkspacePage() {
               </div>
             </article>
             <aside className="space-y-4">
-              <div className="rounded-2xl border border-white/[.08] bg-white/[.025] p-4"><div className="flex items-center gap-2 text-xs font-semibold"><Building2 size={14} className="text-violet-300"/> Your manager</div><div className="mt-3 text-sm font-semibold">{workspace.manager_name}</div><p className="mt-1 text-[10px] leading-5 text-[#958ba5]">Engineering Manager · Data & AI</p><p className="mt-3 rounded-lg bg-violet-500/[.07] p-3 text-[11px] leading-5 text-[#c5b8d9]">“Welcome aboard. Start by understanding why the ingestion pipeline failed. Share the evidence behind your diagnosis before proposing a recovery.”</p><span className="mt-3 inline-block text-[9px] text-[#786f87]">Curated manager briefing · AI chat not connected yet</span></div>
-              <div className="rounded-2xl border border-cyan-300/10 bg-cyan-500/[.035] p-4"><div className="flex items-center gap-2 text-xs font-semibold text-cyan-100"><Code2 size={14}/> Developer Studio</div><p className="mt-2 text-[10px] leading-5 text-[#9d92b0]">Use your existing Learning Worlds SQL and Python practice environments to investigate this assignment.</p><a href="/worlds" className="mt-3 inline-flex items-center gap-2 text-[10px] font-semibold text-cyan-200">Open Learning Worlds <ChevronRight size={12}/></a></div>
+              <div className="nexora-side-card rounded-2xl border p-4"><div className="flex items-center gap-2 text-xs font-semibold"><Building2 size={14} className="text-violet-300"/> Your manager</div><div className="mt-3 text-sm font-semibold">{workspace.manager_name}</div><p className="mt-1 text-[10px] leading-5 text-[#958ba5]">Engineering Manager · Data & AI</p><p className="mt-3 rounded-lg bg-violet-500/[.07] p-3 text-[11px] leading-5 text-[#c5b8d9]">“Welcome aboard. Start by understanding why the ingestion pipeline failed. Share the evidence behind your diagnosis before proposing a recovery.”</p><span className="mt-3 inline-block text-[9px] text-[#786f87]">Curated manager briefing · AI chat not connected yet</span></div>
+              <div className="nexora-side-card nexora-studio rounded-2xl border p-4"><div className="flex items-center gap-2 text-xs font-semibold text-cyan-100"><Code2 size={14}/> Developer Studio</div><p className="mt-2 text-[10px] leading-5 text-[#9d92b0]">Use your existing Learning Worlds SQL and Python practice environments to investigate this assignment.</p><a href="/worlds" className="mt-3 inline-flex items-center gap-2 text-[10px] font-semibold text-cyan-200">Open Learning Worlds <ChevronRight size={12}/></a></div>
             </aside>
           </div>
         </section>
