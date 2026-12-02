@@ -130,6 +130,37 @@ export async function moveSimulationTicket(ticketId: string, nextStatus: Simulat
     if (!qa?.[0]?.body.includes("QA PASSED")) throw new Error("Complete all QA checks and record a passing result before closing this ticket.");
   }
 
+  if (nextStatus === "done") {
+    const activityCode = "nexora_ticket_" + ticketId;
+    const { data: existingAttempt, error: attemptLookupError } = await supabase.from("learning_world_attempts")
+      .select("id").eq("user_id", user.id).eq("world_code", "job_simulator").eq("activity_code", activityCode).maybeSingle();
+    if (attemptLookupError) throw new Error("Could not check the Learning World evidence record: " + attemptLookupError.message);
+    if (!existingAttempt) {
+      const { data: evidence, error: evidenceError } = await supabase.from("simulation_ticket_activity")
+        .select("activity_type,body,language,code,created_at").eq("ticket_id", ticketId).order("created_at", { ascending: true });
+      if (evidenceError) throw new Error("Could not gather ticket evidence for assessment.");
+      const { error: attemptError } = await supabase.from("learning_world_attempts").insert({
+        user_id: user.id,
+        world_code: "job_simulator",
+        activity_code: activityCode,
+        mode: "assessment",
+        difficulty: "foundation",
+        response: {
+          source: "nexora_enterprise_simulation",
+          ticket_key: "NEX-001",
+          ticket_id: ticketId,
+          title: "Resolve failed shipment ingestion pipeline",
+          evidence: evidence ?? [],
+          qa_checks: ["source_schema_change", "backward_compatible_schema", "idempotent_recovery", "row_count_and_duplicate_validation"],
+          submitted_for_admin_assessment: true
+        },
+        status: "submitted",
+        feedback: "Submitted from Nexora. Awaiting academy assessment; no automatic Skill Passport credit has been awarded."
+      });
+      if (attemptError) throw new Error("Could not submit the completed ticket to Job Simulator assessment: " + attemptError.message);
+    }
+  }
+
   const { data: updated, error: updateError } = await supabase.from("simulation_tickets")
     .update({ status: nextStatus, updated_at: new Date().toISOString() })
     .eq("id", ticketId)
