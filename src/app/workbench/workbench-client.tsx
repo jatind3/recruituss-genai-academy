@@ -227,6 +227,36 @@ INSERT INTO Orders VALUES
  (1011,3,2,2,'2026-06-04','2026-06-09','Shipped','Pune','Pune',2,700,'2026-06-04 10:00'),
  (1012,6,3,3,'2026-06-19','2026-06-21','Shipped','Rome','Rome',1,420,'2026-06-19 17:30');
 
+-- Staging and historized dimension tables for data-engineering exercises
+CREATE TABLE StageOrders (
+  StageRowID INTEGER PRIMARY KEY,
+  OrderID INTEGER NOT NULL,
+  ProductID INTEGER,
+  CustomerID INTEGER,
+  Sales REAL,
+  ModifiedAt TEXT
+);
+INSERT INTO StageOrders VALUES
+ (1,2001,1,1,1200,'2026-06-01 09:00'),
+ (2,2001,1,1,1200,'2026-06-01 09:05'),
+ (3,2002,2,2,1600,'2026-06-01 10:00'),
+ (4,2003,3,3,350,'2026-06-02 08:30');
+
+CREATE TABLE DimCustomer (
+  CustomerSK INTEGER PRIMARY KEY,
+  CustomerID INTEGER NOT NULL,
+  FirstName TEXT NOT NULL,
+  Country TEXT,
+  ValidFrom TEXT NOT NULL,
+  ValidTo TEXT,
+  IsCurrent INTEGER NOT NULL
+);
+INSERT INTO DimCustomer VALUES
+ (101,1,'Ava','India','2024-01-01','2025-08-31',0),
+ (102,1,'Ava','Singapore','2025-09-01',NULL,1),
+ (103,2,'Noah','India','2024-01-01',NULL,1),
+ (104,3,'Mia','Italy','2024-01-01',NULL,1);
+
 `;
 
 declare global {
@@ -441,7 +471,7 @@ export default function UniversalWorkbench() {
             </div>
             <aside className="flex min-h-[300px] flex-col bg-[#0e1727]">
               <div className="flex border-b border-slate-700"><button onClick={() => setActiveTab("output")} className={"px-4 py-3 text-xs " + (activeTab === "output" ? "border-b-2 border-emerald-400 text-white" : "text-slate-400")}>Console</button><button onClick={() => setActiveTab("guide")} className={"px-4 py-3 text-xs " + (activeTab === "guide" ? "border-b-2 border-emerald-400 text-white" : "text-slate-400")}>Runtime guide</button></div>
-              {activeTab === "output" ? <div className="flex-1 p-4"><div className="mb-3 flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Output</span><span className={"text-[10px] " + (runtime === "error" ? "text-rose-300" : runtime === "success" ? "text-emerald-300" : "text-slate-500")}>{runtime.toUpperCase()}</span></div><pre className="whitespace-pre-wrap break-words font-mono text-xs leading-6 text-slate-200">{output}</pre></div> : <div className="p-4"><div className="text-xs font-semibold text-slate-200">{runtimeLabel}</div><p className="mt-2 text-xs leading-6 text-slate-400">{descriptions[language]}</p>{language === "sql" && <><button onClick={()=>setShowSchema(v=>!v)} className="mt-4 text-[11px] font-semibold text-emerald-300">{showSchema?"Hide":"Show"} sample schema</button>{showSchema&&<pre className="mt-2 overflow-x-auto rounded-lg bg-slate-800 p-3 text-[10px] leading-5 text-slate-300">SalesDB.Products(ProductID,Product,Category,Price)\nSalesDB.Customers(CustomerID,FirstName,LastName,Country,Score)\nSalesDB.Employees(EmployeeID,FirstName,LastName,Department,BirthDate,Gender,Salary,ManagerID)\nSalesDB.Orders(OrderID,ProductID,CustomerID,SalesPersonID,OrderDate,ShipDate,OrderStatus,ShipAddress,BillAddress,Quantity,Sales,CreationTime)\n\nemployees(id,name,department,salary,joining_date)\ntickets(ticket_id,category,priority,confidence,status)\nrag_documents(doc_id,title,owner_team,access_level,version,is_active)\ndocument_chunks(chunk_id,doc_id,chunk_index,token_count,embedding_model,updated_at)\nretrieval_events(query_id,user_id,chunk_id,rank_position,similarity_score,is_authorized,created_at)\nllm_requests(request_id,model_name,prompt_tokens,completion_tokens,latency_ms,status,created_at)\nagent_tool_events(event_id,run_id,agent_name,tool_name,status,retry_count,duration_ms)\npipeline_runs(run_id,pipeline_name,source_system,status,records_processed,duration_ms,started_at)\\nprompt_runs(run_id,prompt_version,model_name,passed,latency_ms,total_tokens)\\nfine_tuning_runs(run_id,base_model,adapter,eval_score,train_tokens,duration_minutes,status)\\nmultimodal_assets(asset_id,modality,status,pages,duration_seconds,extracted_tokens)\\nagent_runs(run_id,supervisor,agent_count,status,total_duration_ms)\\nsecurity_events(event_id,user_id,event_type,resource_id,allowed,created_at)</pre>}</>}{language === "python" && <div className="mt-4 rounded-lg bg-slate-800 p-3 text-[11px] leading-5 text-slate-300">Standard Python runs in WebAssembly. Internet access and arbitrary local file access are not provided.</div>}{language === "pyspark" && <div className="mt-4 rounded-lg bg-slate-800 p-3 text-[11px] leading-5 text-slate-300">Author in this editor, then run in your Databricks workspace with a configured cluster.</div>}</div>}
+              {activeTab === "output" ? <div className="flex-1 p-4"><div className="mb-3 flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Output</span><span className={"text-[10px] " + (runtime === "error" ? "text-rose-300" : runtime === "success" ? "text-emerald-300" : "text-slate-500")}>{runtime.toUpperCase()}</span></div><pre className="whitespace-pre-wrap break-words font-mono text-xs leading-6 text-slate-200">{output}</pre></div> : <div className="p-4"><div className="text-xs font-semibold text-slate-200">{runtimeLabel}</div><p className="mt-2 text-xs leading-6 text-slate-400">{descriptions[language]}</p>{language === "sql" && <><button onClick={()=>setShowSchema(v=>!v)} className="mt-4 text-[11px] font-semibold text-emerald-300">{showSchema?"Hide":"Show"} sample schema</button>{showSchema&&<pre className="mt-2 overflow-x-auto rounded-lg bg-slate-800 p-3 text-[10px] leading-5 text-slate-300">SalesDB.Products(ProductID,Product,Category,Price)\nSalesDB.Customers(CustomerID,FirstName,LastName,Country,Score)\nSalesDB.Employees(EmployeeID,FirstName,LastName,Department,BirthDate,Gender,Salary,ManagerID)\nSalesDB.Orders(OrderID,ProductID,CustomerID,SalesPersonID,OrderDate,ShipDate,OrderStatus,ShipAddress,BillAddress,Quantity,Sales,CreationTime)\nSalesDB.StageOrders(StageRowID,OrderID,ProductID,CustomerID,Sales,ModifiedAt)\nSalesDB.DimCustomer(CustomerSK,CustomerID,FirstName,Country,ValidFrom,ValidTo,IsCurrent)\n\nemployees(id,name,department,salary,joining_date)\ntickets(ticket_id,category,priority,confidence,status)\nrag_documents(doc_id,title,owner_team,access_level,version,is_active)\ndocument_chunks(chunk_id,doc_id,chunk_index,token_count,embedding_model,updated_at)\nretrieval_events(query_id,user_id,chunk_id,rank_position,similarity_score,is_authorized,created_at)\nllm_requests(request_id,model_name,prompt_tokens,completion_tokens,latency_ms,status,created_at)\nagent_tool_events(event_id,run_id,agent_name,tool_name,status,retry_count,duration_ms)\npipeline_runs(run_id,pipeline_name,source_system,status,records_processed,duration_ms,started_at)\\nprompt_runs(run_id,prompt_version,model_name,passed,latency_ms,total_tokens)\\nfine_tuning_runs(run_id,base_model,adapter,eval_score,train_tokens,duration_minutes,status)\\nmultimodal_assets(asset_id,modality,status,pages,duration_seconds,extracted_tokens)\\nagent_runs(run_id,supervisor,agent_count,status,total_duration_ms)\\nsecurity_events(event_id,user_id,event_type,resource_id,allowed,created_at)</pre>}</>}{language === "python" && <div className="mt-4 rounded-lg bg-slate-800 p-3 text-[11px] leading-5 text-slate-300">Standard Python runs in WebAssembly. Internet access and arbitrary local file access are not provided.</div>}{language === "pyspark" && <div className="mt-4 rounded-lg bg-slate-800 p-3 text-[11px] leading-5 text-slate-300">Author in this editor, then run in your Databricks workspace with a configured cluster.</div>}</div>}
               <div className="border-t border-slate-700 p-4 text-[10px] leading-5 text-slate-500">Python and SQLite execute locally in WebAssembly. PySpark, KQL and YAML are authoring modes until connected to their real cloud runtimes. No code is sent to a RecruitUSS server.</div>
             </aside>
           </div>
