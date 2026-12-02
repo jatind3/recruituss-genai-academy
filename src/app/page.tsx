@@ -80,7 +80,7 @@ const unitConcepts = [
 ];
 
 const navGroups: {label:string;items:NavItem[]}[] = [
-  {label:"LEARN",items:[{label:"Overview",Icon:LayoutDashboard},{label:"Learning paths",Icon:Compass},{label:"Learning Worlds",Icon:Globe2},{label:"Skill Passport",Icon:BadgeCheck},{label:"My learning",Icon:BookOpen},{label:"Practice lab",Icon:Code2},{label:"Industry projects",Icon:FolderKanban},{label:"Learning Studio",Icon:BookMarked}]},
+  {label:"LEARN",items:[{label:"Overview",Icon:LayoutDashboard},{label:"Learning paths",Icon:Compass},{label:"Learning Worlds",Icon:Globe2},{label:"Nexora Workspace",Icon:FolderKanban},{label:"Skill Passport",Icon:BadgeCheck},{label:"My learning",Icon:BookOpen},{label:"Practice lab",Icon:Code2},{label:"Industry projects",Icon:FolderKanban},{label:"Learning Studio",Icon:BookMarked}]},
   {label:"PROGRESS",items:[{label:"Achievements",Icon:Trophy},{label:"Skill progress",Icon:Activity},{label:"Leaderboard",Icon:Users}]}
 ];
 
@@ -234,7 +234,7 @@ export default function Home() {
   const filtered = useMemo(()=>modules.filter(m=>(m.id+" "+m.title+" "+m.description).toLowerCase().includes(query.toLowerCase())),[query]);
   const completedCount=completed.length;
   const progress=Math.round((completedCount/units.length)*100);
-  const setPage=(label:string)=>{if(label==="Industry projects"){window.location.assign("/projects");return;}if(label==="Practice lab"){window.location.assign("/practice-lab");return;}if(label==="Skill Passport"){window.location.assign("/passport");return;}if(label==="Learning Worlds"){window.location.assign("/worlds");return;}if(label==="Learning Studio"){window.location.assign("/learn");return;}setActive(label);setSelectedUnit(null);setMobileNav(false);window.scrollTo({top:0,behavior:"smooth"});};
+  const setPage=(label:string)=>{if(label==="Nexora Workspace"){window.location.assign("/worlds/workspace");return;}if(label==="Industry projects"){window.location.assign("/projects");return;}if(label==="Practice lab"){window.location.assign("/practice-lab");return;}if(label==="Skill Passport"){window.location.assign("/passport");return;}if(label==="Learning Worlds"){window.location.assign("/worlds");return;}if(label==="Learning Studio"){window.location.assign("/learn");return;}setActive(label);setSelectedUnit(null);setMobileNav(false);window.scrollTo({top:0,behavior:"smooth"});};
   const openModule=(moduleCode="M01")=>{if(moduleCode==="M01"){setPage("M01");return;}window.location.assign("/learn");};
   const renderModuleCards=(list:Module[])=>(
     <div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
@@ -288,6 +288,19 @@ export default function Home() {
 
     <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {[{label:"Your progress",value:progress+"%",sub:completedCount+" of "+units.length+" M01 topics completed",Icon:Target},{label:"Published modules",value:modules.filter(m=>m.available).length+" / 14",sub:"Content released to learners",Icon:BookOpen},{label:"Skills roadmap",value:"14 domains",sub:"From AI basics to production",Icon:Zap},{label:"Achievements",value:(completedCount>0?1:0)+" earned",sub:"Milestones from your work",Icon:Award}].map((s,i)=><motion.div key={s.label} initial={{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.08}} className="overview-metric group relative overflow-hidden rounded-2xl border p-5 transition duration-300 hover:-translate-y-1"><div className="flex items-center justify-between"><span className="text-xs font-medium text-[#aaa1c0]">{s.label}</span><span className="grid h-9 w-9 place-items-center rounded-xl bg-violet-400/10 text-violet-200"><s.Icon size={17}/></span></div><div className="mt-5 text-3xl font-black tracking-tight text-white">{s.value}</div><div className="mt-1 text-[10px] text-[#8f86a6]">{s.sub}</div></motion.div>)}
+    </section>
+
+    <section className="nexora-dashboard-entry relative overflow-hidden rounded-2xl border p-6 md:p-7">
+      <div className="absolute -right-10 -top-16 h-56 w-56 rounded-full bg-cyan-300/10 blur-3xl"/>
+      <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+        <div className="max-w-2xl">
+          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-cyan-700"><FolderKanban size={14}/> Enterprise work simulation</div>
+          <h2 className="mt-2 text-2xl font-bold">Nexora Company Workspace</h2>
+          <p className="mt-2 text-sm leading-6 text-slate-600">Step beyond lessons. Take an engineering role, own delivery tickets, investigate incidents and demonstrate how you work in a simulated enterprise team.</p>
+          <div className="mt-4 flex flex-wrap gap-2 text-[10px] font-semibold text-slate-600"><span className="rounded-full bg-white/80 px-3 py-1.5">Junior Data Engineer</span><span className="rounded-full bg-white/80 px-3 py-1.5">Data & AI</span><span className="rounded-full bg-white/80 px-3 py-1.5">Nexora Logistics Technologies</span></div>
+        </div>
+        <button onClick={()=>window.location.assign("/worlds/workspace")} className="relative inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#123c72] px-5 py-3.5 text-xs font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[#0b5686]">Enter Nexora Workspace <ArrowUpRight size={15}/></button>
+      </div>
     </section>
 
     <section className="grid gap-5 xl:grid-cols-[1.2fr_.8fr]">
