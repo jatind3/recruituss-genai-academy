@@ -11,7 +11,9 @@ export default function LoginPage() {
   const [callbackError, setCallbackError] = useState(false);
 
   useEffect(() => {
-    setCallbackError(new URLSearchParams(window.location.search).get("error") === "auth_callback");
+    const params = new URLSearchParams(window.location.search);
+    setCallbackError(params.get("error") === "auth_callback");
+    if (params.get("mode") === "signup") setMode("signup");
   }, []);
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
