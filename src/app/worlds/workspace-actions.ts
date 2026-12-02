@@ -299,3 +299,114 @@ export async function recordTicketQaResult(ticketId: string, checks: boolean[]) 
   revalidatePath("/worlds/workspace");
   return { passed, body };
 }
+
+
+export type IncidentActivity = {
+  id: string; activity_type: "incident_log" | "recovery_action" | "colleague_message";
+  actor_role: string | null; body: string; payload: Record<string, unknown>; created_at: string;
+};
+const shipmentDataset = [
+ {shipment_id:"SHP-804921",event_id:"EVT-9001841",source_version:"v2",status:"IN_TRANSIT",origin:"DFW",destination:"ATL",delivery_zone:"SOUTH-EAST",event_time:"2026-12-01T22:14:08Z",ingest_batch:"B-20261201-2200"},
+ {shipment_id:"SHP-804922",event_id:"EVT-9001842",source_version:"v2",status:"OUT_FOR_DELIVERY",origin:"ORD",destination:"MKE",delivery_zone:"GREAT-LAKES",event_time:"2026-12-01T22:16:41Z",ingest_batch:"B-20261201-2200"},
+ {shipment_id:"SHP-804923",event_id:"EVT-9001843",source_version:"v2",status:"DELIVERED",origin:"LAX",destination:"PHX",delivery_zone:"SOUTH-WEST",event_time:"2026-12-01T22:18:12Z",ingest_batch:"B-20261201-2200"},
+ {shipment_id:"SHP-804924",event_id:"EVT-9001844",source_version:"v1",status:"IN_TRANSIT",origin:"JFK",destination:"BOS",delivery_zone:null,event_time:"2026-12-01T22:19:03Z",ingest_batch:"B-20261201-2200"},
+ {shipment_id:"SHP-804925",event_id:"EVT-9001845",source_version:"v2",status:"PICKED_UP",origin:"SEA",destination:"PDX",delivery_zone:"PACIFIC-NORTHWEST",event_time:"2026-12-01T22:20:55Z",ingest_batch:"B-20261201-2200"},
+ {shipment_id:"SHP-804926",event_id:"EVT-9001846",source_version:"v2",status:"IN_TRANSIT",origin:"DEN",destination:"SLC",delivery_zone:"MOUNTAIN",event_time:"2026-12-01T22:23:19Z",ingest_batch:"B-20261201-2200"}
+];
+const incidentLogSeed = [
+ ["ERROR","ADF","Pipeline PL-SHIPMENT-INGEST failed: sink write rejected because incoming schema contains unmapped column delivery_zone."],
+ ["WARN","AUTOLOADER","Auto Loader detected schema drift in /landing/shipments/batch_date=2026-12-01; rescuedData contains delivery_zone for 1,842 records."],
+ ["ERROR","DATABRICKS","AnalysisException: DELTA_SCHEMA_MISMATCH. Target bronze.shipment_events does not contain source column delivery_zone."],
+ ["INFO","CHECKPOINT","Last committed source offset: kafka.shipment.events partition 0 offset 918240; partition 1 offset 774120."],
+ ["WARN","DATABRICKS","Micro-batch 20261201-2200 was retried twice. No successful Delta commit recorded for this batch."],
+ ["INFO","DELTA","Target table version 418 is the last known good commit. Preserve checkpoint and batch identity during recovery."],
+ ["ERROR","ADF","Downstream silver shipment merge skipped because Bronze ingestion dependency failed."],
+ ["INFO","MONITOR","Expected batch rows: 1,842 | committed rows: 0 | duplicate event IDs in source sample: 2."],
+ ["WARN","SOURCE","Source contract v2 adds nullable delivery_zone STRING; v1 producers may omit the field during rollout."],
+ ["INFO","INCIDENT","Incident INC-2026-1201 opened. Severity SEV-2. On-call data platform team notified."]
+] as const;
+
+async function getNexoraIncidentContext(ticketId?: string) {
+ const supabase=await createClient();
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user) throw new Error("Sign in to enter the incident room.");
+ const {data:workspace,error:workspaceError}=await supabase.from("simulation_workspaces").select("id,company_name,manager_name,role_title").eq("user_id",user.id).single();
+ if(workspaceError||!workspace) throw new Error("Your Nexora workspace could not be found.");
+ let query=supabase.from("simulation_tickets").select("id,workspace_id,ticket_key,title,description,status,acceptance_criteria").eq("workspace_id",workspace.id);
+ query=ticketId?query.eq("id",ticketId):query.eq("ticket_key","NEX-001");
+ const {data:ticket,error:ticketError}=await query.single();
+ if(ticketError||!ticket) throw new Error("The incident's linked ticket could not be found.");
+ return {supabase,user,workspace,ticket};
+}
+
+export async function loadNexoraIncidentRoom(ticketId?: string) {
+ const {supabase,user,workspace,ticket}=await getNexoraIncidentContext(ticketId);
+ const {data:existing,error}=await supabase.from("simulation_incident_activity").select("id,activity_type,actor_role,body,payload,created_at").eq("ticket_id",ticket.id).order("created_at",{ascending:true});
+ if(error) throw new Error("Could not load incident timeline: "+error.message);
+ let activities=(existing??[]) as IncidentActivity[];
+ if(!activities.some(item=>item.activity_type==="incident_log")){
+  const now=Date.now();
+  const seedRows=incidentLogSeed.map((entry,index)=>({workspace_id:workspace.id,ticket_id:ticket.id,user_id:user.id,activity_type:"incident_log",actor_role:"system",body:entry[2],payload:{severity:entry[0],source:entry[1],simulated:true},created_at:new Date(now-(incidentLogSeed.length-index)*60000).toISOString()}));
+  const {error:seedError}=await supabase.from("simulation_incident_activity").insert(seedRows);
+  if(seedError) throw new Error("Could not initialize the incident log: "+seedError.message);
+  const {data:seeded}=await supabase.from("simulation_incident_activity").select("id,activity_type,actor_role,body,payload,created_at").eq("ticket_id",ticket.id).order("created_at",{ascending:true});
+  activities=(seeded??[]) as IncidentActivity[];
+ }
+ const actions=activities.filter(item=>item.activity_type==="recovery_action");
+ const completed=new Set(actions.map(item=>String(item.payload.action??"")));
+ return {workspace,ticket,activities,dataset:shipmentDataset,recovery:{inspected:completed.has("inspect_schema"),schema_evolved:completed.has("enable_schema_evolution"),replayed:completed.has("replay_incremental_batch"),validated:completed.has("deduplicate_and_validate")}};
+}
+
+export async function runNexoraRecoveryExercise(ticketId:string,action:string) {
+ const allowed=["inspect_schema","enable_schema_evolution","replay_incremental_batch","deduplicate_and_validate"];
+ if(!allowed.includes(action)) throw new Error("Unknown recovery exercise.");
+ const {supabase,user,workspace,ticket}=await getNexoraIncidentContext(ticketId);
+ const {data:previous,error}=await supabase.from("simulation_incident_activity").select("payload").eq("ticket_id",ticket.id).eq("activity_type","recovery_action");
+ if(error) throw new Error("Could not check recovery progress.");
+ const done=new Set((previous??[]).map(item=>String(item.payload?.action??"")));
+ const prerequisites:Record<string,string[]>={inspect_schema:[],enable_schema_evolution:["inspect_schema"],replay_incremental_batch:["inspect_schema","enable_schema_evolution"],deduplicate_and_validate:["inspect_schema","enable_schema_evolution","replay_incremental_batch"]};
+ if(done.has(action)) return {success:true,message:"This recovery step is already recorded. The exercise is idempotent."};
+ if(!prerequisites[action].every(required=>done.has(required))) throw new Error("Complete the previous recovery step first.");
+ const steps:Record<string,{title:string;detail:string;output:Record<string,unknown>}> = {
+  inspect_schema:{title:"Source-to-target schema inspection completed",detail:"Detected source contract v2 adds nullable delivery_zone STRING. Bronze Delta target is still on schema version 418 and has no delivery_zone column. v1 producers may omit it, so the target contract must remain nullable.",output:{source_version:"v2",added_column:"delivery_zone STRING NULLABLE",target_version:418,compatibility:"backward-compatible nullable column"}},
+  enable_schema_evolution:{title:"Backward-compatible schema evolution configured",detail:"Configured the simulated Bronze write to merge the nullable delivery_zone column while retaining rescued data and the existing checkpoint. Silver consumers must tolerate null for v1 events.",output:{merge_schema:true,rescued_data_preserved:true,checkpoint_reset:false,silver_null_handling:true}},
+  replay_incremental_batch:{title:"Failed incremental batch replayed",detail:"Replayed batch B-20261201-2200 from the last committed source offsets using event_id as the idempotency key. The simulation produced 1,842 accepted rows and retained the prior checkpoint boundary.",output:{batch_id:"B-20261201-2200",input_rows:1842,accepted_rows:1842,checkpoint_reset:false,idempotency_key:"event_id"}},
+  deduplicate_and_validate:{title:"Deduplication and reconciliation checks passed",detail:"Removed 2 repeated event_id values from the replay set. Final unique event rows: 1,840. Bronze count reconciles to the deduplicated batch and no duplicate event IDs remain in the simulated output.",output:{input_rows:1842,duplicate_event_ids:2,deduplicated_rows:2,final_unique_rows:1840,duplicate_count_after:0,validation:"PASS"}}
+ };
+ const step=steps[action];
+ const {error:insertError}=await supabase.from("simulation_incident_activity").insert({workspace_id:workspace.id,ticket_id:ticket.id,user_id:user.id,activity_type:"recovery_action",actor_role:"learner",body:step.title+"\n"+step.detail,payload:{action,...step.output,simulated:true}});
+ if(insertError) throw new Error("Could not save recovery evidence: "+insertError.message);
+ revalidatePath("/worlds/workspace/incident-room");
+ return {success:true,message:step.title,detail:step.detail,output:step.output};
+}
+
+export async function askNexoraColleague(ticketId:string,role:string,prompt:string) {
+ const roles=["manager","senior_engineer","code_reviewer","qa_engineer"];
+ const question=prompt.trim();
+ if(!roles.includes(role)) throw new Error("Choose a valid Nexora colleague.");
+ if(!question||question.length>2000) throw new Error("Enter a question up to 2,000 characters.");
+ const {supabase,user,workspace,ticket}=await getNexoraIncidentContext(ticketId);
+ const {data:rows,error}=await supabase.from("simulation_incident_activity").select("activity_type,actor_role,body,payload").eq("ticket_id",ticket.id).order("created_at",{ascending:true});
+ if(error) throw new Error("Could not load shared incident context.");
+ const activities=rows??[];
+ const actions=activities.filter(item=>item.activity_type==="recovery_action");
+ const completed=new Set(actions.map(item=>String(item.payload?.action??"")));
+ const notes=await supabase.from("simulation_ticket_activity").select("activity_type,body,code,language").eq("ticket_id",ticket.id).order("created_at",{ascending:false}).limit(8);
+ const latestNote=notes.data?.find(item=>item.activity_type==="investigation_note");
+ const latestCode=notes.data?.find(item=>item.activity_type==="code_submission");
+ const state="Ticket "+ticket.ticket_key+" is "+ticket.status+". Incident INC-2026-1201: delivery_zone was added in source v2, causing a Delta schema mismatch. The last good Delta commit is v418; checkpoint must not be reset. Batch B-20261201-2200 has 1,842 input rows and 2 duplicate event IDs. Recovery steps completed: "+([...completed].join(", ")||"none")+". Learner investigation: "+(latestNote?.body??"not submitted")+". Latest code language: "+(latestCode?.language??"not submitted")+".";
+ const lower=question.toLowerCase();
+ const responses:Record<string,string>={
+  manager:"Hi, I'm Sarah Johnson, Engineering Manager.\n\nMy direction: keep this incident evidence-led. First confirm the source contract change, then propose a backward-compatible nullable column. Do not reset the checkpoint or overwrite the last good Delta version.\n\nCurrent context: "+state+"\n\nYour next deliverable should be a short root-cause summary, the recovery sequence, and row-count/duplicate validation evidence. Bring me the evidence before declaring recovery complete.",
+  senior_engineer:"I'm your Senior Data Engineer.\n\nTechnical diagnosis: this is source/target schema contract drift, not evidence of corrupt historical data. Add delivery_zone as nullable STRING, enable controlled schema evolution for the Bronze write, preserve rescued data, and keep the existing streaming checkpoint. Replay the failed batch with event_id as the idempotency key.\n\nCurrent context: "+state+"\n\nAvoid a checkpoint reset: it can reprocess already committed offsets and create duplicates. Reconcile source count, accepted count, unique event_id count and Delta commit version after replay.",
+  code_reviewer:"I'm the Code Reviewer.\n\nReview focus: deterministic event_id deduplication, explicit nullable delivery_zone handling for v1/v2 producers, schema evolution at the Bronze boundary, and no destructive checkpoint reset. Your current evidence: "+(latestCode?.code?"a code submission exists ("+latestCode.language+")":"no code submission yet")+".\n\nCurrent context: "+state+"\n\nInclude a repeatable merge/upsert condition and tests for duplicate event IDs, null delivery_zone, and replaying the same batch twice. This is guidance; no submitted code has been executed.",
+  qa_engineer:"I'm the QA Engineer.\n\nI need four proofs: (1) v1 records without delivery_zone still load, (2) v2 records with delivery_zone load, (3) replaying batch B-20261201-2200 twice does not increase unique event counts, and (4) 1,842 input rows reconcile to 1,840 unique events after removing 2 duplicates.\n\nCurrent context: "+state+"\n\n"+(completed.has("deduplicate_and_validate")?"The simulated recovery checklist records a passing deduplication result. Attach query output or test evidence before final sign-off.":"The recovery exercise has not yet recorded final deduplication validation.")
+ };
+ let response=responses[role];
+ if(lower.includes("schema")) response+="\n\nSchema guidance: delivery_zone STRING (nullable). Preserve unknown fields in rescued data during rollout; do not make the new field NOT NULL until all producers have migrated.";
+ if(lower.includes("duplicate")||lower.includes("idempot")) response+="\n\nIdempotency pattern: deduplicate by stable event_id, then MERGE on target.event_id = source.event_id. Replaying the same batch should update or ignore the same event key, not insert a second row.";
+ const {error:insertError}=await supabase.from("simulation_incident_activity").insert({workspace_id:workspace.id,ticket_id:ticket.id,user_id:user.id,activity_type:"colleague_message",actor_role:role,body:response,payload:{prompt:question,response,ticket_status:ticket.status,context_source:"NEX-001 + incident timeline + learner evidence",simulated_colleague:true}});
+ if(insertError) throw new Error("Could not save colleague conversation: "+insertError.message);
+ revalidatePath("/worlds/workspace/incident-room");
+ return {role,prompt:question,response};
+}
