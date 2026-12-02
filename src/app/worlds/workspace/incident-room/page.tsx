@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Activity, AlertTriangle, CheckCircle2, Database, Loader2, MessageCircle, RefreshCw, ShieldCheck, Terminal, UserRound, Workflow } from "lucide-react";
-import { askNexoraColleague, loadNexoraIncidentRoom, runNexoraRecoveryExercise } from "../workspace-actions";
+import { askNexoraColleague, loadNexoraIncidentRoom, runNexoraRecoveryExercise } from "../../workspace-actions";
 
 const recoverySteps = [
  {key:"inspect_schema",title:"Inspect source and target schema",detail:"Identify delivery_zone drift and target contract"},
