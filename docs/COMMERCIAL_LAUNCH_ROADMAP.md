@@ -193,3 +193,52 @@ Important distinction: the 14 modules and five projects being marked published d
 - Inspected both Vercel projects and their deployment histories. The Next.js feature preview is READY; the duplicate Vite project was failing on the ES2020 TypeScript library target; main production deployments are ERROR because the root package manifest is missing on main.
 - Applied the isolated Vite TypeScript target correction in commit `8725870c801c1392e001ab9c7d5a5d5c408b7ac7`. Deployment verification pending.
 - Remaining M1 subtask: inspect Supabase RLS policies, functions, grants and role checks. Then authentication, CI/build and route-access verification.
+
+
+### M1 security and RLS audit — read-only findings, 2026-12-02
+
+**Scope:** live Supabase catalog, public-schema RLS policies, table grants, selected sensitive tables, function ACL/security-definer metadata, Edge Functions and Supabase security/performance advisors. This is a configuration/code review, not a penetration test with real learner/admin JWTs.
+
+#### Positive controls observed
+- All 39 inspected ordinary tables in `public` have RLS enabled. None in the inventory had FORCE ROW LEVEL SECURITY enabled; application roles are not table owners, but privileged service-role/server code still needs separate review.
+- The active Edge Function is `academy-team-admin`, status ACTIVE, with `verify_jwt=true`.
+- Private question-bank answers are stored separately in `question_bank_private` (550 rows) and its only SELECT/ALL policy is admin-gated. The current Next.js assessment page selects prompt fields from `question_bank` only; the answer-key fields are not selected for the learner form.
+- Academy lab task keys (9 rows) have authenticated policies that gate SELECT/INSERT/UPDATE/DELETE through the admin predicate.
+- Assessment and Learning Worlds attempts have owner-scoped SELECT/INSERT policies; score/grade updates are admin-gated and learner inserts constrain initial status/score fields.
+- Simulation incident and performance-review rows are scoped to the owning user's workspace.
+
+#### P0 — answer exposure through legacy quiz table
+- `public.lesson_quiz_questions` contains 42 rows and columns including `correct_answer` and `explanation`.
+- Its `quiz_public_read` policy applies to role `public` and permits SELECT whenever the parent module has `published=true`. All 14 modules currently have `published=true`.
+- The table has SELECT privileges for anon/authenticated. Therefore the current policy allows unauthenticated clients to read quiz rows, including answer fields, for all 42 records. This is a confirmed policy-level exposure; direct HTTP/PostgREST exploit testing was not performed.
+- The inspected Next.js learner assessment route uses `question_bank`, not `lesson_quiz_questions`; the legacy Vite application and other callers must be checked before revoking access. Immediate containment should be to remove public SELECT or split prompt and answer data behind an authenticated server-side grading flow. Do not leave the policy as-is for a commercial release.
+
+#### P1 — broad table grants despite RLS
+- The live catalog reports broad table-level privileges for anon and authenticated on many public tables (including SELECT/INSERT/UPDATE/DELETE). RLS currently supplies the row gate, but this is not least-privilege configuration and increases the blast radius of any policy mistake.
+- Example: anon has table privileges on `question_bank_private`, `reference_solutions`, profiles, attempts and other sensitive tables even though RLS policies are intended to filter access. Some have no anon policy, which blocks rows today, but the grants should be reduced to explicit required operations.
+- Before changing grants, map all application and Edge Function access paths and replace blanket privileges with explicit per-table/per-column grants. This needs a controlled additive/reversible migration and role-based regression tests.
+
+#### P1 — Auth/RLS configuration
+- Supabase security advisor reports `auth_leaked_password_protection`: leaked-password protection is disabled. Enable in Auth settings after confirming the expected signup/password-reset behavior.
+- The private schema currently grants USAGE to anon/authenticated, and `private.is_academy_admin()` is executable by both roles. The function is SECURITY DEFINER with an empty search_path and only returns an admin predicate; verify the private schema is not exposed via the Data API and consider revoking unnecessary schema/function privileges as hardening.
+- `public.seed_uuid(text)` is executable by anon/authenticated; it is a deterministic UUID utility and did not show an obvious secret-return path, but its exposure is unnecessary unless anonymous clients require it.
+- All observed SECURITY DEFINER functions use an empty search_path; this is a positive control. Continue reviewing each function body for fully qualified object references and caller authorization.
+- `academy-team-admin` requires JWT, but its source code and admin authorization path still need detailed review and live learner-vs-admin testing.
+
+#### Performance advisor findings (not all security blockers)
+- 6 unindexed foreign keys: two on `simulation_incident_activity`, two on `simulation_performance_reviews`, two on `simulation_ticket_activity`.
+- 1 RLS init-plan warning: `simulation_ticket_activity` SELECT policy calls `auth.uid()` without a scalar SELECT wrapper.
+- 45 multiple-permissive-policy warnings across the schema; these need policy-by-policy consolidation review, not blind deletion (some combine intended admin and learner read access).
+- 43 indexes reported unused at the current low-traffic observation point. Do not remove them solely on this evidence.
+- Security advisor reported one warning: leaked password protection disabled.
+
+#### No live security changes made
+This review only queried metadata and advisor output. No RLS policy, table grant, function ACL, Auth setting or production database object was changed. The quiz-answer exposure is a release blocker and requires a contained fix with regression tests.
+
+#### Next RLS remediation sequence
+1. Trace all consumers of `lesson_quiz_questions` in both the Next.js app and nested Vite app.
+2. Move quiz answer material out of any learner-readable relation (or remove the legacy table's public SELECT) and verify the learner UI still works.
+3. Add anon/authenticated role tests for private question keys, reference solutions, quiz answers, cross-learner attempts, progress, profiles and project submissions.
+4. Reduce broad grants with explicit per-table/per-column privileges after mapping every caller.
+5. Enable leaked-password protection and review the Edge Function/admin RPCs.
+6. Resolve high-value missing FK indexes and policy init-plan warnings; leave unused-index cleanup until workload evidence exists.
