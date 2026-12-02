@@ -56,192 +56,109 @@ steps:
 };
 
 const sampleSetup = `
-CREATE TABLE employees (
-  id INTEGER PRIMARY KEY,
-  name TEXT NOT NULL,
-  department TEXT NOT NULL,
-  salary REAL NOT NULL,
-  joining_date TEXT
-);
-INSERT INTO employees (id,name,department,salary,joining_date) VALUES
-  (1,'Asha','Data',90000,'2023-01-12'),
-  (2,'Ravi','AI',110000,'2022-08-03'),
-  (3,'Meera','Data',105000,'2021-11-19'),
-  (4,'Kabir','Platform',95000,'2024-02-15'),
-  (5,'Nina','AI',120000,'2020-06-21'),
-  (6,'Arjun','Platform',98000,'2023-09-10');
-
-CREATE TABLE tickets (
-  ticket_id TEXT PRIMARY KEY,
-  category TEXT NOT NULL,
-  priority TEXT NOT NULL,
-  confidence REAL,
-  status TEXT
-);
-INSERT INTO tickets VALUES
-  ('T-1001','account_access','high',0.94,'open'),
-  ('T-1002','billing','medium',0.81,'closed'),
-  ('T-1003','product_feedback','low',0.76,'open'),
-  ('T-1004','rag_retrieval','high',0.91,'open');
-
-CREATE TABLE rag_documents (
-  doc_id INTEGER PRIMARY KEY, title TEXT, owner_team TEXT, access_level TEXT, version INTEGER, is_active INTEGER
-);
-INSERT INTO rag_documents VALUES
-  (1,'HR Leave Policy','HR','employee',3,1),(2,'Vector Search Runbook','Engineering','restricted',2,1),
-  (3,'Customer Support Guide','Support','employee',5,1),(4,'Model Risk Standard','Risk','restricted',4,1);
-
-CREATE TABLE document_chunks (
-  chunk_id INTEGER PRIMARY KEY, doc_id INTEGER, chunk_index INTEGER, token_count INTEGER, embedding_model TEXT, updated_at TEXT
-);
-INSERT INTO document_chunks VALUES
-  (101,1,0,420,'text-embedding-3-small','2026-11-20'),
-  (102,1,1,380,'text-embedding-3-small','2026-11-20'),
-  (201,2,0,510,'text-embedding-3-large','2026-11-21'),
-  (301,3,0,290,'text-embedding-3-small','2026-11-22'),
-  (401,4,0,610,'text-embedding-3-large','2026-11-22');
-
-CREATE TABLE retrieval_events (
-  query_id TEXT, user_id TEXT, chunk_id INTEGER, rank_position INTEGER, similarity_score REAL, is_authorized INTEGER, created_at TEXT
-);
-INSERT INTO retrieval_events VALUES
-  ('Q-1','U-1',101,1,0.94,1,'2026-11-22 10:00'),
-  ('Q-1','U-1',201,2,0.91,0,'2026-11-22 10:00'),
-  ('Q-1','U-1',301,3,0.86,1,'2026-11-22 10:00'),
-  ('Q-2','U-2',201,1,0.96,1,'2026-11-22 10:05'),
-  ('Q-2','U-2',401,2,0.89,0,'2026-11-22 10:05');
-
-CREATE TABLE llm_requests (
-  request_id TEXT, model_name TEXT, prompt_tokens INTEGER, completion_tokens INTEGER, latency_ms INTEGER, status TEXT, created_at TEXT
-);
-INSERT INTO llm_requests VALUES
-  ('R-1','gpt-4.1-mini',1200,280,820,'success','2026-11-22 09:00'),
-  ('R-2','gpt-4.1-mini',1800,360,910,'success','2026-11-22 09:10'),
-  ('R-3','gpt-4.1',2400,520,1850,'success','2026-11-22 09:15'),
-  ('R-4','gpt-4.1',900,0,5000,'timeout','2026-11-22 09:20');
-
-CREATE TABLE agent_tool_events (
-  event_id INTEGER PRIMARY KEY, run_id TEXT, agent_name TEXT, tool_name TEXT, status TEXT, retry_count INTEGER, duration_ms INTEGER
-);
-INSERT INTO agent_tool_events VALUES
-  (1,'A-1','ticket_triage','search_kb','success',0,120),
-  (2,'A-1','ticket_triage','get_ticket','success',0,85),
-  (3,'A-2','refund_agent','update_order','timeout',2,3000),
-  (4,'A-2','refund_agent','update_order','success',1,450);
-
-CREATE TABLE pipeline_runs (
-  run_id TEXT, pipeline_name TEXT, source_system TEXT, status TEXT, records_processed INTEGER, duration_ms INTEGER, started_at TEXT
-);
-INSERT INTO pipeline_runs VALUES
-  ('P-1','ingest_documents','SharePoint','success',1200,42000,'2026-11-22 08:00'),
-  ('P-2','embed_chunks','ADLS Gen2','success',9800,125000,'2026-11-22 08:10'),
-  ('P-3','silver_to_gold','Databricks','failed',0,180000,'2026-11-22 08:20'),
-  ('P-4','ingest_documents','SharePoint','success',1400,39000,'2026-11-22 09:00');
-CREATE TABLE prompt_runs (run_id TEXT, prompt_version TEXT, model_name TEXT, passed INTEGER, latency_ms INTEGER, total_tokens INTEGER);
-INSERT INTO prompt_runs VALUES ('PR-1','v1','gpt-4.1-mini',1,760,900),('PR-2','v1','gpt-4.1-mini',0,820,980),('PR-3','v2','gpt-4.1-mini',1,690,850),('PR-4','v2','gpt-4.1-mini',1,710,870);
-
-CREATE TABLE fine_tuning_runs (run_id TEXT, base_model TEXT, adapter TEXT, eval_score REAL, train_tokens INTEGER, duration_minutes INTEGER, status TEXT);
-INSERT INTO fine_tuning_runs VALUES ('FT-1','base-small','lora-r8',0.78,120000,34,'completed'),('FT-2','base-small','lora-r16',0.83,160000,48,'completed'),('FT-3','base-small','qlora-r8',0.81,90000,29,'completed');
-
-CREATE TABLE multimodal_assets (asset_id TEXT, modality TEXT, status TEXT, pages INTEGER, duration_seconds REAL, extracted_tokens INTEGER);
-INSERT INTO multimodal_assets VALUES ('AS-1','pdf','processed',12,0,4200),('AS-2','audio','processed',0,180,2300),('AS-3','image','failed',0,0,0),('AS-4','video','processed',0,300,5100);
-
-CREATE TABLE agent_runs (run_id TEXT, supervisor TEXT, agent_count INTEGER, status TEXT, total_duration_ms INTEGER);
-INSERT INTO agent_runs VALUES ('AG-1','support_supervisor',3,'completed',4200),('AG-2','research_supervisor',4,'failed',9800),('AG-3','support_supervisor',2,'completed',3100);
-
-CREATE TABLE security_events (event_id INTEGER, user_id TEXT, event_type TEXT, resource_id TEXT, allowed INTEGER, created_at TEXT);
-INSERT INTO security_events VALUES (1,'U-1','document_read','DOC-1',1,'2026-11-22 10:00'),(2,'U-1','document_read','DOC-2',0,'2026-11-22 10:01'),(3,'U-2','document_read','DOC-4',0,'2026-11-22 10:02');
- 
--- SalesDB practice schema based on the supplied ER diagram
-CREATE TABLE Products (
-  ProductID INTEGER PRIMARY KEY,
-  Product TEXT NOT NULL,
-  Category TEXT NOT NULL,
-  Price REAL NOT NULL
-);
-INSERT INTO Products VALUES
- (1,'Laptop','Electronics',1200),(2,'Phone','Electronics',800),(3,'Desk','Furniture',350),
- (4,'Chair','Furniture',180),(5,'Headphones','Accessories',120),(6,'Monitor','Electronics',420),
- (7,'Keyboard','Accessories',75),(8,'Bookshelf','Furniture',260);
+-- RecruitUSS SQL practice dataset: imported from the five learner-provided CSV files.
+-- Original column names and NULL values are preserved.
 
 CREATE TABLE Customers (
   CustomerID INTEGER PRIMARY KEY,
-  FirstName TEXT NOT NULL,
-  LastName TEXT NOT NULL,
+  FirstName TEXT,
+  LastName TEXT,
   Country TEXT,
-  Score INTEGER
+  Score REAL
 );
 INSERT INTO Customers VALUES
- (1,'Ava','Sharma','India',92),(2,'Noah','Patel','India',78),(3,'Mia','Rossi','Italy',88),
- (4,'Liam','Smith','USA',65),(5,'Zoe','Chen','Singapore',95),(6,'Ethan','Brown','USA',72),
- (7,'Isha','Khan','India',NULL),(8,'Leo','Martin','France',84);
+ (1,'Jossef','Goldberg','Germany',350),
+ (2,'Kevin','Brown','USA',900),
+ (3,'Mary',NULL,'USA',750),
+ (4,'Mark','Schwarz','Germany',500),
+ (5,'Anna','Adams','USA',NULL);
 
 CREATE TABLE Employees (
   EmployeeID INTEGER PRIMARY KEY,
-  FirstName TEXT NOT NULL,
-  LastName TEXT NOT NULL,
-  Department TEXT NOT NULL,
+  FirstName TEXT,
+  LastName TEXT,
+  Department TEXT,
   BirthDate TEXT,
   Gender TEXT,
-  Salary REAL,
-  ManagerID INTEGER,
-  FOREIGN KEY (ManagerID) REFERENCES Employees(EmployeeID)
+  Salary INTEGER,
+  ManagerID INTEGER
 );
 INSERT INTO Employees VALUES
- (1,'Olivia','Reed','Sales','1984-04-12','F',125000,NULL),
- (2,'James','Wilson','Sales','1990-07-22','M',82000,1),
- (3,'Sophia','Garcia','Sales','1993-02-08','F',79000,1),
- (4,'Benjamin','Lee','Operations','1987-11-03','M',94000,NULL),
- (5,'Amelia','Davis','Operations','1994-06-19','F',72000,4),
- (6,'Lucas','Miller','Technology','1988-09-14','M',118000,NULL),
- (7,'Isabella','Taylor','Technology','1992-12-01','F',99000,6);
+ (1,'Frank','Lee','Marketing','1988-12-05','M',55000,NULL),
+ (2,'Kevin','Brown','Marketing','1972-11-25','M',65000,1),
+ (3,'Mary',NULL,'Sales','1986-01-05','F',75000,1),
+ (4,'Michael','Ray','Sales','1977-02-10','M',90000,2),
+ (5,'Carol','Baker','Sales','1982-02-11','F',55000,3);
+
+CREATE TABLE Products (
+  ProductID INTEGER PRIMARY KEY,
+  Product TEXT,
+  Category TEXT,
+  Price REAL
+);
+INSERT INTO Products VALUES
+ (101,'Bottle','Accessories',10),
+ (102,'Tire','Accessories',15),
+ (103,'Socks','Clothing',20),
+ (104,'Caps','Clothing',25),
+ (105,'Gloves','Clothing',30);
 
 CREATE TABLE Orders (
   OrderID INTEGER PRIMARY KEY,
-  ProductID INTEGER NOT NULL,
-  CustomerID INTEGER NOT NULL,
-  SalesPersonID INTEGER NOT NULL,
-  OrderDate TEXT NOT NULL,
-  ShipDate TEXT,
-  OrderStatus TEXT NOT NULL,
-  ShipAddress TEXT,
-  BillAddress TEXT,
-  Quantity INTEGER NOT NULL,
-  Sales REAL NOT NULL,
-  CreationTime TEXT,
-  FOREIGN KEY (ProductID) REFERENCES Products(ProductID),
-  FOREIGN KEY (CustomerID) REFERENCES Customers(CustomerID),
-  FOREIGN KEY (SalesPersonID) REFERENCES Employees(EmployeeID)
-);
-INSERT INTO Orders VALUES
- (1001,1,1,2,'2026-01-05','2026-01-08','Shipped','Bengaluru','Bengaluru',1,1200,'2026-01-05 09:00'),
- (1002,2,2,3,'2026-01-12','2026-01-14','Shipped','Mumbai','Mumbai',2,1600,'2026-01-12 10:30'),
- (1003,3,3,2,'2026-02-02','2026-02-07','Shipped','Milan','Milan',1,350,'2026-02-02 11:10'),
- (1004,4,4,3,'2026-02-16',NULL,'Processing','New York','New York',3,540,'2026-02-16 14:00'),
- (1005,5,5,2,'2026-03-03','2026-03-04','Shipped','Singapore','Singapore',2,240,'2026-03-03 08:45'),
- (1006,6,6,3,'2026-03-21','2026-03-24','Shipped','Chicago','Chicago',2,840,'2026-03-21 13:20'),
- (1007,7,1,2,'2026-04-02',NULL,'Processing','Bengaluru','Bengaluru',4,300,'2026-04-02 16:40'),
- (1008,8,7,3,'2026-04-18','2026-04-22','Shipped','Delhi','Delhi',1,260,'2026-04-18 09:15'),
- (1009,1,8,2,'2026-05-09','2026-05-12','Shipped','Paris','Paris',1,1200,'2026-05-09 12:05'),
- (1010,2,5,3,'2026-05-25',NULL,'Cancelled','Singapore','Singapore',1,800,'2026-05-25 15:00'),
- (1011,3,2,2,'2026-06-04','2026-06-09','Shipped','Pune','Pune',2,700,'2026-06-04 10:00'),
- (1012,6,3,3,'2026-06-19','2026-06-21','Shipped','Rome','Rome',1,420,'2026-06-19 17:30');
-
--- Staging and historized dimension tables for data-engineering exercises
-CREATE TABLE StageOrders (
-  StageRowID INTEGER PRIMARY KEY,
-  OrderID INTEGER NOT NULL,
   ProductID INTEGER,
   CustomerID INTEGER,
+  SalesPersonID INTEGER,
+  OrderDate TEXT,
+  ShipDate TEXT,
+  OrderStatus TEXT,
+  ShipAddress TEXT,
+  BillAddress TEXT,
+  Quantity INTEGER,
   Sales REAL,
-  ModifiedAt TEXT
+  CreationTime TEXT
 );
-INSERT INTO StageOrders VALUES
- (1,2001,1,1,1200,'2026-06-01 09:00'),
- (2,2001,1,1,1200,'2026-06-01 09:05'),
- (3,2002,2,2,1600,'2026-06-01 10:00'),
- (4,2003,3,3,350,'2026-06-02 08:30');
+INSERT INTO Orders VALUES
+ (1,101,2,3,'2025-01-01','2025-01-05','Delivered','9833 Mt. Dias Blv.','1226 Shoe St.',1,10,'2025-01-01 12:34:56'),
+ (2,102,3,3,'2025-01-05','2025-01-10','Shipped','250 Race Court',NULL,1,15,'2025-01-05 23:22:04'),
+ (3,101,1,5,'2025-01-10','2025-01-25','Delivered','8157 W. Book','8157 W. Book',2,20,'2025-01-10 18:24:08'),
+ (4,105,1,3,'2025-01-20','2025-01-25','Shipped','5724 Victory Lane',NULL,2,60,'2025-01-20 05:50:33'),
+ (5,104,2,5,'2025-02-01','2025-02-05','Delivered',NULL,NULL,1,25,'2025-02-01 14:02:41'),
+ (6,104,3,5,'2025-02-05','2025-02-10','Delivered','1792 Belmont Rd.',NULL,2,50,'2025-02-06 15:34:57'),
+ (7,102,1,1,'2025-02-15','2025-02-27','Delivered','136 Balboa Court',NULL,2,30,'2025-02-16 06:22:01'),
+ (8,101,4,3,'2025-02-18','2025-02-27','Shipped','2947 Vine Lane','4311 Clay Rd',3,90,'2025-02-18 10:45:22'),
+ (9,101,2,3,'2025-03-10','2025-03-15','Shipped','3768 Door Way',NULL,2,20,'2025-03-10 12:59:04'),
+ (10,102,3,5,'2025-03-15','2025-03-20','Shipped',NULL,NULL,0,60,'2025-03-16 23:25:15');
 
+CREATE TABLE OrdersArchive (
+  OrderID INTEGER,
+  ProductID INTEGER,
+  CustomerID INTEGER,
+  SalesPersonID INTEGER,
+  OrderDate TEXT,
+  ShipDate TEXT,
+  OrderStatus TEXT,
+  ShipAddress TEXT,
+  BillAddress TEXT,
+  Quantity INTEGER,
+  Sales REAL,
+  CreationTime TEXT
+);
+INSERT INTO OrdersArchive VALUES
+ (1,101,2,3,'2024-04-01','2024-04-05','Shipped','123 Main St','456 Billing St',1,10,'2024-04-01 12:34:56'),
+ (2,102,3,3,'2024-04-05','2024-04-10','Shipped','456 Elm St','789 Billing St',1,15,'2024-04-05 23:22:04'),
+ (3,101,1,4,'2024-04-10','2024-04-25','Shipped','789 Maple St','789 Maple St',2,20,'2024-04-10 18:24:08'),
+ (4,105,1,3,'2024-04-20','2024-04-25','Shipped','987 Victory Lane',NULL,2,60,'2024-04-20 05:50:33'),
+ (4,105,1,3,'2024-04-20','2024-04-25','Delivered','987 Victory Lane',NULL,2,60,'2024-04-20 14:50:33'),
+ (5,104,2,5,'2024-05-01','2024-05-05','Shipped','345 Oak St','678 Pine St',1,25,'2024-05-01 14:02:41'),
+ (6,104,3,5,'2024-05-05','2024-05-10','Delivered','543 Belmont Rd.',NULL,2,50,'2024-05-06 15:34:57'),
+ (6,104,3,5,'2024-05-05','2024-05-10','Delivered','543 Belmont Rd.','3768 Door Way',2,50,'2024-05-07 13:22:05'),
+ (6,101,3,5,'2024-05-05','2024-05-10','Delivered','543 Belmont Rd.','3768 Door Way',2,50,'2024-05-12 20:36:55'),
+ (7,102,3,5,'2024-06-15','2024-06-20','Shipped','111 Main St','222 Billing St',0,60,'2024-06-16 23:25:15');
+
+-- Convenience staging table for duplicate-key and deduplication exercises.
+CREATE TABLE StageOrders AS SELECT * FROM OrdersArchive;
+
+-- Small illustrative SCD Type 2 dimension for historization practice.
 CREATE TABLE DimCustomer (
   CustomerSK INTEGER PRIMARY KEY,
   CustomerID INTEGER NOT NULL,
@@ -252,10 +169,9 @@ CREATE TABLE DimCustomer (
   IsCurrent INTEGER NOT NULL
 );
 INSERT INTO DimCustomer VALUES
- (101,1,'Ava','India','2024-01-01','2025-08-31',0),
- (102,1,'Ava','Singapore','2025-09-01',NULL,1),
- (103,2,'Noah','India','2024-01-01',NULL,1),
- (104,3,'Mia','Italy','2024-01-01',NULL,1);
+ (101,1,'Jossef','Germany','2024-01-01','2025-08-31',0),
+ (102,1,'Jossef','USA','2025-09-01',NULL,1),
+ (103,2,'Kevin','USA','2024-01-01',NULL,1);
 
 `;
 
