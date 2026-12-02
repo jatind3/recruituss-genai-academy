@@ -98,6 +98,30 @@ This document is the working execution plan for making RecruitUSS commercially l
 - Vercel project reports `live: false`. SSO protection is enabled for deployments except custom domains. The project currently lists Vercel project aliases; public custom-domain launch readiness has not been verified.
 - One commit status for the feature head is successful on the main Vercel project and another separate Vercel context reports failure. The failing context must be identified before release.
 
+### Branch and pull-request reconciliation — 2026-12-02
+
+- GitHub default branch is `main` at `327f7bc516c5b9bb918764ac7c59967547deaa6a`.
+- Working branch is `feature/recruituss-motion-system` at `aa5b0843bf3ac2a6fcfcac192f0e4e86f3f0225d` before the Vite build correction.
+- GitHub compare reports the branches have diverged: feature branch is 427 commits ahead and 6 commits behind main. The compare API reports 427 commits in the ahead direction. This is a substantial release-integration risk, not a routine fast-forward.
+- The only open PR (#3) is draft PR `feature/academy-auth-admin` → `feature/academy-dashboard-foundation`; it is not a release PR for the current feature branch.
+- No branch was merged, rebased, force-pushed or retargeted during this audit. Do not merge PR #3 or promote the feature branch as a shortcut.
+- Recommended release path: create a dedicated integration/release PR after inspecting the six commits on main and reviewing the full feature diff. Resolve conflicts and run quality checks on the proposed merge commit before production configuration is changed.
+
+### Vercel project reconciliation — 2026-12-02
+
+Two Vercel projects are connected to the same Git repository and both receive commits from `feature/recruituss-motion-system`:
+
+1. `recruituss-genai-academy` (`prj_E8Ksy39rCLl5KPzEtBGoMLfi0R0Z`): framework Next.js; latest preview for commit `aa5b084` is READY. SSO protection is enabled for all deployment URLs except custom domains. No production deployment is currently READY; the latest inspected production deployment from main is ERROR.
+2. `recruituss-genai-academy-zx2f` (`prj_OAZuHziOs7o2PrREGfQxQ5SmN1Vy`): framework Vite; latest feature preview is ERROR. Its build log shows it runs `npm run build` → `tsc -b && vite build`, and fails because `String.replaceAll` is unavailable under the TypeScript ES2020 lib/target configuration in `recruituss-genai-academy/tsconfig.app.json`.
+
+The second project is therefore a separate legacy Vite app deployment, not the Next.js production app. It is not evidence that the Next.js preview is broken. Keep it separate until the owner decides whether the legacy app is still required.
+
+**Safe fix applied on the feature branch:** updated the nested Vite app's TypeScript target/lib from ES2020 to ES2021 in commit `8725870c801c1392e001ab9c7d5a5d5c408b7ac7`. A fresh deployment result is still required before marking the Vite project healthy.
+
+The Next.js project's latest inspected production build failed on main because Vercel ran `npm install` at repository root and could not find `/vercel/path0/package.json`. This is consistent with main not containing the root Next.js app files currently present on the feature branch. The latest feature-branch Next.js preview does build successfully.
+
+Project settings responses did not expose the exact configured Root Directory field. The build logs establish the commands and entrypoints, but the precise Root Directory setting remains to be verified in Vercel project settings.
+
 ### Application structure
 - Root application uses Next.js 15.5.29, React 19.3.1, TypeScript, Tailwind, Framer Motion, Supabase SSR/Auth/Postgres and Vercel.
 - Root scripts include `build` and `typecheck`.
@@ -149,7 +173,7 @@ Important distinction: the 14 modules and five projects being marked published d
 
 ## Immediate M1 work queue
 
-1. Verify Vercel Root Directory, Git production branch, build settings and environment separation.
+1. Verify the exact Vercel Root Directory, Git production branch, build settings and environment separation (settings API response did not expose Root Directory).
 2. Inspect GitHub branch history and reconcile main/feature/PR strategy without merging or promoting prematurely.
 3. Inspect all public route access behavior and identify a clean public marketing route architecture.
 4. Audit Supabase migrations, tables, triggers, RLS policies, grants and Edge Functions against learner/admin test cases.
@@ -161,3 +185,11 @@ Important distinction: the 14 modules and five projects being marked published d
 ## Change log
 
 - 2026-12-02: Created roadmap and initial repository/Vercel audit snapshot. No production configuration, database, payment provider or live deployment was changed.
+
+
+### M1 execution log — branch and deployment reconciliation
+
+- Compared Git branches and inspected the only open PR. The release branches are divergent (427 ahead / 6 behind); no merge was attempted.
+- Inspected both Vercel projects and their deployment histories. The Next.js feature preview is READY; the duplicate Vite project was failing on the ES2020 TypeScript library target; main production deployments are ERROR because the root package manifest is missing on main.
+- Applied the isolated Vite TypeScript target correction in commit `8725870c801c1392e001ab9c7d5a5d5c408b7ac7`. Deployment verification pending.
+- Remaining M1 subtask: inspect Supabase RLS policies, functions, grants and role checks. Then authentication, CI/build and route-access verification.
