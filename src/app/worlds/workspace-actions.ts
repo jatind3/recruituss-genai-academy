@@ -38,10 +38,10 @@ export type SimulationTicket = {
   updated_at: string;
 };
 
-export async function loadSimulationWorkspace(): Promise<{ workspace: SimulationWorkspace | null; ticket: SimulationTicket | null; authenticated: boolean }> {
+export async function loadSimulationWorkspace(): Promise<{ workspace: SimulationWorkspace | null; ticket: SimulationTicket | null; authenticated: boolean; assessment: { id: string; status: string; feedback: string | null; score: number | null; max_score: number | null } | null }> {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return { workspace: null, ticket: null, authenticated: false };
+  if (authError || !user) return { workspace: null, ticket: null, authenticated: false, assessment: null };
 
   let { data: workspace, error } = await supabase
     .from("simulation_workspaces")
@@ -90,7 +90,15 @@ export async function loadSimulationWorkspace(): Promise<{ workspace: Simulation
     }
   }
 
-  return { workspace, ticket: ticket as SimulationTicket, authenticated: true };
+  let assessment: { id: string; status: string; feedback: string | null; score: number | null; max_score: number | null } | null = null;
+  if (ticket.status === "done") {
+    const { data } = await supabase.from("learning_world_attempts")
+      .select("id,status,feedback,score,max_score")
+      .eq("user_id", user.id).eq("world_code", "job_simulator")
+      .eq("activity_code", "nexora_ticket_" + ticket.id).maybeSingle();
+    assessment = data;
+  }
+  return { workspace, ticket: ticket as SimulationTicket, authenticated: true, assessment };
 }
 
 const allowedTransitions: Record<SimulationTicket["status"], SimulationTicket["status"][]> = {
