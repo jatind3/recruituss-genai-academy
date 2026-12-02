@@ -239,3 +239,29 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .nexora-dashboard-entry h2{color:#12335d!important}
 .nexora-dashboard-entry p{color:#526783!important}
 .nexora-dashboard-entry button{color:#fff!important}
+
+
+/* Nexora activity controls: keep tab labels and editor surfaces legible on the light workspace */
+.zone-nexora .nexora-activity-tabs button{
+  min-height:40px!important;padding:9px 14px!important;border:1px solid #d8e2ef!important;
+  border-radius:10px!important;background:#f5f8fd!important;color:#526783!important;
+  font:600 11px 'DM Sans',sans-serif!important;box-shadow:none!important;
+}
+.zone-nexora .nexora-activity-tabs button[class*="bg-violet"]{
+  background:#e8edff!important;border-color:#aebcff!important;color:#344fb5!important;
+  box-shadow:inset 0 0 0 1px rgba(66,91,197,.08)!important;
+}
+.zone-nexora .nexora-activity-form .nexora-note-input{
+  display:block!important;min-height:118px!important;background:#fff!important;color:#14284d!important;
+  border:1px solid #cbd8e8!important;border-radius:12px!important;box-shadow:inset 0 1px 2px rgba(20,40,77,.035)!important;
+  caret-color:#1765ed!important;
+}
+.zone-nexora .nexora-activity-form .nexora-note-input::placeholder{color:#8494ac!important;opacity:1!important}
+.zone-nexora .nexora-activity-form .nexora-code-input{
+  display:block!important;min-height:220px!important;background:#101d35!important;color:#e5f6ff!important;
+  border:1px solid #29466d!important;border-radius:12px!important;caret-color:#22d3c5!important;
+}
+.zone-nexora .nexora-activity-form .nexora-code-input::placeholder{color:#8ca8c4!important;opacity:1!important}
+.zone-nexora .nexora-activity-form select{background:#fff!important;color:#14284d!important;border:1px solid #cbd8e8!important}
+.zone-nexora .nexora-activity-form button[type="submit"]{color:#fff!important}
+.zone-nexora input[type="checkbox"]{accent-color:#0cae9e!important}
