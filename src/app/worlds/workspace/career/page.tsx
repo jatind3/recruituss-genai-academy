@@ -1,7 +1,7 @@
 "use client";
 import { useEffect,useState } from "react";
 import { ArrowLeft, Award, BriefcaseBusiness, CalendarDays, CheckCircle2, ClipboardCheck, FileBadge, Loader2, ShieldCheck, Target, TrendingUp } from "lucide-react";
-import { loadNexoraCareerPassport,submitNexoraPerformanceReview } from "../workspace-actions";
+import { loadNexoraCareerPassport,submitNexoraPerformanceReview } from "../../workspace-actions";
 
 const periods=[{key:"30_day",label:"30-day review",goal:"Understand the platform, trace the ingestion path and document the incident root cause."},{key:"60_day",label:"60-day review",goal:"Deliver schema-safe ingestion changes, idempotent recovery and reviewed SQL/Python evidence."},{key:"90_day",label:"90-day review",goal:"Own a complete incident lifecycle, validate recovery and demonstrate repeatable operational readiness."}] as const;
 type Period=typeof periods[number]["key"];
