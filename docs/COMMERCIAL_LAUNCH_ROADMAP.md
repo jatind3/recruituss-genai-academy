@@ -211,7 +211,7 @@ Important distinction: the 14 modules and five projects being marked published d
 - `public.lesson_quiz_questions` contains 42 rows and columns including `correct_answer` and `explanation`.
 - Its `quiz_public_read` policy applies to role `public` and permits SELECT whenever the parent module has `published=true`. All 14 modules currently have `published=true`.
 - The table has SELECT privileges for anon/authenticated. Therefore the current policy allows unauthenticated clients to read quiz rows, including answer fields, for all 42 records. This is a confirmed policy-level exposure; direct HTTP/PostgREST exploit testing was not performed.
-- The inspected Next.js learner assessment route uses `question_bank`, not `lesson_quiz_questions`; the legacy Vite application and other callers must be checked before revoking access. Immediate containment should be to remove public SELECT or split prompt and answer data behind an authenticated server-side grading flow. Do not leave the policy as-is for a commercial release.
+- The inspected Next.js learner assessment route uses `question_bank`, not `lesson_quiz_questions`; the nested Vite app source also does not query this table. The legacy table was therefore contained with a focused migration.
 
 #### P1 — broad table grants despite RLS
 - The live catalog reports broad table-level privileges for anon and authenticated on many public tables (including SELECT/INSERT/UPDATE/DELETE). RLS currently supplies the row gate, but this is not least-privilege configuration and increases the blast radius of any policy mistake.
@@ -232,8 +232,18 @@ Important distinction: the 14 modules and five projects being marked published d
 - 43 indexes reported unused at the current low-traffic observation point. Do not remove them solely on this evidence.
 - Security advisor reported one warning: leaked password protection disabled.
 
-#### No live security changes made
-This review only queried metadata and advisor output. No RLS policy, table grant, function ACL, Auth setting or production database object was changed. The quiz-answer exposure is a release blocker and requires a contained fix with regression tests.
+#### P0 quiz-answer containment — applied and verified
+
+- Added migration `202612020005_lock_legacy_quiz_answer_table.sql` on the feature branch.
+- Applied it to live Supabase as migration `20261202154951` (`lock_legacy_quiz_answer_table`).
+- Removed the public SELECT policy and public-role admin policy; replaced them with one `authenticated`-only ALL policy requiring `private.is_academy_admin()`.
+- Revoked all table privileges from `anon`; granted SELECT/INSERT/UPDATE/DELETE to `authenticated` (still subject to the admin-only RLS policy).
+- Verified live catalog: the only remaining policy is `quiz_admin_manage`, role `authenticated`, command ALL, admin predicate in both USING and WITH CHECK. Verified `has_table_privilege('anon', ..., 'SELECT') = false`.
+- The 42 quiz records were not changed or deleted.
+- This is a targeted containment fix, not a full security certification. Authenticated learner-vs-admin API tests are still required.
+
+#### Remaining live security changes not yet made
+This audit did not change broad table grants, private-schema usage, other function ACLs or Auth leaked-password settings. Those require full caller mapping and dedicated regression tests.
 
 #### Next RLS remediation sequence
 1. Trace all consumers of `lesson_quiz_questions` in both the Next.js app and nested Vite app.
@@ -242,3 +252,11 @@ This review only queried metadata and advisor output. No RLS policy, table grant
 4. Reduce broad grants with explicit per-table/per-column privileges after mapping every caller.
 5. Enable leaked-password protection and review the Edge Function/admin RPCs.
 6. Resolve high-value missing FK indexes and policy init-plan warnings; leave unused-index cleanup until workload evidence exists.
+
+
+### M1 remediation log — legacy quiz answer exposure
+
+- Confirmed neither the current Next.js learner assessment route nor the nested Vite app reads `lesson_quiz_questions`; current Next.js assessments use the separate `question_bank` / `question_bank_private` model.
+- Removed public SELECT access to the legacy table and restricted it to authenticated admins using migration `202612020005_lock_legacy_quiz_answer_table.sql`.
+- Live migration `20261202154951` is recorded. Catalog verification confirms anon SELECT is false and the only remaining RLS policy is admin-only.
+- No quiz data was modified. The broader grant/RLS cleanup remains pending.
