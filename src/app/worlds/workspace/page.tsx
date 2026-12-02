@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowLeft, Building2, CheckCircle2, ChevronRight, CircleDot, Clock3, Code2, GitPullRequest, ListTodo, Loader2, RefreshCw, ShieldCheck } from "lucide-react";
-import { loadSimulationWorkspace, moveSimulationTicket, type SimulationTicket, type SimulationWorkspace } from "../workspace-actions";
+import { ArrowLeft, Building2, CheckCircle2, ChevronRight, CircleDot, Clock3, Code2, GitPullRequest, ListTodo, Loader2, RefreshCw, ShieldCheck, MessageSquare, FileText } from "lucide-react";
+import { loadSimulationWorkspace, moveSimulationTicket, loadTicketActivity, addTicketActivity, type TicketActivity, type SimulationTicket, type SimulationWorkspace } from "../workspace-actions";
 
 const columns: { key: SimulationTicket["status"]; label: string; icon: typeof CircleDot }[] = [
   { key: "backlog", label: "Backlog", icon: ListTodo },
@@ -27,6 +27,12 @@ export default function NexoraWorkspacePage() {
   const [loading, setLoading] = useState(true);
   const [moving, setMoving] = useState(false);
   const [error, setError] = useState("");
+  const [activities, setActivities] = useState<TicketActivity[]>([]);
+  const [activityType, setActivityType] = useState<"comment" | "investigation_note" | "code_submission">("investigation_note");
+  const [activityBody, setActivityBody] = useState("");
+  const [activityCode, setActivityCode] = useState("");
+  const [language, setLanguage] = useState("sql");
+  const [savingActivity, setSavingActivity] = useState(false);
 
   async function refresh() {
     setLoading(true);
@@ -35,6 +41,7 @@ export default function NexoraWorkspacePage() {
       const result = await loadSimulationWorkspace();
       setWorkspace(result.workspace);
       setTicket(result.ticket);
+      setActivities(await loadTicketActivity(result.ticket.id));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load the company workspace.");
     } finally {
@@ -59,6 +66,18 @@ export default function NexoraWorkspacePage() {
   }
 
   const activeColumn = ticket ? columns.findIndex(c => c.key === ticket.status) : -1;
+
+  async function saveActivity(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!ticket) return;
+    setSavingActivity(true); setError("");
+    try {
+      await addTicketActivity({ ticketId: ticket.id, activityType, body: activityBody, language: activityType === "code_submission" ? language : undefined, code: activityType === "code_submission" ? activityCode : undefined });
+      setActivityBody(""); setActivityCode("");
+      setActivities(await loadTicketActivity(ticket.id));
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not save your evidence."); }
+    finally { setSavingActivity(false); }
+  }
 
   return <main className="zone-nexora min-h-screen">
     <div className="pointer-events-none fixed inset-0 animated-grid opacity-50" />
@@ -122,6 +141,33 @@ export default function NexoraWorkspacePage() {
               <div className="nexora-side-card rounded-2xl border p-4"><div className="flex items-center gap-2 text-xs font-semibold"><Building2 size={14} className="text-violet-300"/> Your manager</div><div className="mt-3 text-sm font-semibold">{workspace.manager_name}</div><p className="mt-1 text-[10px] leading-5 text-[#958ba5]">Engineering Manager · Data & AI</p><p className="mt-3 rounded-lg bg-violet-500/[.07] p-3 text-[11px] leading-5 text-[#c5b8d9]">“Welcome aboard. Start by understanding why the ingestion pipeline failed. Share the evidence behind your diagnosis before proposing a recovery.”</p><span className="mt-3 inline-block text-[9px] text-[#786f87]">Curated manager briefing · AI chat not connected yet</span></div>
               <div className="nexora-side-card nexora-studio rounded-2xl border p-4"><div className="flex items-center gap-2 text-xs font-semibold text-cyan-100"><Code2 size={14}/> Developer Studio</div><p className="mt-2 text-[10px] leading-5 text-[#9d92b0]">Use your existing Learning Worlds SQL and Python practice environments to investigate this assignment.</p><a href="/worlds" className="mt-3 inline-flex items-center gap-2 text-[10px] font-semibold text-cyan-200">Open Learning Worlds <ChevronRight size={12}/></a></div>
             </aside>
+          </div>
+        </section>
+
+        <section className="glass mt-6 rounded-[26px] p-5 md:p-7">
+          <div className="mb-5 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-violet-300"><MessageSquare size={14}/> Ticket activity &amp; evidence</div>
+          <div className="grid gap-6 xl:grid-cols-2">
+            <form onSubmit={saveActivity} className="space-y-4">
+              <div><h2 className="text-lg font-semibold">Add to your work log</h2><p className="mt-1 text-[11px] leading-5 text-[#958ba5]">Record your diagnosis, discuss the ticket, or attach a SQL/Python solution. Submissions are saved to your account.</p></div>
+              <div className="flex flex-wrap gap-2">
+                {([["investigation_note","Investigation note"],["comment","Comment"],["code_submission","Code submission"]] as const).map(([value,label]) => <button key={value} type="button" onClick={() => setActivityType(value)} className={"rounded-lg border px-3 py-2 text-[10px] "+(activityType===value?"border-violet-300/40 bg-violet-500/15 text-violet-100":"border-white/10 text-[#a99fbb]")}>{label}</button>)}
+              </div>
+              <textarea value={activityBody} onChange={e=>setActivityBody(e.target.value)} rows={4} placeholder={activityType==="comment"?"Write a ticket comment…":"Describe what you investigated, what you found, and why…"} className="w-full rounded-xl border border-white/10 bg-black/20 p-3 text-xs leading-5 text-white outline-none focus:border-violet-400/50" />
+              {activityType==="code_submission" && <>
+                <div className="flex items-center justify-between gap-3"><label className="text-[10px] text-[#a99fbb]">Language</label><select value={language} onChange={e=>setLanguage(e.target.value)} className="rounded-lg border border-white/10 bg-[#171323] px-3 py-2 text-xs text-white"><option value="sql">SQL</option><option value="python">Python</option></select></div>
+                <textarea value={activityCode} onChange={e=>setActivityCode(e.target.value)} rows={10} placeholder={language==="sql"?"-- Add your SQL solution here":"# Add your Python solution here"} spellCheck={false} className="w-full rounded-xl border border-white/10 bg-[#100d18] p-3 font-mono text-[11px] leading-5 text-cyan-100 outline-none focus:border-violet-400/50" />
+              </>}
+              <button disabled={savingActivity || (!activityBody.trim() && !activityCode.trim())} className="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-4 py-3 text-[11px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"><FileText size={14}/>{savingActivity?"Saving…":"Save to ticket"}</button>
+            </form>
+            <div>
+              <h3 className="text-sm font-semibold">Work history <span className="ml-1 text-[10px] font-normal text-[#857b98]">({activities.length})</span></h3>
+              {activities.length===0 ? <div className="mt-4 rounded-xl border border-dashed border-white/10 p-6 text-center text-[11px] leading-5 text-[#857b98]">No activity yet. Add your first investigation note or code submission.</div> :
+                <div className="mt-4 max-h-[620px] space-y-3 overflow-y-auto pr-1">{activities.map(item=><article key={item.id} className="rounded-xl border border-white/[.08] bg-white/[.025] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-[10px] font-semibold capitalize text-violet-200">{item.activity_type.replaceAll("_"," ")}</span><time className="text-[9px] text-[#786f87]">{new Date(item.created_at).toLocaleString()}</time></div>
+                  {item.body && <p className="mt-3 whitespace-pre-wrap text-[11px] leading-5 text-[#c9bfd7]">{item.body}</p>}
+                  {item.code && <><div className="mt-3 text-[9px] uppercase tracking-wider text-cyan-200">{item.language} evidence</div><pre className="mt-2 max-h-64 overflow-auto rounded-lg bg-[#100d18] p-3 text-[10px] leading-5 text-cyan-100"><code>{item.code}</code></pre></>}
+                </article>)}</div>}
+            </div>
           </div>
         </section>
       </>}
