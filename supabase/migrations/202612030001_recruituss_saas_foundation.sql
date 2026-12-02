@@ -145,6 +145,26 @@ as $$
   );
 $$;
 
+
+create or replace function public.bootstrap_organization_owner()
+returns trigger language plpgsql security definer
+set search_path = ''
+as $
+begin
+  insert into public.organization_memberships
+    (organization_id,user_id,role,status,joined_at)
+  values
+    (new.id,new.created_by,'owner','active',now())
+  on conflict (organization_id,user_id) do nothing;
+  return new;
+end;
+$;
+
+drop trigger if exists organizations_bootstrap_owner on public.organizations;
+create trigger organizations_bootstrap_owner
+after insert on public.organizations
+for each row execute function public.bootstrap_organization_owner();
+
 alter table public.organizations enable row level security;
 alter table public.organization_memberships enable row level security;
 alter table public.subscription_plans enable row level security;
