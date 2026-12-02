@@ -38,10 +38,10 @@ export type SimulationTicket = {
   updated_at: string;
 };
 
-export async function loadSimulationWorkspace(): Promise<{ workspace: SimulationWorkspace; ticket: SimulationTicket }> {
+export async function loadSimulationWorkspace(): Promise<{ workspace: SimulationWorkspace | null; ticket: SimulationTicket | null; authenticated: boolean }> {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) throw new Error("Sign in to enter your company workspace.");
+  if (authError || !user) return { workspace: null, ticket: null, authenticated: false };
 
   let { data: workspace, error } = await supabase
     .from("simulation_workspaces")
@@ -90,7 +90,7 @@ export async function loadSimulationWorkspace(): Promise<{ workspace: Simulation
     }
   }
 
-  return { workspace, ticket: ticket as SimulationTicket };
+  return { workspace, ticket: ticket as SimulationTicket, authenticated: true };
 }
 
 const allowedTransitions: Record<SimulationTicket["status"], SimulationTicket["status"][]> = {
