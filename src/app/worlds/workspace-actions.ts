@@ -95,7 +95,7 @@ export async function loadSimulationWorkspace(): Promise<{ workspace: Simulation
     const { data } = await supabase.from("learning_world_attempts")
       .select("id,status,feedback,score,max_score")
       .eq("user_id", user.id).eq("world_code", "job_simulator")
-      .eq("activity_code", "nexora_ticket_" + ticket.id).maybeSingle();
+      .eq("activity_code", "nexora_ticket_" + ticket.id).order("submitted_at", { ascending: false }).limit(1).maybeSingle();
     assessment = data;
   }
   return { workspace, ticket: ticket as SimulationTicket, authenticated: true, assessment };
