@@ -410,3 +410,58 @@ export async function askNexoraColleague(ticketId:string,role:string,prompt:stri
  revalidatePath("/worlds/workspace/incident-room");
  return {role,prompt:question,response};
 }
+
+
+export async function loadNexoraCareerPassport() {
+ const supabase=await createClient();
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user) throw new Error("Sign in to view your Work Passport.");
+ const {data:workspace,error:workspaceError}=await supabase.from("simulation_workspaces").select("id,company_name,role_title,manager_name").eq("user_id",user.id).single();
+ if(workspaceError||!workspace) throw new Error("Your Nexora workspace could not be found.");
+ const {data:ticket,error:ticketError}=await supabase.from("simulation_tickets").select("id,ticket_key,title,status,updated_at").eq("workspace_id",workspace.id).eq("ticket_key","NEX-001").single();
+ if(ticketError||!ticket) throw new Error("Your linked Nexora ticket could not be found.");
+ const [attempts,mastery,activities,reviews]=await Promise.all([
+  supabase.from("learning_world_attempts").select("id,world_code,activity_code,status,score,max_score,feedback,submitted_at,graded_at").eq("user_id",user.id).order("submitted_at",{ascending:false}).limit(30),
+  supabase.from("learner_skill_mastery").select("skill_code,skill_name,mastery_score,mastery_level,evidence_count,next_recommendation,last_assessed_at").eq("user_id",user.id).order("updated_at",{ascending:false}).limit(50),
+  supabase.from("simulation_ticket_activity").select("id,activity_type,body,created_at").eq("ticket_id",ticket.id).order("created_at",{ascending:false}),
+  supabase.from("simulation_performance_reviews").select("id,period_code,self_reflection,manager_feedback,strengths,focus_areas,status,created_at").eq("ticket_id",ticket.id).order("created_at",{ascending:false})
+ ]);
+ for(const result of [attempts,mastery,activities,reviews]) if(result.error) throw new Error("Could not load Work Passport evidence: "+result.error.message);
+ const incident=await supabase.from("simulation_incident_activity").select("id,activity_type,body,payload,created_at").eq("ticket_id",ticket.id).order("created_at",{ascending:false});
+ if(incident.error) throw new Error("Could not load incident evidence: "+incident.error.message);
+ return {workspace,ticket,attempts:attempts.data??[],mastery:mastery.data??[],activities:activities.data??[],incident:incident.data??[],reviews:reviews.data??[]};
+}
+
+export async function submitNexoraPerformanceReview(period:string,reflection:string) {
+ const allowed=["30_day","60_day","90_day"];
+ const text=reflection.trim();
+ if(!allowed.includes(period)) throw new Error("Choose a valid review period.");
+ if(text.length<20||text.length>5000) throw new Error("Write a reflection between 20 and 5,000 characters.");
+ const {supabase,user,workspace,ticket}=await getNexoraIncidentContext();
+ const [ticketEvidence,incidentEvidence,assessment]=await Promise.all([
+  supabase.from("simulation_ticket_activity").select("activity_type").eq("ticket_id",ticket.id),
+  supabase.from("simulation_incident_activity").select("activity_type,payload").eq("ticket_id",ticket.id),
+  supabase.from("learning_world_attempts").select("id,status").eq("user_id",user.id).eq("world_code","job_simulator").eq("activity_code","nexora_ticket_"+ticket.id).order("submitted_at",{ascending:false}).limit(1).maybeSingle()
+ ]);
+ if(ticketEvidence.error||incidentEvidence.error||assessment.error) throw new Error("Could not assemble your review evidence.");
+ const kinds=new Set((ticketEvidence.data??[]).map(x=>x.activity_type));
+ const recovery=new Set((incidentEvidence.data??[]).filter(x=>x.activity_type==="recovery_action").map(x=>String(x.payload?.action??"")));
+ const strengths:string[]=[];
+ const focus:string[]=[];
+ if(kinds.has("investigation_note")) strengths.push("Documented an investigation and root-cause rationale");
+ else focus.push("Add a structured investigation note with supporting evidence");
+ if(kinds.has("code_submission")) strengths.push("Submitted a technical SQL/Python implementation");
+ else focus.push("Submit a reproducible SQL/Python implementation");
+ if(recovery.has("inspect_schema")&&recovery.has("enable_schema_evolution")) strengths.push("Identified schema drift and applied a backward-compatible evolution plan");
+ else focus.push("Complete source-to-target schema analysis and compatibility planning");
+ if(recovery.has("replay_incremental_batch")&&recovery.has("deduplicate_and_validate")) strengths.push("Completed simulated incremental replay and duplicate reconciliation");
+ else focus.push("Complete replay, idempotency and row-count reconciliation exercises");
+ if(assessment.data?.status==="graded") strengths.push("Has a graded Job Simulator assessment on record");
+ else focus.push("Obtain an authorized academy assessment before claiming verified mastery");
+ if(ticket.status!=="done") focus.push("Move NEX-001 through code review, QA and completion");
+ const feedback="Simulated manager review by "+workspace.manager_name+". This is formative training feedback, not an employment performance rating. Evidence reviewed: "+kinds.size+" ticket activity types, "+recovery.size+" recovery exercise steps, ticket status "+ticket.status+", assessment "+(assessment.data?.status??"not submitted")+". "+(strengths.length?"Strengths: "+strengths.join("; ")+". ":"")+(focus.length?"Development priorities: "+focus.join("; ")+".":"All configured evidence checkpoints are present; continue gathering independently verified assessment results.");
+ const {data,error}=await supabase.from("simulation_performance_reviews").insert({workspace_id:workspace.id,ticket_id:ticket.id,user_id:user.id,period_code:period,self_reflection:text,manager_feedback:feedback,strengths,focus_areas:focus,status:"manager_reviewed"}).select("id,period_code,self_reflection,manager_feedback,strengths,focus_areas,status,created_at").single();
+ if(error) throw new Error(error.code==="23505"?"A review for this period has already been submitted.":"Could not save performance review: "+error.message);
+ revalidatePath("/worlds/workspace/career");
+ return data;
+}
