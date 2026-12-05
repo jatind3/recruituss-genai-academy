@@ -601,3 +601,17 @@ body{font-feature-settings:"ss01" on,"cv11" on}
   .academy-app .overview-hero .ai-callout-grid{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:minmax(54px,auto)!important;max-width:100%!important}
   .academy-app .overview-hero .ai-callout-grid>.ai-callout{min-height:54px!important}
 }
+
+
+/* Hero content safety: never let entrance effects hide the primary dashboard message */
+.academy-app .overview-hero-copy,
+.academy-app .overview-hero-copy h2,
+.academy-app .overview-hero-copy p{
+  display:block!important;
+  opacity:1!important;
+  visibility:visible!important;
+  transform:none!important;
+}
+.academy-app .overview-hero-copy{position:relative;z-index:2;min-width:0}
+.academy-app .overview-hero-copy h2{color:#f7fbff!important}
+.academy-app .overview-hero-copy p{color:#d4e3f8!important}
