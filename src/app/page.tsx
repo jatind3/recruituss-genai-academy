@@ -125,6 +125,17 @@ export default function Home() {
   const heroScene = 0;
 
   useEffect(()=>{
+    const syncSection = () => {
+      const requested = new URLSearchParams(window.location.search).get("section");
+      const valid = ["Overview","Learning paths","Achievements","Skill progress","Leaderboard","Settings","M01"];
+      setActive(requested && valid.includes(requested) ? requested : "Overview");
+    };
+    syncSection();
+    window.addEventListener("popstate", syncSection);
+    return () => window.removeEventListener("popstate", syncSection);
+  }, []);
+
+  useEffect(()=>{
     const savedTheme=window.localStorage.getItem("recruituss-theme");
     if(savedTheme==="light"||savedTheme==="dark") { setTheme(savedTheme); document.documentElement.dataset.theme=savedTheme; }
   },[]);
@@ -230,7 +241,7 @@ export default function Home() {
   const filtered = useMemo(()=>modules.filter(m=>(m.id+" "+m.title+" "+m.description).toLowerCase().includes(query.toLowerCase())),[query]);
   const completedCount=completed.length;
   const progress=Math.round((completedCount/units.length)*100);
-  const sectionRoutes:Record<string,string>={"Overview":"/","Learning paths":"/#learning-paths","My learning":"/learn","Achievements":"/#achievements","Skill progress":"/#skill-progress","Leaderboard":"/#leaderboard","Settings":"/#settings","M01":"/learn"};
+  const sectionRoutes:Record<string,string>={"Overview":"/","Learning paths":"/?section=Learning%20paths","My learning":"/learn","Achievements":"/?section=Achievements","Skill progress":"/?section=Skill%20progress","Leaderboard":"/?section=Leaderboard","Settings":"/?section=Settings","M01":"/?section=M01"};
   const setPage=(label:string)=>{const routes:Record<string,string>={"Nexora Workspace":"/worlds/workspace","Industry projects":"/projects","Practice lab":"/practice-lab","Skill Passport":"/passport","Learning Worlds":"/worlds","Learning Studio":"/learn","SQL Academy":"/sql","Organizations":"/organizations"};const destination=routes[label]||sectionRoutes[label];if(destination){window.location.assign(destination);return;}setActive(label);setSelectedUnit(null);setMobileNav(false);window.scrollTo({top:0,behavior:"smooth"});};
   const openModule=(moduleCode="M01")=>{if(moduleCode==="M01"){setPage("M01");return;}window.location.assign("/learn");};
   const renderModuleCards=(list:Module[])=>(
