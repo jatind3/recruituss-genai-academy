@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Activity, ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, BrainCircuit,
+  Activity, ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, BrainCircuit, Building2,
   Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Code2, Compass,
   Cpu, Database, Cloud, Flame, GraduationCap, LayoutDashboard, LockKeyhole, Menu, PanelLeftClose,
   PanelLeftOpen, Play, Search, Settings2, Sparkles, Target, Trophy, Users, Zap,
@@ -80,7 +80,7 @@ const unitConcepts = [
 ];
 
 const navGroups: {label:string;items:NavItem[]}[] = [
-  {label:"LEARN",items:[{label:"Overview",Icon:LayoutDashboard},{label:"Learning paths",Icon:Compass},{label:"Learning Worlds",Icon:Globe2},{label:"Nexora Workspace",Icon:FolderKanban},{label:"Skill Passport",Icon:BadgeCheck},{label:"My learning",Icon:BookOpen},{label:"Practice lab",Icon:Code2},{label:"Industry projects",Icon:FolderKanban},{label:"Learning Studio",Icon:BookMarked},{label:"SQL Academy",Icon:Database}]},
+  {label:"LEARN",items:[{label:"Overview",Icon:LayoutDashboard},{label:"Learning paths",Icon:Compass},{label:"Learning Worlds",Icon:Globe2},{label:"Nexora Workspace",Icon:FolderKanban},{label:"Skill Passport",Icon:BadgeCheck},{label:"My learning",Icon:BookOpen},{label:"Practice lab",Icon:Code2},{label:"Industry projects",Icon:FolderKanban},{label:"Learning Studio",Icon:BookMarked},{label:"SQL Academy",Icon:Database},{label:"Organizations",Icon:Building2}]},
   {label:"PROGRESS",items:[{label:"Achievements",Icon:Trophy},{label:"Skill progress",Icon:Activity},{label:"Leaderboard",Icon:Users}]}
 ];
 
