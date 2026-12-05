@@ -463,3 +463,19 @@ body{font-feature-settings:"ss01" on,"cv11" on}
  .academy-app .overview-hero .ai-architecture{min-height:280px!important}
  .academy-app .overview-metric{min-height:100px;padding:14px!important}
 }
+
+
+/* SQL Academy — deliberate dark technical workspace, aligned with the product system */
+.zone-sql{background:radial-gradient(ellipse at 78% 0%,rgba(36,83,160,.22),transparent 36%),#080f20!important;color:#e8f0ff!important}
+.zone-sql>div{max-width:1500px}
+.zone-sql h1,.zone-sql h2,.zone-sql h3{font-family:'Manrope',sans-serif;letter-spacing:-.04em}
+.zone-sql :is(article,section,.glass){border:1px solid rgba(148,176,220,.15);border-radius:16px;box-shadow:0 12px 35px rgba(0,0,0,.18)}
+.zone-sql button{min-height:38px;border-radius:10px;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.zone-sql button:focus-visible,.zone-sql a:focus-visible,.zone-sql textarea:focus-visible{outline:2px solid #4ce2d1;outline-offset:3px}
+.zone-sql textarea,.zone-sql pre,.zone-sql code{font-variant-ligatures:none;tab-size:4}
+.zone-sql textarea{line-height:1.7;caret-color:#54e5d3}
+.zone-sql input,.zone-sql select{min-height:40px;border-radius:10px}
+.zone-sql :is(.text-slate-400,.text-slate-500){color:#9aacc7!important}
+.zone-sql .bg-slate-900{background:#111e34!important}
+.zone-sql .border-slate-700,.zone-sql .border-slate-800{border-color:#263a59!important}
+@media(max-width:700px){.zone-sql{padding-inline:14px}.zone-sql :is(article,section){padding:15px!important}}
