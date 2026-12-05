@@ -245,14 +245,14 @@ export default function Home() {
 
   const scene=heroScenes[heroScene];
   const renderOverview=()=> <div className="overview-redesign space-y-10">
-    <section className="overview-hero relative isolate overflow-hidden rounded-[32px] border border-violet-300/15">
+    <section id="overview" aria-labelledby="dashboard-heading" className="overview-hero relative isolate overflow-hidden rounded-[32px] border border-violet-300/15">
       <div className="overview-hero-bg absolute inset-0 -z-10"/>
       <div className="overview-noise absolute inset-0 -z-10"/>
       <div className="grid min-h-[560px] lg:grid-cols-[1.05fr_.95fr]">
         <div className="relative z-10 flex flex-col justify-center px-7 py-12 md:px-12 lg:py-16 xl:px-16">
           <div className="mb-8 flex w-fit items-center gap-2 border-b border-violet-300/30 pb-3 text-[10px] font-bold uppercase tracking-[.26em] text-violet-200"><span className="h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_16px_rgba(103,232,249,.9)]"/>{scene.eyebrow} <span className="text-violet-400/70">/</span> RECRUITUSS ACADEMY</div>
           <div className="overview-hero-copy">
-            <h2 className="max-w-3xl text-[clamp(3.2rem,6vw,5.9rem)] font-black leading-[.94] tracking-[-.065em] text-[#f7f4ff]">{scene.title}<span className="overview-title-accent mt-2 block">{scene.subtitle}</span></h2>
+            <h1 id="dashboard-heading" className="max-w-3xl text-[clamp(3.2rem,6vw,5.9rem)] font-black leading-[.94] tracking-[-.065em] text-[#f7f4ff]">{scene.title}<span className="overview-title-accent mt-2 block">{scene.subtitle}</span></h1>
             <p className="mt-7 max-w-lg text-sm leading-7 text-[#bdb5d2] md:text-base">{scene.detail} Explore the academy, learn by doing and prove what you can do.</p>
           </div>
           <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -335,8 +335,8 @@ export default function Home() {
       </div>
     </section>
 
-    <section>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-4"><div><div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-300">The roadmap</div><h2 className="mt-2 text-2xl font-black tracking-tight text-white">Explore your learning journey</h2><p className="mt-1 text-xs text-[#948aa5]">Four levels. Fourteen modules. One path to production-ready skills.</p></div><button onClick={()=>setPage("Learning paths")} className="overview-secondary inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] font-bold text-violet-200 transition hover:-translate-y-0.5">View full roadmap <ArrowUpRight size={13}/></button></div>
+    <section id="learning-paths" aria-labelledby="learning-paths-heading">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4"><div><div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-300">The roadmap</div><h2 id="learning-paths-heading" className="mt-2 text-2xl font-black tracking-tight text-white">Explore your learning journey</h2><p className="mt-1 text-xs text-[#948aa5]">Four levels. Fourteen modules. One path to production-ready skills.</p></div><button onClick={()=>setPage("Learning paths")} className="overview-secondary inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] font-bold text-violet-200 transition hover:-translate-y-0.5">View full roadmap <ArrowUpRight size={13}/></button></div>
       <div className="grid gap-4 xl:grid-cols-2">{levels.map((level,i)=>{const group=modules.filter(m=>m.level===level.key);return <motion.div key={level.key} initial={{opacity:0,y:20}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.1}} className="overview-panel rounded-2xl border p-5 transition hover:-translate-y-0.5"><div className="flex items-start justify-between gap-3"><div><div className="text-[9px] font-bold uppercase tracking-[.2em] text-violet-300">LEVEL 0{i+1}</div><h3 className="mt-2 text-base font-bold text-white">{level.name}</h3><p className="mt-1 text-[10px] text-[#8f849f]">{level.desc}</p></div><span className="rounded-lg bg-violet-500/10 px-2.5 py-1.5 text-[9px] font-bold text-violet-200">{level.range}</span></div><div className="mt-4 flex items-center justify-between border-t border-white/[.07] pt-3 text-[10px] text-[#8f849f]"><span>{group.length} modules in this level</span><span>{group.filter(m=>m.available).length} published</span></div><div className="mt-4 flex flex-wrap gap-2">{group.map(m=><button key={m.id} onClick={()=>role==="admin"?window.location.assign(`/admin/curriculum?module=${encodeURIComponent(m.id)}`):m.available?openModule(m.id):setPage("Learning paths")} className={`rounded-lg border px-3 py-2 text-[10px] font-semibold transition hover:-translate-y-0.5 ${m.available?"border-violet-300/25 bg-violet-500/15 text-violet-100":"border-white/[.07] bg-white/[.025] text-[#9388a4]"}`}>{m.id} · {m.title.split(" ").slice(0,3).join(" ")}</button>)}</div></motion.div>})}</div>
     </section>
   </div>;
