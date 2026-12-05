@@ -21,7 +21,7 @@ export default async function PracticalLabDetail({
   if (!lab) notFound();
 
   const { data: tasks, error } = await supabase.from("academy_lab_tasks")
-    .select("id,title,prompt,task_type,options,points,position,difficulty,code_language,function_signature,constraints_text,examples,test_cases,hints")
+    .select("id,title,prompt,task_type,options,points,position,difficulty,code_language,function_signature,constraints_text,examples,hints")
     .eq("lab_id", lab.id).order("position");
 
   const { data: attempts } = await supabase.from("academy_lab_attempts")
