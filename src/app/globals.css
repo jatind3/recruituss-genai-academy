@@ -523,25 +523,81 @@ body{font-feature-settings:"ss01" on,"cv11" on}
 .zone-worlds .glass{overflow:hidden}
 .zone-passport{background:radial-gradient(ellipse at 88% 0%,rgba(11,169,149,.08),transparent 32%),#f3f7fc!important}
 
-/* Homepage hero repair: keep the story visible and the visual elements in-flow */
-.academy-app .overview-hero>.grid{min-height:0!important;align-items:stretch}
-.academy-app .overview-hero>.grid>div:first-child{padding-top:clamp(34px,4vw,58px)!important;padding-bottom:clamp(34px,4vw,58px)!important}
-.academy-app .overview-hero .ai-architecture{min-height:0!important;display:flex!important;gap:18px!important;padding:34px clamp(16px,2vw,32px)!important}
-.academy-app .overview-hero .ai-chip-scene{transform:scale(.82) rotateX(55deg) rotateZ(-35deg);margin-block:-18px;}
-.academy-app .overview-hero .ai-callout-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}
-.academy-app .overview-hero .ai-callout-grid .ai-callout{position:relative!important;inset:auto!important;min-width:0!important;width:100%;min-height:58px;padding:9px 10px!important;background:rgba(5,30,68,.82)!important;border-color:rgba(75,218,224,.3)!important}
-.academy-app .overview-hero .ai-callout-grid .ai-callout b{font-size:10px;line-height:1.25}
-.academy-app .overview-hero .ai-callout-grid .ai-callout small{font-size:8px;line-height:1.25}
-@media(max-width:1023px){.academy-app .overview-hero>.grid{grid-template-columns:1fr!important}.academy-app .overview-hero .ai-architecture{min-height:0!important;padding-top:12px!important}.academy-app .overview-hero .ai-chip-scene{transform:scale(.72) rotateX(55deg) rotateZ(-35deg);margin-block:-35px}}
-@media(max-width:560px){.academy-app .overview-hero .ai-callout-grid{grid-template-columns:1fr!important;max-width:100%!important}.academy-app .overview-hero .ai-callout-grid .ai-callout{min-height:52px}.academy-app .overview-hero>.grid>div:first-child{padding-inline:22px!important}.academy-app .overview-hero .ai-architecture{padding-inline:18px!important}}
-
-/* Final hero geometry correction: prevent CSS Grid from stretching feature cards into giant tiles */
-.academy-app .overview-hero>.grid{min-height:0!important;align-items:start!important}
-.academy-app .overview-hero .ai-architecture{height:auto!important;min-height:560px!important;align-self:start!important;justify-content:center!important;gap:22px!important;padding:42px 28px!important}
-.academy-app .overview-hero .ai-chip-scene{display:block!important;flex:0 0 190px!important;width:230px!important;height:190px!important;transform:scale(.72) rotateX(55deg) rotateZ(-35deg)!important;margin:0!important}
-.academy-app .overview-hero .ai-callout-grid{flex:0 0 auto!important;align-content:start!important;align-items:stretch!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(68px,auto))!important;grid-auto-rows:min-content!important;width:min(100%,430px)!important;max-width:430px!important}
-.academy-app .overview-hero .ai-callout-grid>.ai-callout{position:relative!important;inset:auto!important;display:flex!important;align-self:stretch!important;justify-self:stretch!important;width:100%!important;height:auto!important;min-height:68px!important;max-height:84px!important;padding:12px!important}
-.academy-app .overview-hero .ai-callout-grid>.ai-callout b{font-size:11px!important}
-.academy-app .overview-hero .ai-callout-grid>.ai-callout small{font-size:9px!important}
-@media(max-width:1023px){.academy-app .overview-hero>.grid{grid-template-columns:1fr!important}.academy-app .overview-hero .ai-architecture{min-height:0!important;padding:24px 18px 36px!important}.academy-app .overview-hero .ai-chip-scene{flex-basis:160px!important;height:160px!important;transform:scale(.62) rotateX(55deg) rotateZ(-35deg)!important}}
-@media(max-width:560px){.academy-app .overview-hero .ai-callout-grid{grid-template-columns:1fr!important;grid-template-rows:none!important;max-width:100%!important}.academy-app .overview-hero .ai-callout-grid>.ai-callout{max-height:none!important;min-height:56px!important}.academy-app .overview-hero .ai-architecture{gap:14px!important}}
+/* Homepage hero — one responsive layout system; no fixed-height blank column */
+.academy-app .overview-hero>.grid{
+  min-height:0!important;
+  align-items:center!important;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+}
+.academy-app .overview-hero>.grid>div:first-child{
+  min-width:0;
+  padding-top:clamp(34px,3.8vw,54px)!important;
+  padding-bottom:clamp(34px,3.8vw,54px)!important;
+}
+.academy-app .overview-hero h2{
+  max-width:12ch;
+  font-size:clamp(2.85rem,4.35vw,4.65rem)!important;
+  line-height:.98!important;
+  letter-spacing:-.06em!important;
+}
+.academy-app .overview-hero .ai-architecture{
+  min-width:0;
+  min-height:clamp(420px,34vw,470px)!important;
+  height:auto!important;
+  align-self:stretch!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:14px!important;
+  padding:24px clamp(16px,2vw,28px)!important;
+}
+.academy-app .overview-hero .ai-chip-scene{
+  display:block!important;
+  flex:0 0 220px!important;
+  width:230px!important;
+  height:220px!important;
+  transform:scale(.72) rotateX(55deg) rotateZ(-35deg)!important;
+  margin:0!important;
+}
+.academy-app .overview-hero .ai-callout-grid{
+  display:grid!important;
+  flex:0 0 auto!important;
+  align-content:center!important;
+  align-items:stretch!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-rows:minmax(62px,auto)!important;
+  gap:10px!important;
+  width:min(100%,430px)!important;
+  max-width:430px!important;
+}
+.academy-app .overview-hero .ai-callout-grid>.ai-callout{
+  position:relative!important;
+  inset:auto!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-self:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:62px!important;
+  max-height:none!important;
+  padding:10px 12px!important;
+  background:rgba(5,30,68,.82)!important;
+  border-color:rgba(75,218,224,.3)!important;
+}
+.academy-app .overview-hero .ai-callout-grid>.ai-callout b{font-size:10px!important;line-height:1.3!important}
+.academy-app .overview-hero .ai-callout-grid>.ai-callout small{font-size:8px!important;line-height:1.3!important}
+@media(max-width:1023px){
+  .academy-app .overview-hero>.grid{grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important}
+  .academy-app .overview-hero>.grid>div:first-child{padding:38px 36px 22px!important}
+  .academy-app .overview-hero h2{font-size:clamp(2.8rem,7vw,4.4rem)!important}
+  .academy-app .overview-hero .ai-architecture{min-height:0!important;padding:10px 24px 34px!important;gap:8px!important}
+  .academy-app .overview-hero .ai-chip-scene{flex-basis:170px!important;height:170px!important;transform:scale(.62) rotateX(55deg) rotateZ(-35deg)!important}
+}
+@media(max-width:560px){
+  .academy-app .overview-hero>.grid>div:first-child{padding:30px 22px 16px!important}
+  .academy-app .overview-hero h2{font-size:clamp(2.45rem,11vw,3.25rem)!important}
+  .academy-app .overview-hero .ai-architecture{padding:4px 18px 26px!important}
+  .academy-app .overview-hero .ai-callout-grid{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:minmax(54px,auto)!important;max-width:100%!important}
+  .academy-app .overview-hero .ai-callout-grid>.ai-callout{min-height:54px!important}
+}
