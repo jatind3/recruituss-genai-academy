@@ -248,7 +248,7 @@ export default function Home() {
       <div className="overview-noise absolute inset-0 -z-10"/>
       <div className="grid min-h-[560px] lg:grid-cols-[1.05fr_.95fr]">
         <div className="relative z-10 flex flex-col justify-center px-7 py-12 md:px-12 lg:py-16 xl:px-16">
-          <div className="mb-8 flex w-fit items-center gap-2 border-b border-violet-300/30 pb-3 text-[10px] font-bold uppercase tracking-[.26em] text-violet-200"><span className="h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_16px_rgba(103,232,249,.9)]"/>{scene.eyebrow} <span className="text-violet-400/70">/</span> RECRUITUSS ACADEMY</motion.div>
+          <div className="mb-8 flex w-fit items-center gap-2 border-b border-violet-300/30 pb-3 text-[10px] font-bold uppercase tracking-[.26em] text-violet-200"><span className="h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_16px_rgba(103,232,249,.9)]"/>{scene.eyebrow} <span className="text-violet-400/70">/</span> RECRUITUSS ACADEMY</div>
           <div className="overview-hero-copy">
             <h2 className="max-w-3xl text-[clamp(3.2rem,6vw,5.9rem)] font-black leading-[.94] tracking-[-.065em] text-[#f7f4ff]">{scene.title}<span className="overview-title-accent mt-2 block">{scene.subtitle}</span></h2>
             <p className="mt-7 max-w-lg text-sm leading-7 text-[#bdb5d2] md:text-base">{scene.detail} Explore the academy, learn by doing and prove what you can do.</p>
@@ -258,7 +258,7 @@ export default function Home() {
             <button onClick={()=>setPage("My learning")} className="overview-secondary inline-flex items-center gap-2 rounded-xl px-5 py-4 text-xs font-semibold text-[#e8e1f7] transition duration-300 hover:-translate-y-1"><Play size={14}/> Continue learning</button>
           </div>
           <div className="mt-12 grid max-w-lg grid-cols-3 gap-5 border-t border-white/10 pt-6">
-            {[["14","Modules"],["4","Learning levels"],["5","Portfolio projects"]].map(([v,l])=><div key={l}><div className="text-3xl font-black tracking-tight text-white md:text-4xl">{v}</div><div className="mt-1 text-[9px] font-semibold uppercase tracking-[.16em] text-[#9185b0]">{l}</div></motion.div>)}
+            {[["14","Modules"],["4","Learning levels"],["5","Portfolio projects"]].map(([v,l])=><div key={l}><div className="text-3xl font-black tracking-tight text-white md:text-4xl">{v}</div><div className="mt-1 text-[9px] font-semibold uppercase tracking-[.16em] text-[#9185b0]">{l}</div></div>)}
           </div>
         </div>
         <div className="overview-visual ai-architecture relative flex min-h-0 flex-col items-center justify-center gap-5 overflow-hidden px-6 py-10 lg:py-12">
