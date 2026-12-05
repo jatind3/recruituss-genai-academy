@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { LucideIcon } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   Activity, ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, BrainCircuit, Building2,
   Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Code2, Compass,
@@ -121,16 +121,11 @@ export default function Home() {
   const [role,setRole] = useState<"admin"|"learner">("learner");
   const [authReady,setAuthReady] = useState(false);
   const [theme,setTheme] = useState<"light"|"dark">("light");
-  const [heroScene,setHeroScene] = useState(0);
+  const heroScene = 0;
 
   useEffect(()=>{
     const savedTheme=window.localStorage.getItem("recruituss-theme");
     if(savedTheme==="light"||savedTheme==="dark") { setTheme(savedTheme); document.documentElement.dataset.theme=savedTheme; }
-  },[]);
-
-  useEffect(()=>{
-    const timer=window.setInterval(()=>setHeroScene(current=>(current+1)%heroScenes.length),6500);
-    return ()=>window.clearInterval(timer);
   },[]);
 
   useEffect(()=>{
@@ -254,12 +249,10 @@ export default function Home() {
       <div className="grid min-h-[560px] lg:grid-cols-[1.05fr_.95fr]">
         <div className="relative z-10 flex flex-col justify-center px-7 py-12 md:px-12 lg:py-16 xl:px-16">
           <motion.div initial={{opacity:0,x:-16}} animate={{opacity:1,x:0}} transition={{delay:.12,duration:.55}} className="mb-8 flex w-fit items-center gap-2 border-b border-violet-300/30 pb-3 text-[10px] font-bold uppercase tracking-[.26em] text-violet-200"><span className="h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_16px_rgba(103,232,249,.9)]"/>{scene.eyebrow} <span className="text-violet-400/70">/</span> RECRUITUSS ACADEMY</motion.div>
-          <AnimatePresence mode="wait">
-            <motion.div key={scene.title} initial={{opacity:0,y:24,filter:"blur(8px)"}} animate={{opacity:1,y:0,filter:"blur(0px)"}} exit={{opacity:0,y:-12,filter:"blur(5px)"}} transition={{duration:.55,ease:[.22,1,.36,1]}}>
-              <h2 className="max-w-3xl text-[clamp(3.2rem,6vw,5.9rem)] font-black leading-[.94] tracking-[-.065em] text-[#f7f4ff]">{scene.title}<span className="overview-title-accent mt-2 block">{scene.subtitle}</span></h2>
-              <p className="mt-7 max-w-lg text-sm leading-7 text-[#bdb5d2] md:text-base">{scene.detail} Explore the academy, learn by doing and prove what you can do.</p>
-            </motion.div>
-          </AnimatePresence>
+          <div className="overview-hero-copy">
+            <h2 className="max-w-3xl text-[clamp(3.2rem,6vw,5.9rem)] font-black leading-[.94] tracking-[-.065em] text-[#f7f4ff]">{scene.title}<span className="overview-title-accent mt-2 block">{scene.subtitle}</span></h2>
+            <p className="mt-7 max-w-lg text-sm leading-7 text-[#bdb5d2] md:text-base">{scene.detail} Explore the academy, learn by doing and prove what you can do.</p>
+          </div>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <button onClick={()=>setPage("Learning paths")} className="overview-primary group inline-flex items-center gap-3 rounded-xl px-6 py-4 text-xs font-bold text-white transition duration-300 hover:-translate-y-1">Explore learning paths <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"/></button>
             <button onClick={()=>setPage("My learning")} className="overview-secondary inline-flex items-center gap-2 rounded-xl px-5 py-4 text-xs font-semibold text-[#e8e1f7] transition duration-300 hover:-translate-y-1"><Play size={14}/> Continue learning</button>
