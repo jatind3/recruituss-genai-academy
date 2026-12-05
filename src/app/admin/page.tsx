@@ -13,7 +13,7 @@ export default async function AdminPage() {
  const [
   {count:modules},{count:publishedTopics},{count:allTopics},
   {count:publishedQuestions},{count:allQuestions},
-  {count:publishedLabs},{count:publishedProjects}
+  {count:publishedLabs},{count:publishedProjects},{count:templateLike}
  ]=await Promise.all([
   supabase.from("modules").select("id",{count:"exact",head:true}).eq("published",true),
   supabase.from("curriculum_subtopics").select("id",{count:"exact",head:true}).eq("content_status","published"),
@@ -21,18 +21,21 @@ export default async function AdminPage() {
   supabase.from("question_bank").select("id",{count:"exact",head:true}).eq("review_status","published"),
   supabase.from("question_bank").select("id",{count:"exact",head:true}),
   supabase.from("academy_labs").select("id",{count:"exact",head:true}).eq("status","published"),
-  supabase.from("projects").select("id",{count:"exact",head:true}).eq("published",true)
+  supabase.from("projects").select("id",{count:"exact",head:true}).eq("published",true),
+  supabase.from("question_bank").select("id",{count:"exact",head:true}).or("prompt.ilike.%Explain the key concepts%,prompt.ilike.%describe your approach, assumptions, implementation steps, trade-offs%")
  ]);
  const readiness=[
   {label:"Published modules",value:modules??0,detail:"Curriculum structure",href:"/admin/curriculum",tone:"blue"},
   {label:"Published subtopics",value:`${publishedTopics??0} / ${allTopics??0}`,detail:"Learner-visible lessons",href:"/admin/curriculum",tone:"teal"},
   {label:"Published questions",value:`${publishedQuestions??0} / ${allQuestions??0}`,detail:"Reviewed question bank",href:"/admin/questions",tone:"amber"},
   {label:"Published labs",value:publishedLabs??0,detail:"Practice catalogue",href:"/admin/labs",tone:"violet"},
-  {label:"Published projects",value:publishedProjects??0,detail:"Portfolio projects",href:"/admin/projects",tone:"blue"}
+  {label:"Published projects",value:publishedProjects??0,detail:"Portfolio projects",href:"/admin/projects",tone:"blue"},
+  {label:"Template-like prompts",value:templateLike??0,detail:"Require substantive rewrite",href:"/admin/questions",tone:"amber"}
  ];
  const blockers=[
   (allTopics??0)-(publishedTopics??0)>0?`${(allTopics??0)-(publishedTopics??0)} curriculum subtopics are still unpublished.`:null,
-  (allQuestions??0)-(publishedQuestions??0)>0?`${(allQuestions??0)-(publishedQuestions??0)} question-bank records are not published. Review quality before release.`:null
+  (allQuestions??0)-(publishedQuestions??0)>0?`${(allQuestions??0)-(publishedQuestions??0)} question-bank records are not published. Review quality before release.`:null,
+  (templateLike??0)>0?`${templateLike??0} question prompts match generic authoring templates and need individual review.`:null
  ].filter(Boolean);
  return <main className="ambient zone-admin min-h-screen px-5 py-10 md:px-10"><div className="mx-auto max-w-6xl">
   <div className="mb-8"><div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-300">RecruitUSS GenAI Academy</div><h1 className="mt-2 text-3xl font-semibold">Admin console</h1><p className="mt-2 text-sm text-[#a99fbb]">Manage academy access, course content and team membership. Signed in as {profile.full_name||user.email}.</p></div>
