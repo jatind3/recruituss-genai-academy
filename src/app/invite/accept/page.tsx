@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle2, Loader2, LockKeyhole } from "lucide-react";
 
-export default function AcceptInvitationPage() {
+function AcceptInvitationContent() {
   const params=useSearchParams();
   const router=useRouter();
   const [status,setStatus]=useState<"checking"|"ready"|"busy"|"success"|"error">("checking");
@@ -34,4 +34,13 @@ export default function AcceptInvitationPage() {
     {status==="success"&&<Link href="/organizations" className="mt-6 inline-block text-sm font-semibold text-blue-700">Open workspaces</Link>}
     <p className="mt-6 text-[11px] leading-5 text-slate-400">You must be signed in using the email address the invitation was sent to. Invitation links are single-use and expire after seven days.</p>
   </section></main>;
+}
+
+
+export default function AcceptInvitationPage() {
+  return (
+    <Suspense fallback={<main className="grid min-h-screen place-items-center bg-[#f4f7fc] px-5 text-[#102044]"><p className="text-sm text-slate-600">Loading invitation…</p></main>}>
+      <AcceptInvitationContent />
+    </Suspense>
+  );
 }
