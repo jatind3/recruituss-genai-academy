@@ -81,3 +81,20 @@ The 550 question-bank rows are all still in draft review status. They must not b
 ## Release status
 
 This branch is an incremental design-system pass, not a claim that all route, content, runtime or security gates are complete. Preview build and visual inspection must be confirmed before merging. Live Supabase content has only been inspected read-only in this increment.
+
+## Additional implementation and content diagnostics
+
+- SQL Academy now has its own scoped technical-workspace visual treatment.
+- Learning Studio, practice catalogue, project catalogue, Nexora workplace and simulation pages have route-specific refinements rather than relying only on global overrides.
+- Universal Workbench now reports PySpark, KQL and YAML as `AUTHORING`, not `SUCCESS`, because those modes do not execute or validate code in this deployment. Python and SQLite remain browser-side runtimes.
+- Admin content readiness now flags generic question templates separately from publication counts.
+
+### Question-bank quality diagnostic (read-only, 2026-12-05)
+
+- 550 total records; 0 published.
+- 315 distinct prompt strings across 550 rows.
+- 66 prompts match known generic authoring-template phrasing.
+- 91 prompts are under 120 characters.
+- 550 rows have empty `options` arrays. This is not automatically a defect for short-answer/scenario question types, but all answer keys, model answers and rubrics need schema-aware validation before publication.
+
+These are diagnostic indicators, not an automated quality verdict. No question-bank records were changed or bulk-published.
