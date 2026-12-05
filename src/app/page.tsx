@@ -306,12 +306,30 @@ export default function Home() {
         <button onClick={()=>setPage("M01")} className="overview-secondary mt-6 inline-flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-bold text-violet-100 transition hover:-translate-y-0.5">Open your module <ArrowRight size={14}/></button>
       </div>
       <div className="continue-learning-panel relative overflow-hidden rounded-2xl p-6">
-        <div className="relative z-10 flex items-center justify-between"><div className="text-lg font-bold">Continue learning</div><button onClick={()=>setPage("My learning")} className="inline-flex items-center gap-2 text-xs font-semibold">Resume <ArrowUpRight size={14}/></button></div>
-        <div className="relative z-10 mt-5 flex items-center gap-4">
-          <div className="course-art"><div className="course-art-cube"/><div className="course-art-cube second"/></div>
-          <div className="min-w-0 flex-1"><div className="text-[9px] font-bold tracking-[.2em] text-teal-300">MODULE 05</div><h3 className="mt-2 text-lg font-bold leading-tight">RAG Systems with Real-World Data</h3><div className="mt-3 flex flex-wrap items-center gap-3 text-[10px] opacity-80"><span>Lesson 3 of 8</span><span>·</span><span>24 min</span></div></div>
-          <button aria-label="Resume learning" onClick={()=>setPage("My learning")} className="resume-play"><Play size={17} fill="currentColor"/></button>
+        <div className="relative z-10 flex items-center justify-between gap-3">
+          <div>
+            <div className="text-lg font-bold">Continue learning</div>
+            <p className="mt-1 text-xs text-blue-100/75">Your next step, based on recorded activity.</p>
+          </div>
+          <button onClick={()=>setPage("My learning")} className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold">Open learning <ArrowUpRight size={14}/></button>
         </div>
+        {completedCount > 0 && units.length > 0 ? (
+          <div className="relative z-10 mt-5 flex flex-wrap items-center gap-4">
+            <div className="course-art" aria-hidden="true"><div className="course-art-cube"/><div className="course-art-cube second"/></div>
+            <div className="min-w-0 flex-1">
+              <div className="text-[11px] font-bold tracking-[.12em] text-teal-200">MODULE 01 · FOUNDATIONS</div>
+              <h3 className="mt-2 text-lg font-bold leading-tight">Artificial Intelligence Foundations</h3>
+              <p className="mt-2 text-sm text-blue-100/80">{completedCount} of {units.length} topics completed · {progress}% complete</p>
+            </div>
+            <button aria-label="Resume learning paths" onClick={()=>setPage("Learning paths")} className="resume-play"><Play size={17} fill="currentColor"/></button>
+          </div>
+        ) : (
+          <div className="relative z-10 mt-5 rounded-xl border border-white/15 bg-white/[.06] p-5">
+            <div className="text-sm font-semibold">Your learning journey starts here</div>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-blue-100/80">No completed topics are recorded yet. Explore the published learning paths to choose your first lesson. Your progress will appear here after it is saved.</p>
+            <button onClick={()=>setPage("Learning paths")} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-teal-300 px-4 py-2.5 text-sm font-bold text-slate-950">Explore learning paths <ArrowRight size={15}/></button>
+          </div>
+        )}
       </div>
     </section>
 
