@@ -407,3 +407,59 @@ body{font-feature-settings:"ss01" on,"cv11" on}
 @media(prefers-reduced-motion:reduce){
   :where(.zone-labs,.zone-projects,.zone-passport,.zone-worlds,.zone-admin,.zone-workbench,.zone-organizations) *{scroll-behavior:auto!important;transition:none!important}
 }
+
+
+/* Learner command centre and in-app section refinements */
+.academy-app .overview-redesign{gap:clamp(22px,3vw,38px)!important}
+.academy-app .overview-hero{min-height:0!important;border-radius:24px!important}
+.academy-app .overview-hero .grid{min-height:450px!important}
+.academy-app .overview-hero h2{font-size:clamp(2.7rem,5vw,4.8rem)!important;line-height:.99!important;max-width:760px}
+.academy-app .overview-hero p{max-width:560px;font-size:14px!important;line-height:1.8!important}
+.academy-app .overview-hero .ai-architecture{min-height:390px!important}
+.academy-app .overview-metric{min-height:118px;padding:18px!important}
+.academy-app .overview-metric :is(.text-3xl,.text-4xl){font-size:clamp(1.55rem,2.5vw,2.1rem)!important}
+.academy-app .overview-panel{padding:clamp(16px,2vw,24px)!important}
+.academy-app .overview-panel h3{font-size:15px!important}
+.academy-app .academy-sidebar{width:260px}
+.academy-app .academy-sidebar button{font-size:12px!important}
+.academy-app .academy-topbar{padding-inline:clamp(14px,2vw,28px)!important}
+.academy-app .academy-page-content{max-width:1600px!important}
+.academy-app .academy-page-content>footer{margin-top:34px!important}
+.academy-app .continue-learning-panel{min-height:190px!important}
+.academy-app .continue-learning-panel button{min-height:42px}
+.academy-app .overview-redesign :is(.grid,.flex){min-width:0}
+.academy-app .overview-redesign .overview-panel p{line-height:1.65}
+.academy-app .zone-paths,.academy-app .zone-progress,.academy-app .zone-practice,
+.academy-app .zone-achievements,.academy-app .zone-skills,.academy-app .zone-community{
+  color:#14284d!important;
+}
+.academy-app .zone-paths .glass,.academy-app .zone-progress .glass,
+.academy-app .zone-practice .glass,.academy-app .zone-achievements .glass,
+.academy-app .zone-skills .glass,.academy-app .zone-community .glass{
+  background:#fff!important;border:1px solid #dce6f2!important;border-radius:17px!important;
+  box-shadow:0 7px 22px rgba(22,51,94,.055)!important;
+}
+.academy-app .zone-paths :is(h1,h2,h3),.academy-app .zone-progress :is(h1,h2,h3),
+.academy-app .zone-practice :is(h1,h2,h3),.academy-app .zone-achievements :is(h1,h2,h3),
+.academy-app .zone-skills :is(h1,h2,h3),.academy-app .zone-community :is(h1,h2,h3){color:#14284d!important}
+.academy-app .zone-paths p,.academy-app .zone-progress p,.academy-app .zone-practice p,
+.academy-app .zone-achievements p,.academy-app .zone-skills p,.academy-app .zone-community p{color:#627590}
+.academy-app .zone-paths button,.academy-app .zone-progress button,.academy-app .zone-practice button,
+.academy-app .zone-achievements button,.academy-app .zone-skills button,.academy-app .zone-community button{min-height:38px}
+.academy-app .zone-paths .text-violet-300,.academy-app .zone-progress .text-violet-300,
+.academy-app .zone-practice .text-violet-300,.academy-app .zone-achievements .text-violet-300,
+.academy-app .zone-skills .text-violet-300,.academy-app .zone-community .text-violet-300{color:#465fd0!important}
+.academy-app .zone-paths .text-white,.academy-app .zone-progress .text-white,
+.academy-app .zone-practice .text-white,.academy-app .zone-achievements .text-white,
+.academy-app .zone-skills .text-white,.academy-app .zone-community .text-white{color:#14284d!important}
+@media(max-width:1023px){
+ .academy-app .overview-hero .grid{min-height:0!important}
+ .academy-app .overview-hero .ai-architecture{min-height:330px!important}
+}
+@media(max-width:640px){
+ .academy-app .overview-hero{border-radius:18px!important}
+ .academy-app .overview-hero .grid{min-height:0!important}
+ .academy-app .overview-hero h2{font-size:clamp(2.4rem,12vw,3.5rem)!important}
+ .academy-app .overview-hero .ai-architecture{min-height:280px!important}
+ .academy-app .overview-metric{min-height:100px;padding:14px!important}
+}
