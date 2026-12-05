@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { LucideIcon } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   Activity, ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, BrainCircuit, Building2,
   Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Code2, Compass,
@@ -121,16 +121,11 @@ export default function Home() {
   const [role,setRole] = useState<"admin"|"learner">("learner");
   const [authReady,setAuthReady] = useState(false);
   const [theme,setTheme] = useState<"light"|"dark">("light");
-  const [heroScene,setHeroScene] = useState(0);
+  const heroScene = 0;
 
   useEffect(()=>{
     const savedTheme=window.localStorage.getItem("recruituss-theme");
     if(savedTheme==="light"||savedTheme==="dark") { setTheme(savedTheme); document.documentElement.dataset.theme=savedTheme; }
-  },[]);
-
-  useEffect(()=>{
-    const timer=window.setInterval(()=>setHeroScene(current=>(current+1)%heroScenes.length),6500);
-    return ()=>window.clearInterval(timer);
   },[]);
 
   useEffect(()=>{
@@ -248,43 +243,43 @@ export default function Home() {
 
   const scene=heroScenes[heroScene];
   const renderOverview=()=> <div className="overview-redesign space-y-10">
-    <motion.section initial={{opacity:0,y:24}} animate={{opacity:1,y:0}} transition={{duration:.7,ease:[.22,1,.36,1]}} className="overview-hero relative isolate overflow-hidden rounded-[32px] border border-violet-300/15">
+    <section className="overview-hero relative isolate overflow-hidden rounded-[32px] border border-violet-300/15">
       <div className="overview-hero-bg absolute inset-0 -z-10"/>
       <div className="overview-noise absolute inset-0 -z-10"/>
       <div className="grid min-h-[560px] lg:grid-cols-[1.05fr_.95fr]">
         <div className="relative z-10 flex flex-col justify-center px-7 py-12 md:px-12 lg:py-16 xl:px-16">
-          <motion.div initial={{opacity:0,x:-16}} animate={{opacity:1,x:0}} transition={{delay:.12,duration:.55}} className="mb-8 flex w-fit items-center gap-2 border-b border-violet-300/30 pb-3 text-[10px] font-bold uppercase tracking-[.26em] text-violet-200"><span className="h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_16px_rgba(103,232,249,.9)]"/>{scene.eyebrow} <span className="text-violet-400/70">/</span> RECRUITUSS ACADEMY</motion.div>
-          <AnimatePresence mode="wait">
-            <motion.div key={scene.title} initial={{opacity:0,y:24,filter:"blur(8px)"}} animate={{opacity:1,y:0,filter:"blur(0px)"}} exit={{opacity:0,y:-12,filter:"blur(5px)"}} transition={{duration:.55,ease:[.22,1,.36,1]}}>
-              <h2 className="max-w-3xl text-[clamp(3.2rem,6vw,5.9rem)] font-black leading-[.94] tracking-[-.065em] text-[#f7f4ff]">{scene.title}<span className="overview-title-accent mt-2 block">{scene.subtitle}</span></h2>
-              <p className="mt-7 max-w-lg text-sm leading-7 text-[#bdb5d2] md:text-base">{scene.detail} Explore the academy, learn by doing and prove what you can do.</p>
-            </motion.div>
-          </AnimatePresence>
+          <div className="mb-8 flex w-fit items-center gap-2 border-b border-violet-300/30 pb-3 text-[10px] font-bold uppercase tracking-[.26em] text-violet-200"><span className="h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_16px_rgba(103,232,249,.9)]"/>{scene.eyebrow} <span className="text-violet-400/70">/</span> RECRUITUSS ACADEMY</div>
+          <div className="overview-hero-copy">
+            <h2 className="max-w-3xl text-[clamp(3.2rem,6vw,5.9rem)] font-black leading-[.94] tracking-[-.065em] text-[#f7f4ff]">{scene.title}<span className="overview-title-accent mt-2 block">{scene.subtitle}</span></h2>
+            <p className="mt-7 max-w-lg text-sm leading-7 text-[#bdb5d2] md:text-base">{scene.detail} Explore the academy, learn by doing and prove what you can do.</p>
+          </div>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <button onClick={()=>setPage("Learning paths")} className="overview-primary group inline-flex items-center gap-3 rounded-xl px-6 py-4 text-xs font-bold text-white transition duration-300 hover:-translate-y-1">Explore learning paths <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"/></button>
             <button onClick={()=>setPage("My learning")} className="overview-secondary inline-flex items-center gap-2 rounded-xl px-5 py-4 text-xs font-semibold text-[#e8e1f7] transition duration-300 hover:-translate-y-1"><Play size={14}/> Continue learning</button>
           </div>
           <div className="mt-12 grid max-w-lg grid-cols-3 gap-5 border-t border-white/10 pt-6">
-            {[["14","Modules"],["4","Learning levels"],["5","Portfolio projects"]].map(([v,l],i)=><motion.div key={l} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{delay:.3+i*.1}}><div className="text-3xl font-black tracking-tight text-white md:text-4xl">{v}</div><div className="mt-1 text-[9px] font-semibold uppercase tracking-[.16em] text-[#9185b0]">{l}</div></motion.div>)}
+            {[["14","Modules"],["4","Learning levels"],["5","Portfolio projects"]].map(([v,l])=><div key={l}><div className="text-3xl font-black tracking-tight text-white md:text-4xl">{v}</div><div className="mt-1 text-[9px] font-semibold uppercase tracking-[.16em] text-[#9185b0]">{l}</div></div>)}
           </div>
         </div>
-        <div className="overview-visual ai-architecture relative flex min-h-[350px] items-center justify-center overflow-hidden px-6 py-12 lg:min-h-[560px]">
+        <div className="overview-visual ai-architecture relative flex min-h-0 flex-col items-center justify-center gap-5 overflow-hidden px-6 py-10 lg:py-12">
           <div className="ai-grid absolute inset-0"/>
           <div className="ai-orbit orbit-one absolute"/>
           <div className="ai-orbit orbit-two absolute"/>
-          <div className="ai-chip-scene relative z-10">
+          <div className="ai-chip-scene relative z-10 shrink-0">
             <div className="ai-chip-shadow"/>
             <div className="ai-chip-layer layer-three"><span>NEURAL LAYER</span></div>
             <div className="ai-chip-layer layer-two"><span>MODEL CORE</span></div>
             <div className="ai-chip-layer layer-one"><strong>AI</strong><small>GENERATION ENGINE</small></div>
           </div>
-          <div className="ai-callout callout-one"><span className="ai-callout-icon"><Code2 size={17}/></span><span><b>Build applications</b><small>LLMs · APIs · RAG</small></span></div>
-          <div className="ai-callout callout-two"><span className="ai-callout-icon"><Sparkles size={17}/></span><span><b>Design AI agents</b><small>Tools · Orchestration</small></span></div>
-          <div className="ai-callout callout-three"><span className="ai-callout-icon"><Database size={17}/></span><span><b>Work with real data</b><small>Search · Knowledge</small></span></div>
-          <div className="ai-callout callout-four"><span className="ai-callout-icon"><Cloud size={17}/></span><span><b>Deploy at scale</b><small>Evaluation · MLOps</small></span></div>
+          <div className="ai-callout-grid relative z-10 grid w-full max-w-[430px] grid-cols-2 gap-3">
+            <div className="ai-callout"><span className="ai-callout-icon"><Code2 size={17}/></span><span><b>Build applications</b><small>LLMs · APIs · RAG</small></span></div>
+            <div className="ai-callout"><span className="ai-callout-icon"><Sparkles size={17}/></span><span><b>Design AI agents</b><small>Tools · Orchestration</small></span></div>
+            <div className="ai-callout"><span className="ai-callout-icon"><Database size={17}/></span><span><b>Work with real data</b><small>Search · Knowledge</small></span></div>
+            <div className="ai-callout"><span className="ai-callout-icon"><Cloud size={17}/></span><span><b>Deploy at scale</b><small>Evaluation · MLOps</small></span></div>
+          </div>
         </div>
       </div>
-    </motion.section>
+    </section>
 
     <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {[{label:"Your progress",value:progress+"%",sub:completedCount+" of "+units.length+" M01 topics completed",Icon:Target},{label:"Published modules",value:modules.filter(m=>m.available).length+" / 14",sub:"Content released to learners",Icon:BookOpen},{label:"Skills roadmap",value:"14 domains",sub:"From AI basics to production",Icon:Zap},{label:"Achievements",value:(completedCount>0?1:0)+" earned",sub:"Milestones from your work",Icon:Award}].map((s,i)=><motion.div key={s.label} initial={{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.08}} className="overview-metric group relative overflow-hidden rounded-2xl border p-5 transition duration-300 hover:-translate-y-1"><div className="flex items-center justify-between"><span className="text-xs font-medium text-[#aaa1c0]">{s.label}</span><span className="grid h-9 w-9 place-items-center rounded-xl bg-violet-400/10 text-violet-200"><s.Icon size={17}/></span></div><div className="mt-5 text-3xl font-black tracking-tight text-white">{s.value}</div><div className="mt-1 text-[10px] text-[#8f86a6]">{s.sub}</div></motion.div>)}

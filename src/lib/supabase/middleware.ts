@@ -37,8 +37,18 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (data?.claims && request.nextUrl.pathname === "/login") {
+    const userId = typeof data.claims.sub === "string" ? data.claims.sub : null;
+    let destinationPath = "/";
+    if (userId) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", userId)
+        .maybeSingle();
+      if (profile?.role === "admin") destinationPath = "/admin";
+    }
     const destination = request.nextUrl.clone();
-    destination.pathname = "/";
+    destination.pathname = destinationPath;
     destination.search = "";
     return NextResponse.redirect(destination);
   }

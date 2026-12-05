@@ -32,10 +32,17 @@ export default function LoginPage() {
     try {
       const supabase = createClient();
       if (mode === "login") {
-        const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
+        const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ email, password });
         if (authError) throw authError;
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("role")
+          .eq("id", authData.user.id)
+          .maybeSingle();
         const requestedNext = new URLSearchParams(window.location.search).get("next");
-        const safeNext = requestedNext?.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/";
+        const safeNext = requestedNext?.startsWith("/") && !requestedNext.startsWith("//")
+          ? requestedNext
+          : profile?.role === "admin" ? "/admin" : "/";
         router.replace(safeNext);
         router.refresh();
       } else {

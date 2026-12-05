@@ -60,7 +60,7 @@ export default function OrganizationsPage() {
   }
 
   const owned=memberships.filter(m=>m.organization);
-  return <main className="min-h-screen bg-[#f4f7fc] text-[#102044]">
+  return <main className="zone-organizations min-h-screen bg-[#f4f7fc] text-[#102044]">
     <header className="border-b border-[#dce5f1] bg-white"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5"><Link href="/" className="font-bold">RecruitUSS <span className="font-normal text-slate-500">/ Workspaces</span></Link><Link href="/" className="text-sm text-blue-700 hover:underline">Back to academy</Link></div></header>
     <div className="mx-auto max-w-6xl px-5 py-10">
       <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.2em] text-blue-700">Multi-tenant workspace</p><h1 className="mt-2 text-3xl font-bold">Your organizations</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Create a private space for your campus, training cohort or enterprise team. Invite members with workspace-scoped roles.</p></div><button onClick={()=>void load()} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold"><RefreshCw size={15}/> Refresh</button></div>

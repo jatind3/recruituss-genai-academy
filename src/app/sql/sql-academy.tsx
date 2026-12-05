@@ -38,7 +38,7 @@ export default function SqlAcademy(){
  const filtered=useMemo(()=>challenges.filter(c=>level==="All"||c.level===level),[level]);
  function selectModule(id:string){const m=sqlModules.find(x=>x.id===id)!;setModuleId(id);setTopicId(m.topics[0].id);}
  async function copy(text:string){try{await navigator.clipboard.writeText(text);setCopied(true);setTimeout(()=>setCopied(false),1400);}catch{setCopied(false);}}
- return <main className="min-h-screen bg-[#080b16] text-slate-100">
+ return <main className="zone-sql min-h-screen bg-[#080b16] text-slate-100">
   <div className="mx-auto max-w-[1440px] px-4 py-6 md:px-8">
    <div className="flex flex-wrap items-center justify-between gap-3"><Link href="/" className="text-xs text-violet-300 hover:text-violet-200">← Academy dashboard</Link><div className="flex gap-2"><Link href="/workbench" className="rounded-xl border border-cyan-300/20 bg-cyan-300/10 px-4 py-2.5 text-xs font-semibold text-cyan-100">Open SQL Workbench ↗</Link><Link href="/practice-lab" className="rounded-xl border border-white/10 px-4 py-2.5 text-xs text-slate-300">All practice labs</Link></div></div>
    <header className="relative mt-7 overflow-hidden rounded-[28px] border border-violet-300/15 bg-gradient-to-br from-[#21163e] via-[#111a35] to-[#0d2634] p-7 md:p-10">

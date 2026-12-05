@@ -18,7 +18,6 @@ type Task = {
   function_signature?: string;
   constraints_text?: string;
   examples?: any[];
-  test_cases?: any[];
   hints?: string[];
 };
 
@@ -105,7 +104,7 @@ export default function LabWorkspaceClient({ lab, tasks, attempts, submitted }: 
   const latest = attempts?.[0];
   const index = tasks.findIndex(t => t.id === active?.id);
   const examples = Array.isArray(active?.examples) ? active.examples : [];
-  const tests = Array.isArray(active?.test_cases) ? active.test_cases : [];
+  const tests: any[] = [];
   const hints = Array.isArray(active?.hints) ? active.hints : [];
   const options = Array.isArray(active?.options) ? active.options : [];
   const language = (active?.code_language || "python").toLowerCase().includes("sql") ? "sql" : "python";
@@ -271,8 +270,8 @@ export default function LabWorkspaceClient({ lab, tasks, attempts, submitted }: 
               <div className="flex items-center justify-between border-t border-slate-700 bg-[#111b2d] px-4 py-3"><span className="text-[10px] text-slate-500">Tab indent · Ctrl+Enter to run</span><button type="button" onClick={() => void runCode()} disabled={busy} className="rounded-lg bg-emerald-400 px-4 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">{busy ? "Running…" : "▶ Run code"}</button></div>
             </> : <div className="p-5 text-xs leading-6 text-slate-400">{active?.task_type === "quiz" ? "Select your answer in the problem statement. Your choice is retained as you navigate." : "Write your response in Engineering notes below. It will be included with your submission."}</div>}
             <div className="border-t border-slate-700">
-              <div className="flex border-b border-slate-700"><button type="button" onClick={() => setConsoleTab("output")} className={"px-4 py-3 text-[10px] " + (consoleTab === "output" ? "border-b-2 border-emerald-400 text-white" : "text-slate-400")}>Console</button><button type="button" onClick={() => setConsoleTab("tests")} className={"px-4 py-3 text-[10px] " + (consoleTab === "tests" ? "border-b-2 border-emerald-400 text-white" : "text-slate-400")}>Test cases ({tests.length})</button></div>
-              {consoleTab === "output" ? <div className="min-h-[150px] p-4"><div className="mb-2 flex items-center justify-between"><span className="text-[9px] font-bold uppercase tracking-wider text-slate-500">Execution output</span>{runDuration !== null && <span className="text-[9px] text-slate-500">{runDuration} ms</span>}</div><pre className="whitespace-pre-wrap break-words font-mono text-[11px] leading-5 text-slate-200">{runOutput}</pre></div> : <div className="min-h-[150px] p-4"><p className="text-[10px] leading-5 text-slate-400">{tests.length ? "The evaluation scenarios are provided in the problem statement. Hidden-test execution will be enabled when the server-side judge is connected." : "No evaluation scenarios have been authored for this task yet."}</p></div>}
+              <div className="flex border-b border-slate-700"><button type="button" onClick={() => setConsoleTab("output")} className={"px-4 py-3 text-[10px] " + (consoleTab === "output" ? "border-b-2 border-emerald-400 text-white" : "text-slate-400")}>Console</button><button type="button" onClick={() => setConsoleTab("tests")} className={"px-4 py-3 text-[10px] " + (consoleTab === "tests" ? "border-b-2 border-emerald-400 text-white" : "text-slate-400")}>Evaluation ({tests.length})</button></div>
+              {consoleTab === "output" ? <div className="min-h-[150px] p-4"><div className="mb-2 flex items-center justify-between"><span className="text-[9px] font-bold uppercase tracking-wider text-slate-500">Execution output</span>{runDuration !== null && <span className="text-[9px] text-slate-500">{runDuration} ms</span>}</div><pre className="whitespace-pre-wrap break-words font-mono text-[11px] leading-5 text-slate-200">{runOutput}</pre></div> : <div className="min-h-[150px] p-4"><p className="text-[10px] leading-5 text-slate-400">{tests.length ? "The evaluation scenarios are provided in the problem statement. Hidden-test execution will be enabled when the server-side judge is connected." : "Public evaluation examples are not configured for this task. The evaluator does not send hidden tests to the browser."}</p></div>}
             </div>
             <div className="border-t border-slate-700 p-4"><label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Engineering notes</label><textarea value={notes} onChange={e => setNotes(e.target.value)} rows={3} placeholder="Approach, correctness, time complexity, space complexity…" className="mt-2 w-full rounded-lg border border-slate-700 bg-[#111b2d] p-3 text-xs leading-5 text-slate-100 placeholder:text-slate-500"/></div>
           </aside>
