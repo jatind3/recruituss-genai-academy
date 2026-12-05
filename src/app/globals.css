@@ -479,3 +479,46 @@ body{font-feature-settings:"ss01" on,"cv11" on}
 .zone-sql .bg-slate-900{background:#111e34!important}
 .zone-sql .border-slate-700,.zone-sql .border-slate-800{border-color:#263a59!important}
 @media(max-width:700px){.zone-sql{padding-inline:14px}.zone-sql :is(article,section){padding:15px!important}}
+
+
+/* Learning Studio and catalogue polish */
+.zone-studio{background:radial-gradient(ellipse at 85% 0%,rgba(90,124,224,.10),transparent 34%),#f3f7fc!important;color:#14284d!important}
+.zone-studio h1,.zone-studio h2,.zone-studio h3{color:#14284d!important;font-family:'Manrope',sans-serif;letter-spacing:-.04em}
+.zone-studio .glass,.zone-studio article{background:#fff!important;border:1px solid #dce6f2!important;border-radius:17px!important;box-shadow:0 8px 24px rgba(22,51,94,.055)!important}
+.zone-studio p{color:#637692!important;line-height:1.7}
+.zone-studio input,.zone-studio select{background:#fff!important;color:#14284d!important;border:1px solid #d4dfed!important;border-radius:11px!important;min-height:44px}
+.zone-studio input::placeholder{color:#8797ad!important}
+.zone-studio button{min-height:38px;border-radius:10px!important}
+.zone-studio button:focus-visible,.zone-studio a:focus-visible{outline:2px solid #0ba995;outline-offset:3px}
+.zone-studio .text-violet-300,.zone-studio .text-violet-200{color:#4b5fc3!important}
+.zone-studio .text-white{color:#14284d!important}
+.zone-studio .border-white\/\[\.08\],.zone-studio .border-white\/\[\.07\]{border-color:#dce6f2!important}
+.zone-studio .bg-white\/\[\.025\],.zone-studio .bg-white\/\[\.02\]{background:#f5f8fc!important}
+.zone-studio a[class*="bg-violet"]{background:linear-gradient(100deg,#315fe0,#0ba995)!important;color:#fff!important}
+.zone-studio :is(.grid,.flex)>*{min-width:0}
+.zone-projects{background:radial-gradient(ellipse at 88% 0%,rgba(11,169,149,.08),transparent 32%),#f3f7fc!important}
+.zone-projects .glass,.zone-projects article{overflow:hidden}
+.zone-projects article p{line-height:1.7}
+.zone-practice{background:#f3f7fc!important;color:#14284d!important}
+.zone-practice .glass,.zone-practice article{background:#fff!important;border:1px solid #dce6f2!important;border-radius:17px!important;box-shadow:0 8px 24px rgba(22,51,94,.055)!important}
+.zone-practice h1,.zone-practice h2,.zone-practice h3{color:#14284d!important}
+.zone-practice p{color:#637692!important;line-height:1.7}
+.zone-practice button:focus-visible,.zone-practice a:focus-visible{outline:2px solid #0ba995;outline-offset:3px}
+.zone-practice .text-white{color:#14284d!important}
+.zone-practice .border-white\/\[\.08\],.zone-practice .border-white\/\[\.07\]{border-color:#dce6f2!important}
+.zone-practice .bg-white\/\[\.025\],.zone-practice .bg-white\/\[\.02\]{background:#f5f8fc!important}
+.zone-practice .text-violet-300,.zone-practice .text-violet-200{color:#4b5fc3!important}
+.zone-practice :is(input,select,textarea){border-radius:11px!important}
+.zone-practice textarea{line-height:1.7}
+.zone-practice .font-mono{font-variant-ligatures:none;tab-size:4}
+.zone-career,.zone-incident{background:radial-gradient(ellipse at 88% 0%,rgba(11,169,149,.08),transparent 30%),#f3f7fc!important}
+.zone-career :is(article,section),.zone-incident :is(article,section){border-radius:16px}
+.zone-career button,.zone-incident button{min-height:38px}
+.zone-nexora{background:radial-gradient(ellipse at 85% 0%,rgba(11,169,149,.08),transparent 32%),#f3f7fc!important}
+.zone-nexora .nexora-ticket{border-radius:14px!important}
+.zone-nexora .nexora-ticket button{min-height:36px}
+.zone-worlds{background:radial-gradient(ellipse at 80% 0%,rgba(79,102,210,.09),transparent 34%),#f3f7fc!important}
+.zone-worlds>div{max-width:1500px}
+.zone-worlds :is(button,a){min-height:36px}
+.zone-worlds .glass{overflow:hidden}
+.zone-passport{background:radial-gradient(ellipse at 88% 0%,rgba(11,169,149,.08),transparent 32%),#f3f7fc!important}
