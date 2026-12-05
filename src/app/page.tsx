@@ -268,20 +268,22 @@ export default function Home() {
             {[["14","Modules"],["4","Learning levels"],["5","Portfolio projects"]].map(([v,l],i)=><motion.div key={l} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{delay:.3+i*.1}}><div className="text-3xl font-black tracking-tight text-white md:text-4xl">{v}</div><div className="mt-1 text-[9px] font-semibold uppercase tracking-[.16em] text-[#9185b0]">{l}</div></motion.div>)}
           </div>
         </div>
-        <div className="overview-visual ai-architecture relative flex min-h-[350px] items-center justify-center overflow-hidden px-6 py-12 lg:min-h-[560px]">
+        <div className="overview-visual ai-architecture relative flex min-h-0 flex-col items-center justify-center gap-5 overflow-hidden px-6 py-10 lg:py-12">
           <div className="ai-grid absolute inset-0"/>
           <div className="ai-orbit orbit-one absolute"/>
           <div className="ai-orbit orbit-two absolute"/>
-          <div className="ai-chip-scene relative z-10">
+          <div className="ai-chip-scene relative z-10 shrink-0">
             <div className="ai-chip-shadow"/>
             <div className="ai-chip-layer layer-three"><span>NEURAL LAYER</span></div>
             <div className="ai-chip-layer layer-two"><span>MODEL CORE</span></div>
             <div className="ai-chip-layer layer-one"><strong>AI</strong><small>GENERATION ENGINE</small></div>
           </div>
-          <div className="ai-callout callout-one"><span className="ai-callout-icon"><Code2 size={17}/></span><span><b>Build applications</b><small>LLMs · APIs · RAG</small></span></div>
-          <div className="ai-callout callout-two"><span className="ai-callout-icon"><Sparkles size={17}/></span><span><b>Design AI agents</b><small>Tools · Orchestration</small></span></div>
-          <div className="ai-callout callout-three"><span className="ai-callout-icon"><Database size={17}/></span><span><b>Work with real data</b><small>Search · Knowledge</small></span></div>
-          <div className="ai-callout callout-four"><span className="ai-callout-icon"><Cloud size={17}/></span><span><b>Deploy at scale</b><small>Evaluation · MLOps</small></span></div>
+          <div className="ai-callout-grid relative z-10 grid w-full max-w-[430px] grid-cols-2 gap-3">
+            <div className="ai-callout"><span className="ai-callout-icon"><Code2 size={17}/></span><span><b>Build applications</b><small>LLMs · APIs · RAG</small></span></div>
+            <div className="ai-callout"><span className="ai-callout-icon"><Sparkles size={17}/></span><span><b>Design AI agents</b><small>Tools · Orchestration</small></span></div>
+            <div className="ai-callout"><span className="ai-callout-icon"><Database size={17}/></span><span><b>Work with real data</b><small>Search · Knowledge</small></span></div>
+            <div className="ai-callout"><span className="ai-callout-icon"><Cloud size={17}/></span><span><b>Deploy at scale</b><small>Evaluation · MLOps</small></span></div>
+          </div>
         </div>
       </div>
     </motion.section>
