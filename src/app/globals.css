@@ -522,3 +522,15 @@ body{font-feature-settings:"ss01" on,"cv11" on}
 .zone-worlds :is(button,a){min-height:36px}
 .zone-worlds .glass{overflow:hidden}
 .zone-passport{background:radial-gradient(ellipse at 88% 0%,rgba(11,169,149,.08),transparent 32%),#f3f7fc!important}
+
+/* Homepage hero repair: keep the story visible and the visual elements in-flow */
+.academy-app .overview-hero>.grid{min-height:0!important;align-items:stretch}
+.academy-app .overview-hero>.grid>div:first-child{padding-top:clamp(34px,4vw,58px)!important;padding-bottom:clamp(34px,4vw,58px)!important}
+.academy-app .overview-hero .ai-architecture{min-height:0!important;display:flex!important;gap:18px!important;padding:34px clamp(16px,2vw,32px)!important}
+.academy-app .overview-hero .ai-chip-scene{transform:scale(.82) rotateX(55deg) rotateZ(-35deg);margin-block:-18px;}
+.academy-app .overview-hero .ai-callout-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}
+.academy-app .overview-hero .ai-callout-grid .ai-callout{position:relative!important;inset:auto!important;min-width:0!important;width:100%;min-height:58px;padding:9px 10px!important;background:rgba(5,30,68,.82)!important;border-color:rgba(75,218,224,.3)!important}
+.academy-app .overview-hero .ai-callout-grid .ai-callout b{font-size:10px;line-height:1.25}
+.academy-app .overview-hero .ai-callout-grid .ai-callout small{font-size:8px;line-height:1.25}
+@media(max-width:1023px){.academy-app .overview-hero>.grid{grid-template-columns:1fr!important}.academy-app .overview-hero .ai-architecture{min-height:0!important;padding-top:12px!important}.academy-app .overview-hero .ai-chip-scene{transform:scale(.72) rotateX(55deg) rotateZ(-35deg);margin-block:-35px}}
+@media(max-width:560px){.academy-app .overview-hero .ai-callout-grid{grid-template-columns:1fr!important;max-width:100%!important}.academy-app .overview-hero .ai-callout-grid .ai-callout{min-height:52px}.academy-app .overview-hero>.grid>div:first-child{padding-inline:22px!important}.academy-app .overview-hero .ai-architecture{padding-inline:18px!important}}
