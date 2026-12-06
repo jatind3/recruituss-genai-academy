@@ -106,10 +106,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .zone-login>section h1{color:#10254c!important;font-family:'Manrope',sans-serif!important;font-size:30px!important}
 .zone-login>section p{color:#687b98!important}
 .zone-login>section .text-violet-300,.zone-login>section .text-\[\#b7adc7\],.zone-login>section .text-\[\#948aa5\],.zone-login>section .text-\[\#716780\]{color:#687b98!important}
-.zone-login>section input{background:#f2f6fc!important;border:1px solid #d7e2f0!important;color:#10254c!important;border-radius:12px!important;min-height:50px}
-.zone-login>section input:focus{border-color:#12cdbb!important;box-shadow:0 0 0 3px rgba(18,205,187,.13)!important}
-.zone-login>section button[type=submit]{background:linear-gradient(100deg,#1765ed,#0cbfae)!important;color:#fff!important;border:0!important;border-radius:12px!important;min-height:50px;box-shadow:0 8px 18px rgba(23,101,237,.18)!important}
-.zone-login>section button[type=submit]:disabled{opacity:.6!important}
+.zone-login>section input{background:var(--ru-surface-muted);border:1px solid var(--ru-border);color:var(--ru-ink);border-radius:12px;min-height:50px}
+.zone-login>section input:focus-visible{border-color:var(--ru-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--ru-accent) 18%,transparent)}
+.zone-login>section .ru-button-login{background:linear-gradient(100deg,var(--ru-brand),var(--ru-accent));color:#fff;border:0;border-radius:12px;min-height:50px;box-shadow:0 8px 18px color-mix(in srgb,var(--ru-brand) 20%,transparent)}
+.zone-login>section .ru-button-login:disabled{opacity:.6}
 .zone-login>section button:not([type=submit]){color:#1765c5!important}
 .zone-login>section .bg-red-400\/10{background:#fff0f0!important;color:#a52b38!important}
 .zone-login>section .bg-emerald-400\/10{background:#e8faf4!important;color:#08775e!important}
