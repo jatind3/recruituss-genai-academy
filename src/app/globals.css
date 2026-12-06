@@ -731,3 +731,5 @@ body{font-feature-settings:"ss01" on,"cv11" on}
 .ru-input{width:100%;min-height:46px;padding:.72rem .9rem;border:1px solid var(--ru-border);border-radius:12px;background:var(--ru-surface);color:var(--ru-ink);font:inherit;font-size:.9rem;transition:border-color .18s ease,box-shadow .18s ease}
 .ru-input::placeholder{color:color-mix(in srgb,var(--ru-muted) 72%,transparent)}.ru-input:focus-visible{outline:3px solid var(--ru-focus);outline-offset:2px;border-color:var(--ru-brand)}
 .ru-input[aria-invalid="true"]{border-color:#b42318}.ru-field-hint{margin:0;color:var(--ru-muted);font-size:.75rem;line-height:1.5}.ru-field-error{margin:0;color:#b42318;font-size:.75rem;line-height:1.5}
+
+.zone-worlds .ru-page-title{color:#f8f7fc}.zone-worlds .ru-page-description{color:#a99fbb}.zone-worlds .ru-page-header{margin-bottom:1.5rem}
