@@ -16,7 +16,7 @@ export default async function AdminProjectsPage(){
   projectIds.length?supabase.from("projects").select("id,project_code,title").in("id",projectIds):Promise.resolve({data:[]})
  ]);
  const peopleMap=new Map((people||[]).map(p=>[p.id,p.full_name||"Learner"]));const projectMap=new Map((submissionProjects||[]).map(p=>[p.id,p]));
- return <main className="ambient min-h-screen px-5 py-8 md:px-10"><div className="mx-auto max-w-7xl">
+ return <main className="ambient zone-admin min-h-screen px-5 py-8 md:px-10"><div className="mx-auto max-w-7xl">
  <Link href="/admin" className="text-xs text-violet-600">← Admin console</Link><header className="my-7"><div className="text-xs font-bold uppercase tracking-wider text-violet-600">Project operations</div><h1 className="mt-2 text-3xl font-bold">Project Studio</h1><p className="mt-2 text-sm text-slate-600">Manage the five academy project milestone plans and review versioned learner evidence.</p></header>
  {error&&<p className="mb-4 text-sm text-rose-600">{error.message}</p>}
  <section className="mb-8 space-y-4"><h2 className="text-xl font-semibold">Project milestone plans</h2>{(projects||[]).map(p=><article key={p.id} className="rounded-2xl border border-slate-200 bg-white p-5 md:p-7"><div className="flex flex-wrap justify-between gap-2"><div><div className="text-xs font-bold text-violet-700">{p.project_code}</div><h3 className="mt-1 text-lg font-semibold text-slate-900">{p.title}</h3><p className="mt-1 text-xs text-slate-500">{p.published?"Published to learners":"Draft"}</p></div><span className="text-xs text-slate-500">{Array.isArray(p.milestones)?p.milestones.length:0} milestones</span></div>

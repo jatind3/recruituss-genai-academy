@@ -28,7 +28,7 @@ export default async function WorldAttemptsPage() {
     : { data: [] };
   const names = new Map((learners || []).map(p => [p.id, p.full_name || "Learner"]));
 
-  return <main className="ambient min-h-screen px-5 py-8 md:px-10"><div className="mx-auto max-w-6xl">
+  return <main className="ambient zone-admin min-h-screen px-5 py-8 md:px-10"><div className="mx-auto max-w-6xl">
     <Link href="/admin" className="text-xs text-violet-300">← Admin console</Link>
     <header className="my-7"><div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-300">Adaptive Learning Universe</div><h1 className="mt-2 text-3xl font-semibold">Learning-world evidence</h1><p className="mt-2 text-sm text-[#a99fbb]">Review learner submissions from concept challenges, digital twins and job simulations. Official mastery is recorded only after administrator grading.</p></header>
     {error ? <p className="text-sm text-rose-300">Unable to load attempts: {error.message}</p> : <div className="space-y-5">

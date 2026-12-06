@@ -28,7 +28,7 @@ export default async function AdminLabReviewPage() {
  ]);
  const names=new Map((profiles||[]).map(x=>[x.id,x.full_name||"Learner"]));
  const labNames=new Map((attemptLabs||[]).map(x=>[x.id,x.title]));
- return <main className="ambient min-h-screen px-5 py-8 md:px-10"><div className="mx-auto max-w-7xl">
+ return <main className="ambient zone-admin min-h-screen px-5 py-8 md:px-10"><div className="mx-auto max-w-7xl">
  <Link href="/admin" className="text-xs text-violet-300">← Admin console</Link>
  <header className="my-7"><div className="text-[10px] font-bold uppercase tracking-wider text-violet-300">Practice operations</div><h1 className="mt-2 text-3xl font-semibold">Practical Lab Studio</h1><p className="mt-2 text-sm text-slate-500">Author labs, publish learner activities and grade coding submissions. Answer keys are private.</p></header>
  <div className="mb-7 grid gap-3 sm:grid-cols-3"><div className="glass rounded-2xl p-5"><div className="text-xs text-slate-500">Lab catalogue</div><div className="mt-2 text-3xl font-semibold">{labs?.length||0}</div></div><div className="glass rounded-2xl p-5"><div className="text-xs text-slate-500">Pending review</div><div className="mt-2 text-3xl font-semibold">{(attempts||[]).filter(a=>a.status==="submitted").length}</div></div><div className="glass rounded-2xl p-5"><div className="text-xs text-slate-500">Learner attempts</div><div className="mt-2 text-3xl font-semibold">{attempts?.length||0}</div></div></div>

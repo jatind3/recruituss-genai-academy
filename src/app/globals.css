@@ -237,7 +237,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .nexora-dashboard-entry{background:linear-gradient(115deg,#eaf5ff 0%,#f7fbff 48%,#e8faf7 100%)!important;border-color:#cfe1f0!important;box-shadow:0 10px 28px rgba(24,55,100,.07)}
 .nexora-dashboard-entry h2{color:#12335d!important}
 .nexora-dashboard-entry p{color:#526783!important}
-.nexora-dashboard-entry button{color:#fff!important}
+.academy-app .nexora-dashboard-entry button,.academy-app .nexora-dashboard-entry button.text-white{color:#fff!important}
 
 
 /* Nexora activity controls: keep tab labels and editor surfaces legible on the light workspace */
@@ -411,7 +411,6 @@ body{font-feature-settings:"ss01" on,"cv11" on}
 /* Learner command centre and in-app section refinements */
 .academy-app .overview-redesign{gap:clamp(22px,3vw,38px)!important}
 .academy-app .overview-hero{min-height:0!important;border-radius:24px!important}
-.academy-app .overview-hero .grid{min-height:450px!important}
 .academy-app .overview-hero h1{font-size:clamp(2.7rem,5vw,4.8rem)!important;line-height:.99!important;max-width:760px}
 .academy-app .overview-hero p{max-width:560px;font-size:14px!important;line-height:1.8!important}
 .academy-app .overview-hero .ai-architecture{min-height:390px!important}
@@ -534,8 +533,8 @@ body{font-feature-settings:"ss01" on,"cv11" on}
   padding-bottom:clamp(34px,3.8vw,54px)!important;
 }
 .academy-app .overview-hero h1{
-  max-width:12ch;
-  font-size:clamp(2.85rem,4.35vw,4.65rem)!important;
+  max-width:15ch;
+  font-size:clamp(2.6rem,3.8vw,4.1rem)!important;
   line-height:.98!important;
   letter-spacing:-.06em!important;
 }
@@ -632,3 +631,80 @@ body{font-feature-settings:"ss01" on,"cv11" on}
 /* touch targets for primary form controls */
 .zone-login input,.zone-login button{min-height:var(--tap-min)}
 @media(prefers-reduced-motion:reduce){.academy-app [style*="opacity:0"],.academy-app [style*="opacity: 0"]{opacity:1!important;transform:none!important}}
+
+/* ---- Sidebar: single authoritative style (replaces the navy/white override conflict) ---- */
+.academy-app aside.academy-sidebar{width:260px;background:#fff!important;color:#23365b!important;border-right:1px solid var(--line)!important;box-shadow:0 0 0 rgba(0,0,0,0)!important}
+.academy-app aside.academy-sidebar::after{display:none!important}
+.academy-app aside.academy-sidebar .text-violet-300{color:#4b5f86!important}
+.academy-app aside.academy-sidebar .sb-scroll{scrollbar-width:thin;scrollbar-color:#c6d3e8 transparent}
+.academy-app aside.academy-sidebar .sb-scroll::-webkit-scrollbar{width:8px}
+.academy-app aside.academy-sidebar .sb-scroll::-webkit-scrollbar-button{display:none}
+.academy-app aside.academy-sidebar .sb-scroll::-webkit-scrollbar-thumb{background:#c6d3e8;border-radius:8px}
+.academy-app aside.academy-sidebar .sb-group{margin-bottom:20px}
+.academy-app aside.academy-sidebar .sb-group-label{font-size:11px;font-weight:700;letter-spacing:.14em;color:#52627f!important;padding:0 12px;margin:0 0 6px}
+.academy-app aside.academy-sidebar .sb-group-toggle{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:0 12px 0 0;margin:0 0 4px;background:transparent!important;color:#52627f!important;border:0;transform:none!important}
+.academy-app aside.academy-sidebar .sb-group-toggle .sb-group-label{margin:0;flex:1;text-align:left}
+.academy-app aside.academy-sidebar .sb-count{font-size:11px;font-weight:700;color:#3e56d9!important;background:#e9edff;border-radius:999px;padding:2px 8px}
+.academy-app aside.academy-sidebar .sb-item{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:8px 12px;margin:0 0 2px;border:0;border-radius:10px!important;background:transparent!important;color:#23365b!important;font-size:14px!important;font-weight:600;line-height:1.25;text-align:left;transform:none!important}
+.academy-app aside.academy-sidebar .sb-item svg{flex:0 0 18px;color:#5b6b87}
+.academy-app aside.academy-sidebar .sb-item:hover{background:#eef3fb!important;transform:none!important}
+.academy-app aside.academy-sidebar .sb-item.is-active{background:linear-gradient(100deg,#2f5df0,#0a86d0)!important;color:#fff!important;box-shadow:0 6px 16px rgba(22,100,237,.22)!important}
+.academy-app aside.academy-sidebar .sb-item.is-active svg{color:#fff}
+.academy-app aside.academy-sidebar .sb-module{min-height:38px;font-size:13px!important;font-weight:500}
+.academy-app aside.academy-sidebar .sb-module .sb-code{display:grid;place-items:center;flex:0 0 32px;height:24px;border-radius:7px;background:#eef3fb;color:#3e56d9;font-size:11px;font-weight:700}
+.academy-app aside.academy-sidebar .sb-module.is-active .sb-code{background:rgba(255,255,255,.2);color:#fff}
+.academy-app aside.academy-sidebar .sb-foot{min-height:40px;font-size:13px!important;font-weight:500;color:#44557a!important}
+.academy-app aside.academy-sidebar .sb-footer{background:#fff;border-color:var(--line)!important}
+.academy-app aside.academy-sidebar .sb-item[aria-label]{justify-content:center}
+
+/* ---- Dashboard hero + metric consistency ---- */
+.academy-app .overview-hero [class*="uppercase"]{color:#c3d5ee!important}
+.academy-app .overview-hero .grid .grid>div>div:last-child{color:#c3d5ee!important}
+.academy-app .overview-metric,.academy-app .overview-metric:nth-child(n){background:linear-gradient(120deg,#f3f7ff,#e6f0ff)!important;border-color:#d6e4f8!important}
+
+/* ---- SQL Academy: light shell consistent with the rest of the app; hero + code stay dark ---- */
+.zone-sql{background:radial-gradient(ellipse at 85% 0%,rgba(90,124,224,.10),transparent 34%),#f4f7fc!important;color:#14284d!important}
+.zone-sql :is(.text-slate-100,.text-slate-200,.text-white){color:#14284d!important}
+.zone-sql .text-slate-300{color:#3f5275!important}
+.zone-sql :is(.text-slate-400,.text-slate-500,.text-slate-600){color:#5b6b87!important}
+.zone-sql :is(.text-cyan-100,.text-cyan-200,.text-cyan-300){color:#0b6e8f!important}
+.zone-sql :is(.text-violet-100,.text-violet-200,.text-violet-300){color:#3e56d9!important}
+.zone-sql :is(.text-emerald-200,.text-emerald-300){color:#08775e!important}
+.zone-sql :is(.border-white\/10,.border-white\/\[\.07\]){border-color:#dce6f2!important}
+.zone-sql :is(.bg-\[\#111727\],.bg-white\/\[\.035\],.bg-white\/\[\.03\],.bg-white\/\[\.025\],.bg-\[\#141b2c\]){background:#fff!important}
+.zone-sql :is(article,section,.glass){box-shadow:0 8px 24px rgba(22,51,94,.06)}
+.zone-sql .bg-slate-900{background:#fff!important}
+.zone-sql :is(.border-slate-700,.border-slate-800){border-color:#dce6f2!important}
+.zone-sql .sql-hero,.zone-sql .sql-code{color:#f4f8ff!important}
+.zone-sql :is(.sql-hero,.sql-code) :is(.text-slate-100,.text-slate-200,.text-white){color:#f4f8ff!important}
+.zone-sql :is(.sql-hero,.sql-code) .text-slate-300{color:#c3d5ee!important}
+.zone-sql :is(.sql-hero,.sql-code) :is(.text-slate-400,.text-slate-500){color:#9fb6d6!important}
+.zone-sql :is(.sql-hero,.sql-code) :is(.text-cyan-100,.text-cyan-200,.text-cyan-300){color:#7ff0e2!important}
+.zone-sql :is(.sql-hero,.sql-code) :is(.text-violet-100,.text-violet-200,.text-violet-300){color:#b6c4ff!important}
+.zone-sql :is(.sql-hero,.sql-code) .border-white\/10{border-color:rgba(255,255,255,.14)!important}
+.zone-sql :is(pre,textarea){background:#0b1425!important;color:#e6efff!important}
+
+/* ---- Learning Studio lesson cards: were left dark ---- */
+.zone-studio .motion-card{background:#fff!important;border:1px solid #dce6f2!important;color:#14284d!important}
+.zone-studio .motion-card :is(h2,h3,h4,.text-white){color:#14284d!important}
+.zone-studio .motion-card :is(p,[class*="text-[#"],.text-violet-300,.text-violet-200){color:#5b6b87!important}
+
+/* ---- Admin: readable light controls and buttons on every admin page ---- */
+.zone-admin{background:#f4f7fc!important;color:#14284d!important}
+.zone-admin :is(h1,h2,h3){color:#10254c!important}
+.zone-admin :is(input,select,textarea){background:#fff!important;color:#14284d!important;border:1px solid #c9d6ea!important;border-radius:10px!important;min-height:42px}
+.zone-admin textarea{min-height:96px}
+.zone-admin :is(input,select,textarea)::placeholder{color:#7a8aa5!important}
+.zone-admin :is(input,select,textarea):disabled{background:#eef2f8!important;color:#6b7b96!important}
+.zone-admin :is([class*="text-[#"],.text-violet-300,.text-violet-200,.text-slate-400,.text-slate-500){color:#52627f!important}
+.zone-admin :is(a,button)[class*="bg-violet-500/"],.zone-admin :is(a,button)[class*="bg-amber-500/"],.zone-admin :is(a,button)[class*="bg-emerald-500/"],.zone-admin :is(a,button)[class*="bg-cyan-"],.zone-admin :is(a,button)[class*="bg-sky-"],.zone-admin :is(a,button)[class*="bg-white/"]{background:#fff!important;border:1px solid #c9d6ea!important;color:#1f3a73!important}
+.zone-admin :is(a,button).bg-violet-500{background:#1765ed!important;color:#fff!important}
+.zone-admin :is(a,button):disabled{opacity:.55}
+.zone-admin :is(a,button)[class*="bg-fuchsia-"],.zone-admin :is(a,button)[class*="bg-rose-"]{background:#fff!important;border:1px solid #c9d6ea!important;color:#1f3a73!important}
+.zone-admin :is([class*="text-sky-"],[class*="text-fuchsia-"]){color:#1f3a73!important}
+.zone-admin [class*="text-amber-"]{color:#8a570b!important}
+.zone-admin [class*="text-emerald-"]{color:#08775e!important}
+.zone-admin :is([class*="text-red-"],[class*="text-rose-"]){color:#a52b38!important}
+
+.academy-app .nexora-dashboard-entry button,.academy-app .nexora-dashboard-entry button.text-white{color:#fff!important}
+.academy-app .nexora-dashboard-entry button svg{color:#fff}
