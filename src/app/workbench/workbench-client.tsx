@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
+import { PageHeader } from "@/components/ui";
 
 type Runtime = "idle" | "loading" | "success" | "authoring" | "error";
 type Language = "python" | "sql" | "pyspark" | "kql" | "json" | "yaml";
@@ -358,10 +359,7 @@ export default function UniversalWorkbench() {
     <main className="zone-workbench min-h-screen px-4 py-6 md:px-7">
       <div className="mx-auto max-w-[1600px]">
         <a href="/practice-lab" className="text-xs font-semibold text-blue-700">← Practical labs</a>
-        <header className="mb-6 mt-4 flex flex-wrap items-end justify-between gap-4">
-          <div><div className="text-[10px] font-bold uppercase tracking-[.22em] text-teal-700">RECRUITUSS · ENGINEERING WORKSPACE</div><h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950 md:text-4xl">Universal Code Workbench</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">One workspace for Python, SQL, GenAI engineering and Azure data-platform practice.</p></div>
-          <div className="flex flex-wrap gap-2 text-[11px]"><span className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-600">Python · executable</span><span className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-600">SQL · executable</span><span className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-600">Azure · authoring</span></div>
-        </header>
+        <PageHeader className="mb-6 mt-4 workbench-page-header" eyebrow="RECRUITUSS · ENGINEERING WORKSPACE" title="Universal Code Workbench" description="One workspace for Python, SQL, GenAI engineering and Azure data-platform practice." actions={<div className="flex flex-wrap gap-2 text-[11px]"><span className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-600">Python · executable</span><span className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-600">SQL · executable</span><span className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-600">Azure · authoring</span></div>} />
 
         <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {[
