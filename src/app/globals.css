@@ -785,3 +785,18 @@ body{font-feature-settings:"ss01" on,"cv11" on}
 .ui-empty-state__description{max-width:480px;margin:0;color:var(--ui-color-muted);font-size:13px;line-height:1.6}
 .ui-empty-state__action{margin-top:6px}
 @media(prefers-reduced-motion:reduce){.ui-card--interactive,.ui-button{transition:none}.ui-card--interactive:hover,.ui-button:hover{transform:none}}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .academy-app .motion-card,
+  .academy-app .overview-panel {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .academy-app .motion-card *,
+  .academy-app .overview-panel * {
+    scroll-behavior: auto !important;
+  }
+}
