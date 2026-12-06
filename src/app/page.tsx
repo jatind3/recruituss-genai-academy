@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { LucideIcon } from "lucide-react";
+import { EmptyState as UIEmptyState, PageHeader } from "@/components/ui";
 import { motion } from "framer-motion";
 import {
   Activity, ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, BrainCircuit, Building2,
@@ -85,11 +86,11 @@ const navGroups: {label:string;items:NavItem[]}[] = [
 ];
 
 function SectionTitle({eyebrow,title,description}:{eyebrow:string;title:string;description:string}) {
-  return <div className="mb-7"><div className="text-[11px] font-bold uppercase tracking-[.2em] text-violet-300">{eyebrow}</div><h1 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">{title}</h1><p className="mt-2 text-sm text-[#948aa5]">{description}</p></div>;
+  return <PageHeader className="mb-7 dashboard-section-header" eyebrow={eyebrow} title={title} description={description}/>;
 }
 
 function EmptyState({icon:Icon,title,description}:{icon:LucideIcon;title:string;description:string}) {
-  return <div className="glass rounded-2xl px-6 py-14 text-center"><div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-violet-500/15 text-violet-200"><Icon size={25}/></div><h3 className="mt-4 text-base font-semibold">{title}</h3><p className="mx-auto mt-2 max-w-md text-xs leading-5 text-[#948aa5]">{description}</p></div>;
+  return <UIEmptyState className="glass rounded-2xl px-6 py-14" icon={<Icon size={25}/>} title={title} description={description}/>;
 }
 
 const dashboardSectionSlugs: Record<string,string> = { "Overview":"overview", "Learning paths":"learning-paths", "My learning":"my-learning", "Practice lab":"practice", "Achievements":"achievements", "Skill progress":"skill-progress", "Leaderboard":"leaderboard", "Settings":"settings", "M01":"module-m01" };
