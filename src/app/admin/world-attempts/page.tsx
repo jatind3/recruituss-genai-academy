@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { gradeWorldAttempt } from "./actions";
+import { PageHeader } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,7 @@ export default async function WorldAttemptsPage() {
 
   return <main className="ambient zone-admin min-h-screen px-5 py-8 md:px-10"><div className="mx-auto max-w-6xl">
     <Link href="/admin" className="text-xs text-violet-300">← Admin console</Link>
-    <header className="my-7"><div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-300">Adaptive Learning Universe</div><h1 className="mt-2 text-3xl font-semibold">Learning-world evidence</h1><p className="mt-2 text-sm text-[#a99fbb]">Review learner submissions from concept challenges, digital twins and job simulations. Official mastery is recorded only after administrator grading.</p></header>
+    <PageHeader className="my-7" eyebrow="Adaptive Learning Universe" title="Learning-world evidence" description="Review learner submissions from concept challenges, digital twins and job simulations. Official mastery is recorded only after administrator grading." />
     {error ? <p className="text-sm text-rose-300">Unable to load attempts: {error.message}</p> : <div className="space-y-5">
       {(attempts || []).map(a => <article key={a.id} className="glass rounded-2xl p-5 md:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3"><div><div className="text-[10px] font-bold text-violet-300">{labels[a.world_code] || a.world_code} · {a.activity_code}</div><h2 className="mt-1 text-base font-semibold">{names.get(a.user_id) || "Learner"}</h2><p className="mt-1 text-xs text-[#a99fbb]">{a.mode} · {a.difficulty} · {new Date(a.submitted_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</p></div><div className="text-right text-xs"><div className="font-semibold">{a.status === "graded" ? a.score + " / " + a.max_score : "Awaiting review"}</div><div className="mt-1 uppercase text-[9px] tracking-wider text-violet-200">{a.status}</div></div></div>
