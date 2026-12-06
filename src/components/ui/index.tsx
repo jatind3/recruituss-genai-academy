@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
 
 type Variant = "primary" | "secondary" | "quiet" | "danger";
 type Size = "sm" | "md" | "lg";
@@ -22,6 +22,11 @@ export function PageHeader({ eyebrow, title, description, actions, className = "
 export function StatCard({ label, value, detail, icon }: { label: ReactNode; value: ReactNode; detail?: ReactNode; icon?: ReactNode }) {
   return <Card className="ru-stat-card"><div className="ru-stat-top"><span className="ru-stat-label">{label}</span>{icon && <span className="ru-stat-icon" aria-hidden="true">{icon}</span>}</div><div className="ru-stat-value">{value}</div>{detail && <div className="ru-stat-detail">{detail}</div>}</Card>;
 }
+
+export function TextField({ id, label, hint, error, className = "", ...props }: InputHTMLAttributes<HTMLInputElement> & { id: string; label: ReactNode; hint?: ReactNode; error?: ReactNode }) {
+  return <div className="ru-field"><label htmlFor={id} className="ru-field-label">{label}</label><input id={id} className={`ru-input ${className}`.trim()} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined} {...props} />{hint && !error && <p id={`${id}-hint`} className="ru-field-hint">{hint}</p>}{error && <p id={`${id}-error`} className="ru-field-error" role="alert">{error}</p>}</div>;
+}
+
 export function EmptyState({ title, description, action }: { title: ReactNode; description: ReactNode; action?: ReactNode }) {
   return <div className="ru-empty-state"><div className="ru-empty-mark" aria-hidden="true">✳</div><h2>{title}</h2><p>{description}</p>{action && <div className="ru-empty-action">{action}</div>}</div>;
 }
