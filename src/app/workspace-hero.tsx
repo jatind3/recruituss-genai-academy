@@ -1,12 +1,12 @@
 "use client";
 import { motion } from "framer-motion";
 import { ArrowDownRight, Sparkles } from "lucide-react";
+import { PageHeader } from "@/components/ui";
 type Props={eyebrow:string;title:string;description:string;moduleCode:string;tag:string;stats?:string[];variant?:"studio"|"worlds"|"projects"|"labs"|"passport"};
 export default function WorkspaceHero({eyebrow,title,description,moduleCode,tag,stats=[]}:Props){
 return <motion.section initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{duration:.55,ease:[.22,1,.36,1]}} className="workspace-hero relative mb-9 overflow-hidden p-5 md:p-8">
 <div className="relative grid min-h-[260px] items-center gap-8 lg:grid-cols-[1.2fr_.8fr]">
-<div className="max-w-3xl"><div className="workspace-hero-eyebrow inline-flex items-center gap-2"><Sparkles size={13}/>{eyebrow}</div>
-<h1 className="mt-5 text-3xl font-bold leading-[1.02] md:text-5xl">{title}</h1><p className="mt-4 max-w-2xl text-sm leading-7">{description}</p>
+<div className="max-w-3xl"><PageHeader className="workspace-hero-header" eyebrow={<span className="inline-flex items-center gap-2"><Sparkles size={13}/>{eyebrow}</span>} title={title} description={description}/>
 <div className="mt-6 flex flex-wrap gap-2">{stats.map(x=><span key={x} className="workspace-hero-stat">{x}</span>)}</div>
 <div className="mt-6 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.16em]">{tag}<ArrowDownRight size={15}/></div></div>
 <div className="workspace-hero-visual relative flex min-h-[190px] items-center justify-center overflow-hidden"><div className="workspace-hero-index absolute left-5 top-5">RECRUITUSS / {moduleCode}</div>
