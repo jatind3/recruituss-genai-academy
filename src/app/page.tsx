@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { createElement, useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { EmptyState as UIEmptyState, PageHeader } from "@/components/ui";
 import { motion } from "framer-motion";
@@ -89,8 +90,9 @@ function SectionTitle({eyebrow,title,description}:{eyebrow:string;title:string;d
   return <PageHeader className="mb-7 dashboard-section-header" eyebrow={eyebrow} title={title} description={description}/>;
 }
 
-function EmptyState({icon:Icon,title,description}:{icon:LucideIcon;title:string;description:string}) {
-  return <UIEmptyState className="glass rounded-2xl px-6 py-14" icon={<Icon size={25}/>} title={title} description={description}/>;
+function EmptyState({icon,title,description,className}:{icon:LucideIcon|ReactNode;title:string;description:string;className?:string}) {
+  const iconNode=typeof icon==="function"?createElement(icon,{size:25}):icon;
+  return <UIEmptyState className={`glass rounded-2xl px-6 py-14 ${className||""}`} icon={iconNode} title={title} description={description}/>;
 }
 
 const dashboardSectionSlugs: Record<string,string> = { "Overview":"overview", "Learning paths":"learning-paths", "My learning":"my-learning", "Practice lab":"practice", "Achievements":"achievements", "Skill progress":"skill-progress", "Leaderboard":"leaderboard", "Settings":"settings", "M01":"module-m01" };
