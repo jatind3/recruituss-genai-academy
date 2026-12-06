@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { PageHeader } from "@/components/ui";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { saveAcademyLab, saveLabTasks, gradeAcademyLabAttempt } from "./actions";
@@ -30,7 +31,7 @@ export default async function AdminLabReviewPage() {
  const labNames=new Map((attemptLabs||[]).map(x=>[x.id,x.title]));
  return <main className="ambient zone-admin min-h-screen px-5 py-8 md:px-10"><div className="mx-auto max-w-7xl">
  <Link href="/admin" className="text-xs text-violet-300">← Admin console</Link>
- <header className="my-7"><div className="text-[10px] font-bold uppercase tracking-wider text-violet-300">Practice operations</div><h1 className="mt-2 text-3xl font-semibold">Practical Lab Studio</h1><p className="mt-2 text-sm text-slate-500">Author labs, publish learner activities and grade coding submissions. Answer keys are private.</p></header>
+ <PageHeader className="my-7" eyebrow="Practice operations" title="Practical Lab Studio" description="Author labs, publish learner activities and grade coding submissions. Answer keys are private." />
  <div className="mb-7 grid gap-3 sm:grid-cols-3"><div className="glass rounded-2xl p-5"><div className="text-xs text-slate-500">Lab catalogue</div><div className="mt-2 text-3xl font-semibold">{labs?.length||0}</div></div><div className="glass rounded-2xl p-5"><div className="text-xs text-slate-500">Pending review</div><div className="mt-2 text-3xl font-semibold">{(attempts||[]).filter(a=>a.status==="submitted").length}</div></div><div className="glass rounded-2xl p-5"><div className="text-xs text-slate-500">Learner attempts</div><div className="mt-2 text-3xl font-semibold">{attempts?.length||0}</div></div></div>
  {error&&<p className="mb-4 text-sm text-rose-500">{error.message}</p>}
  <section className="glass mb-8 rounded-2xl p-5 md:p-7"><h2 className="text-lg font-semibold">Create a lab</h2><form action={saveAcademyLab} className="mt-4 grid gap-3 md:grid-cols-2">
