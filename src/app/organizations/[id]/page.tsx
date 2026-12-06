@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Loader2, RefreshCw, Shield, Users } from "lucide-react";
-import { Badge, Button, EmptyState, PageHeader, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/ui";
+import { Button, EmptyState, PageHeader, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/ui";
 
 type Member={id:string;user_id:string;role:string;status:string;joined_at:string|null};
 type Subscription={id:string;status:string;current_period_start:string|null;current_period_end:string|null;plan:{name:string;code:string;audience:string;amount_minor:number;currency:string;seat_limit:number|null;entitlements:Record<string,unknown>}|null};
