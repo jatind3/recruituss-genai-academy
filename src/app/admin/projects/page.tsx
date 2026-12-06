@@ -1,4 +1,5 @@
 import {redirect} from "next/navigation";
+import { PageHeader } from "@/components/ui";
 import Link from "next/link";
 import {createClient} from "@/lib/supabase/server";
 import {saveProjectMilestones,gradeProjectSubmission} from "./actions";
@@ -17,7 +18,7 @@ export default async function AdminProjectsPage(){
  ]);
  const peopleMap=new Map((people||[]).map(p=>[p.id,p.full_name||"Learner"]));const projectMap=new Map((submissionProjects||[]).map(p=>[p.id,p]));
  return <main className="ambient zone-admin min-h-screen px-5 py-8 md:px-10"><div className="mx-auto max-w-7xl">
- <Link href="/admin" className="text-xs text-violet-600">← Admin console</Link><header className="my-7"><div className="text-xs font-bold uppercase tracking-wider text-violet-600">Project operations</div><h1 className="mt-2 text-3xl font-bold">Project Studio</h1><p className="mt-2 text-sm text-slate-600">Manage the five academy project milestone plans and review versioned learner evidence.</p></header>
+ <Link href="/admin" className="text-xs text-violet-600">← Admin console</Link><PageHeader className="my-7" eyebrow="Project operations" title="Project Studio" description="Manage the five academy project milestone plans and review versioned learner evidence." />
  {error&&<p className="mb-4 text-sm text-rose-600">{error.message}</p>}
  <section className="mb-8 space-y-4"><h2 className="text-xl font-semibold">Project milestone plans</h2>{(projects||[]).map(p=><article key={p.id} className="rounded-2xl border border-slate-200 bg-white p-5 md:p-7"><div className="flex flex-wrap justify-between gap-2"><div><div className="text-xs font-bold text-violet-700">{p.project_code}</div><h3 className="mt-1 text-lg font-semibold text-slate-900">{p.title}</h3><p className="mt-1 text-xs text-slate-500">{p.published?"Published to learners":"Draft"}</p></div><span className="text-xs text-slate-500">{Array.isArray(p.milestones)?p.milestones.length:0} milestones</span></div>
  <form action={saveProjectMilestones} className="mt-4"><input type="hidden" name="project_id" value={p.id}/><label className="text-xs font-semibold text-slate-700">Milestones JSON<textarea name="milestones_json" required rows={12} defaultValue={JSON.stringify(p.milestones||[],null,2)} className="mt-2 w-full rounded-xl border border-slate-300 bg-white p-4 font-mono text-xs leading-5"/></label><p className="mt-2 text-[11px] text-slate-500">Keep stable IDs such as P01-MS01. Each milestone requires id, title and deliverable. Existing learner submissions retain their milestone ID and history.</p><button className="mt-3 rounded-xl bg-violet-600 px-4 py-3 text-xs font-semibold text-white">Save milestone plan</button></form></article>)}</section>
