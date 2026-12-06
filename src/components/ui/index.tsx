@@ -6,7 +6,11 @@ import type {
   HTMLAttributes,
   InputHTMLAttributes,
   ReactNode,
+  TableHTMLAttributes,
+  ThHTMLAttributes,
+  TdHTMLAttributes,
 } from "react";
+import { useId } from "react";
 
 const cx = (...values: Array<string | undefined | false>) => values.filter(Boolean).join(" ");
 
@@ -105,24 +109,26 @@ export function Field({
   required,
   ...inputProps
 }: FieldProps) {
-  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
+  const generatedId = useId();
+  const inputId = id || `field-${generatedId}`;
+  const describedBy = [hint && `${inputId}-hint`, error && `${inputId}-error`].filter(Boolean).join(" ") || undefined;
   return (
     <div className={cx("ui-field", wrapperClassName)}>
-      <label className="ui-field__label" htmlFor={id}>
+      <label className="ui-field__label" htmlFor={inputId}>
         {leadingIcon}
         <span>{label}</span>
         {required && <span className="ui-field__required" aria-hidden="true">*</span>}
       </label>
       <input
-        id={id}
+        id={inputId}
         required={required}
         aria-invalid={Boolean(error) || undefined}
         aria-describedby={describedBy}
         className={cx("ui-field__input", className)}
         {...inputProps}
       />
-      {hint && <p id={`${id}-hint`} className="ui-field__hint">{hint}</p>}
-      {error && <p id={`${id}-error`} className="ui-field__error" role="alert">{error}</p>}
+      {hint && <p id={`${inputId}-hint`} className="ui-field__hint">{hint}</p>}
+      {error && <p id={`${inputId}-error`} className="ui-field__error" role="alert">{error}</p>}
     </div>
   );
 }
@@ -144,4 +150,33 @@ export function EmptyState({ title, description, icon, action, className }: Empt
       {action && <div className="ui-empty-state__action">{action}</div>}
     </section>
   );
+}
+
+
+export function Table({ className, children, ...props }: TableHTMLAttributes<HTMLTableElement>) {
+  return (
+    <div className="ui-table-wrap" role="region" aria-label="Data table" tabIndex={0}>
+      <table className={cx("ui-table", className)} {...props}>{children}</table>
+    </div>
+  );
+}
+
+export function TableHead({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {
+  return <thead className={cx("ui-table__head", className)} {...props} />;
+}
+
+export function TableBody({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {
+  return <tbody className={cx("ui-table__body", className)} {...props} />;
+}
+
+export function TableRow({ className, ...props }: React.HTMLAttributes<HTMLTableRowElement>) {
+  return <tr className={cx("ui-table__row", className)} {...props} />;
+}
+
+export function TableHeaderCell({ className, ...props }: ThHTMLAttributes<HTMLTableCellElement>) {
+  return <th scope="col" className={cx("ui-table__header-cell", className)} {...props} />;
+}
+
+export function TableCell({ className, ...props }: TdHTMLAttributes<HTMLTableCellElement>) {
+  return <td className={cx("ui-table__cell", className)} {...props} />;
 }
