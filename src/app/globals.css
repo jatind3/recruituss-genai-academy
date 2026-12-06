@@ -851,3 +851,10 @@ body{font-feature-settings:"ss01" on,"cv11" on}
   .sql-hero .sql-page-header .ui-page-header__title{font-size:34px}
   .workbench-page-header .ui-page-header__actions{width:100%}
 }
+
+
+.lab-workspace-page-header{display:flex;align-items:flex-end}
+.lab-workspace-page-header .ui-page-header__title{color:#0f1f39;font-size:clamp(24px,3vw,32px)}
+.lab-workspace-page-header .ui-page-header__description{color:#526783}
+.lab-workspace-page-header .ui-page-header__actions{max-width:100%}
+@media(max-width:640px){.lab-workspace-page-header .ui-page-header__actions{width:100%}}
