@@ -1,0 +1,33 @@
+name: Apply UI patches to feature branch
+on:
+  push:
+    branches:
+      - tmp/apply-ui-patches
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply the two supplied patches in order
+        env:
+          EXPECTED_HEAD: 17bdf07ce6c8532199d0af9eb7fa5b6e2854421e
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp patches/0001.patch.zlib.b64 /tmp/0001.b64
+          cp patches/0002.patch.zlib.b64 /tmp/0002.b64
+          python3 - <<'PY'
+          import base64, zlib
+          for n in ("0001", "0002"):
+              data = open(f"/tmp/{n}.b64", "rb").read()
+              open(f"/tmp/{n}.patch", "wb").write(zlib.decompress(base64.b64decode(data)))
+          PY
+          git checkout -B feature/ui-system-redesign 9649cc2b7649fd44a492a183b8333a10b21e5e01
+          git am /tmp/0001.patch
+          git am /tmp/0002.patch
+          git push --force-with-lease="refs/heads/feature/ui-system-redesign:${EXPECTED_HEAD}" origin HEAD:refs/heads/feature/ui-system-redesign
