@@ -73,7 +73,7 @@ export default function LoginPage() {
   return (
     <main className="zone-login ambient flex min-h-screen items-center justify-center px-5 py-10">
       <div className="grid-glow pointer-events-none fixed inset-0 opacity-70" />
-      <Card as="section" className="glass relative w-full max-w-md rounded-3xl border border-violet-300/15 p-7 shadow-glow md:p-9">
+      <Card as="section" className="relative w-full max-w-md">
         <Link href="/" className="mb-8 flex items-center gap-3">
           <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500"><BrainCircuit size={23}/></span>
           <span><span className="block text-base font-bold">RecruitUSS</span><span className="block text-[10px] font-semibold uppercase tracking-[.2em] text-violet-300">GenAI Academy</span></span>
@@ -83,13 +83,13 @@ export default function LoginPage() {
         <p className="mt-2 text-sm text-[#a99fbb]">{mode === "login" ? "Sign in to continue your academy journey." : "Register to access the RecruitUSS GenAI Academy."}</p>
 
         <form onSubmit={handleSubmit} className="mt-7 space-y-4">
-          {mode === "signup" && <Field id="full-name" label="Full name" type="text" required value={fullName} onChange={e=>setFullName(e.target.value)} autoComplete="name" className="mt-2 w-full rounded-xl border border-white/10 bg-white/[.04] px-4 py-3 text-sm outline-none focus:border-violet-400/50"/>}
-          <Field id="email" label="Email address" leadingIcon={<Mail size={13} aria-hidden="true"/>} required type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" className="mt-2 w-full rounded-xl border border-white/10 bg-white/[.04] px-4 py-3 text-sm outline-none focus:border-violet-400/50"/>
-          <Field id="password" label="Password" leadingIcon={<LockKeyhole size={13} aria-hidden="true"/>} required minLength={8} type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete={mode==="login"?"current-password":"new-password"} className="mt-2 w-full rounded-xl border border-white/10 bg-white/[.04] px-4 py-3 text-sm outline-none focus:border-violet-400/50"/>
+          {mode === "signup" && <Field id="full-name" label="Full name" type="text" required value={fullName} onChange={e=>setFullName(e.target.value)} autoComplete="name" className="mt-2"/>}
+          <Field id="email" label="Email address" leadingIcon={<Mail size={13} aria-hidden="true"/>} required type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" className="mt-2"/>
+          <Field id="password" label="Password" leadingIcon={<LockKeyhole size={13} aria-hidden="true"/>} required minLength={8} type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete={mode==="login"?"current-password":"new-password"} className="mt-2"/>
           {error && <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-xs text-red-200">{error}</p>}
           {message && <p role="status" className="rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3 text-xs text-emerald-200">{message}</p>}
           {callbackError && <p role="alert" className="text-xs text-red-200">Email confirmation failed. Please try signing in again.</p>}
-          <Button type="submit" loading={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-500 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-violet-400 disabled:opacity-60">
+          <Button type="submit" loading={busy} className="w-full">
             {mode==="login"?"Sign in":"Create account"}
           </Button>
         </form>
