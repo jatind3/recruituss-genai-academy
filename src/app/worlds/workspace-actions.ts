@@ -98,7 +98,13 @@ export async function loadSimulationWorkspace(): Promise<{ workspace: Simulation
       .eq("activity_code", "nexora_ticket_" + ticket.id).order("submitted_at", { ascending: false }).limit(1).maybeSingle();
     assessment = data;
   }
-  return { workspace, ticket: ticket as SimulationTicket, authenticated: true, assessment };
+  const normalizedTicket = ticket
+    ? {
+        ...ticket,
+        acceptance_criteria: Array.isArray(ticket.acceptance_criteria) ? ticket.acceptance_criteria : [],
+      } as SimulationTicket
+    : null;
+  return { workspace, ticket: normalizedTicket, authenticated: true, assessment };
 }
 
 const allowedTransitions: Record<SimulationTicket["status"], SimulationTicket["status"][]> = {

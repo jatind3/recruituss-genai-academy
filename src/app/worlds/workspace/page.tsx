@@ -166,7 +166,7 @@ export default function NexoraWorkspacePage() {
               <p className="mt-3 text-xs leading-6 text-[#b6acc6]">{ticket.description}</p>
               <div className="mt-5 border-t border-white/[.08] pt-4">
                 <div className="text-[10px] font-bold uppercase tracking-[.16em] text-[#958ba5]">Acceptance criteria</div>
-                <ul className="mt-3 space-y-3">{ticket.acceptance_criteria.map((item, i) => <li key={i} className="flex items-start gap-2 text-[11px] leading-5 text-[#c9bfd7]"><span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded border border-violet-300/30 text-[9px] text-violet-200">{i+1}</span>{item}</li>)}</ul>
+                <ul className="mt-3 space-y-3">{(Array.isArray(ticket.acceptance_criteria) ? ticket.acceptance_criteria : []).map((item, i) => <li key={i} className="flex items-start gap-2 text-[11px] leading-5 text-[#c9bfd7]"><span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded border border-violet-300/30 text-[9px] text-violet-200">{i+1}</span>{item}</li>)}</ul>
               </div>
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/[.08] pt-4">
                 <span className="text-[10px] text-[#857b98]">Current status: <strong className="text-violet-200">{columns.find(c=>c.key===ticket.status)?.label}</strong></span>
