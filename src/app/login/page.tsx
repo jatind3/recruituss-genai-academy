@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BrainCircuit, Loader2, LockKeyhole, Mail } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui";
+import { Button, TextField } from "@/components/ui";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -83,13 +83,13 @@ export default function LoginPage() {
         <p className="mt-2 text-sm text-[#a99fbb]">{mode === "login" ? "Sign in to continue your academy journey." : "Register to access the RecruitUSS GenAI Academy."}</p>
 
         <form onSubmit={handleSubmit} className="mt-7 space-y-4">
-          {mode === "signup" && <label className="block text-xs text-[#b7adc7]">Full name<input required value={fullName} onChange={e=>setFullName(e.target.value)} autoComplete="name" className="mt-2 w-full rounded-xl border border-white/10 bg-white/[.04] px-4 py-3 text-sm outline-none focus:border-violet-400/50"/></label>}
-          <label className="block text-xs text-[#b7adc7]"><Mail size={13} className="mr-1 inline"/> Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" className="mt-2 w-full rounded-xl border border-white/10 bg-white/[.04] px-4 py-3 text-sm outline-none focus:border-violet-400/50"/></label>
-          <label className="block text-xs text-[#b7adc7]"><LockKeyhole size={13} className="mr-1 inline"/> Password<input required minLength={8} type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete={mode==="login"?"current-password":"new-password"} className="mt-2 w-full rounded-xl border border-white/10 bg-white/[.04] px-4 py-3 text-sm outline-none focus:border-violet-400/50"/></label>
+          {mode === "signup" && <TextField id="full-name" label="Full name" required value={fullName} onChange={e=>setFullName(e.target.value)} autoComplete="name" />}
+          <TextField id="email" label={<><Mail size={13} className="mr-1 inline"/> Email address</>} required type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" />
+          <TextField id="password" label={<><LockKeyhole size={13} className="mr-1 inline"/> Password</>} required minLength={8} type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete={mode==="login"?"current-password":"new-password"} />
           {error && <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-xs text-red-200">{error}</p>}
           {message && <p role="status" className="rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3 text-xs text-emerald-200">{message}</p>}
           {callbackError && <p role="alert" className="text-xs text-red-200">Email confirmation failed. Please try signing in again.</p>}
-          <Button type="submit" disabled={busy} size="lg" className="w-full">
+          <Button type="submit" disabled={busy} size="lg" className="w-full ru-button-login">
             {busy && <Loader2 size={16} className="animate-spin"/>}{mode==="login"?"Sign in":"Create account"}
           </Button>
         </form>
