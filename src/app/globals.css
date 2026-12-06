@@ -100,19 +100,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 
 /* Route-level visual alignment: authentication, content operations and learning workspaces */
-.zone-login{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 30%,#fff 0%,#f1f6ff 60%,#eaf1fc 100%)!important;color:#12264b!important}
-.zone-login .grid-glow{background-image:radial-gradient(#9eb7dc .8px,transparent .8px);background-size:22px 22px;opacity:.22!important}
-.zone-login>section{background:rgba(255,255,255,.94)!important;border:1px solid #dce6f3!important;border-radius:24px!important;box-shadow:0 24px 70px rgba(28,63,117,.12)!important;color:#12264b!important;padding:36px!important}
-.zone-login>section h1{color:#10254c!important;font-family:'Manrope',sans-serif!important;font-size:30px!important}
-.zone-login>section p{color:#687b98!important}
-.zone-login>section .text-violet-300,.zone-login>section .text-\[\#b7adc7\],.zone-login>section .text-\[\#948aa5\],.zone-login>section .text-\[\#716780\]{color:#687b98!important}
+.zone-login{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 30%,#fff 0%,#f1f6ff 60%,#eaf1fc 100%);color:#12264b}
+.zone-login .grid-glow{background-image:radial-gradient(#9eb7dc .8px,transparent .8px);background-size:22px 22px;opacity:.22}
+.zone-login>section{background:rgba(255,255,255,.94);border:1px solid #dce6f3;border-radius:24px;box-shadow:0 24px 70px rgba(28,63,117,.12);color:#12264b;padding:36px}
+.zone-login>section h1{color:#10254c;font-family:'Manrope',sans-serif;font-size:30px}
+.zone-login>section p{color:#687b98}
+.zone-login>section .text-violet-300,.zone-login>section .text-\[\#b7adc7\],.zone-login>section .text-\[\#948aa5\],.zone-login>section .text-\[\#716780\]{color:#687b98}
 .zone-login>section input{background:var(--ru-surface-muted);border:1px solid var(--ru-border);color:var(--ru-ink);border-radius:12px;min-height:50px}
 .zone-login>section input:focus-visible{border-color:var(--ru-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--ru-accent) 18%,transparent)}
 .zone-login>section .ru-button-login{background:linear-gradient(100deg,var(--ru-brand),var(--ru-accent));color:#fff;border:0;border-radius:12px;min-height:50px;box-shadow:0 8px 18px color-mix(in srgb,var(--ru-brand) 20%,transparent)}
 .zone-login>section .ru-button-login:disabled{opacity:.6}
-.zone-login>section button:not([type=submit]){color:#1765c5!important}
-.zone-login>section .bg-red-400\/10{background:#fff0f0!important;color:#a52b38!important}
-.zone-login>section .bg-emerald-400\/10{background:#e8faf4!important;color:#08775e!important}
+.zone-login>section button:not([type=submit]){color:#1765c5}
+.zone-login>section .bg-red-400\/10{background:#fff0f0;color:#a52b38}
+.zone-login>section .bg-emerald-400\/10{background:#e8faf4;color:#08775e}
 .zone-admin{background:#f4f7fc!important;color:#13264b!important}
 .zone-admin h1,.zone-admin h2,.zone-admin h3,.zone-admin label,.zone-admin .text-sm{color:#15294e}
 .zone-admin .text-violet-300,.zone-admin .text-violet-200,.zone-admin .text-\[\#a99fbb\],.zone-admin .text-\[\#958aa7\],.zone-admin .text-\[\#9b90ad\],.zone-admin .text-\[\#827891\],.zone-admin .text-\[\#9d92b0\]{color:#667995!important}
@@ -386,7 +386,7 @@ body{font-feature-settings:"ss01" on,"cv11" on}
 .zone-admin .glass{overflow:hidden}
 .zone-admin form{min-width:0}
 .zone-admin textarea{line-height:1.65}
-.zone-login>section{max-width:460px!important}
+.zone-login>section{max-width:460px}
 .zone-login>section button{transition:transform .18s ease,box-shadow .18s ease}
 .zone-login>section button:hover{transform:translateY(-1px)}
 .zone-organizations{min-height:100vh;background:radial-gradient(ellipse at 85% 0%,#e7f3ff 0%,transparent 34%),#f3f7fc!important;color:var(--ru-ink)!important}
