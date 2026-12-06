@@ -279,7 +279,7 @@ export default function Home() {
             <button onClick={()=>setPage("My learning")} className="overview-secondary inline-flex items-center gap-2 rounded-xl px-5 py-4 text-xs font-semibold text-[#e8e1f7] transition duration-300 hover:-translate-y-1"><Play size={14}/> Continue learning</button>
           </div>
           <div className="mt-12 grid max-w-lg grid-cols-3 gap-5 border-t border-white/10 pt-6">
-            {[["14","Modules"],["4","Learning levels"],["5","Portfolio projects"]].map(([v,l])=><div key={l}><div className="text-3xl font-black tracking-tight text-white md:text-4xl">{v}</div><div className="mt-1 text-[11px] font-semibold uppercase tracking-[.16em] text-[#9185b0]">{l}</div></div>)}
+            {[[String(modules.length),"Modules"],["4","Learning levels"],["5","Portfolio projects"]].map(([v,l])=><div key={l}><div className="text-3xl font-black tracking-tight text-white md:text-4xl">{v}</div><div className="mt-1 text-[11px] font-semibold uppercase tracking-[.16em] text-[#9185b0]">{l}</div></div>)}
           </div>
         </div>
         <div className="overview-visual ai-architecture relative flex min-h-0 flex-col items-center justify-center gap-5 overflow-hidden px-6 py-10 lg:py-12">
