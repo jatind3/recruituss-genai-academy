@@ -216,10 +216,7 @@ export default function LabWorkspaceClient({ lab, tasks, attempts, submitted }: 
         <Link href="/workbench" className="rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-700">Open Universal Workbench ↗</Link>
       </div>
 
-      <header className="mb-4 flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm">
-        <div><div className="text-[10px] font-bold uppercase tracking-[.2em] text-blue-700">{lab.category} · {lab.difficulty}</div><h1 className="mt-2 max-w-3xl text-2xl font-extrabold tracking-tight text-slate-950">{lab.title}</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">{lab.summary}</p></div>
-        <div className="flex flex-wrap gap-2 text-[10px]"><span className="rounded-lg bg-slate-100 px-3 py-2 text-slate-600">{tasks.length} problems</span><span className="rounded-lg bg-slate-100 px-3 py-2 text-slate-600">{codeTasks.length} coding</span><span className="rounded-lg bg-slate-100 px-3 py-2 text-slate-600">{lab.duration_minutes} min</span></div>
-      </header>
+      <PageHeader className="lab-workspace-page-header mb-4 rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm" eyebrow={`${lab.category} · ${lab.difficulty}`} title={lab.title} description={lab.summary} actions={<div className="flex flex-wrap gap-2 text-[10px]"><span className="rounded-lg bg-slate-100 px-3 py-2 text-slate-600">{tasks.length} problems</span><span className="rounded-lg bg-slate-100 px-3 py-2 text-slate-600">{codeTasks.length} coding</span><span className="rounded-lg bg-slate-100 px-3 py-2 text-slate-600">{lab.duration_minutes} min</span></div>} />
 
       {submitted && <div role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">Submission saved. Your code and written responses are queued for instructor review.</div>}
       {latest && <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs text-blue-900"><span>Latest attempt · {latest.status} {latest.score !== null ? "· " + latest.score + " / " + latest.max_score : "· Awaiting review"}</span>{latest.feedback && <span>{latest.feedback}</span>}</div>}
