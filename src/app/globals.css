@@ -825,3 +825,29 @@ body{font-feature-settings:"ss01" on,"cv11" on}
   .ui-table{font-size:12px}
   .ui-table__header-cell,.ui-table__cell{padding:10px 12px}
 }
+
+
+/* Shared headers applied across curriculum, labs, worlds, workbench and admin */
+.workspace-hero .workspace-hero-header{display:block;margin:0}
+.workspace-hero .workspace-hero-header .ui-page-header__title{margin:0;color:var(--ui-color-ink);font-size:clamp(30px,4vw,48px);line-height:1.04;letter-spacing:-.045em}
+.workspace-hero .workspace-hero-header .ui-page-header__description{max-width:640px;margin-top:16px;color:#526783;font-size:14px;line-height:1.8}
+.sql-hero .sql-page-header{display:block;margin:0}
+.sql-hero .sql-page-header .ui-page-header__eyebrow{color:#8dece4;font-size:10px;letter-spacing:.2em}
+.sql-hero .sql-page-header .ui-page-header__title{margin:12px 0 0;color:#fff;font-size:clamp(32px,5vw,52px);line-height:1.05}
+.sql-hero .sql-page-header .ui-page-header__description{max-width:680px;margin-top:16px;color:#cbd5e1;font-size:14px;line-height:1.9}
+.zone-worlds .worlds-page-header{display:block;min-width:0;margin:0}
+.zone-worlds .worlds-page-header .ui-page-header__title{color:#12264b}
+.zone-worlds .worlds-page-header .ui-page-header__description{color:#657894}
+.zone-worlds .worlds-page-header .ui-page-header__actions{margin-top:16px}
+.zone-admin .ui-page-header__title{color:#14284d}
+.zone-admin .ui-page-header__description{color:#60728e}
+.zone-organizations .ui-page-header__title{color:#102044}
+.zone-organizations .ui-page-header__description{color:#526783}
+.workbench-page-header{display:flex;align-items:flex-end}
+.workbench-page-header .ui-page-header__title{color:#0f1f39}
+.workbench-page-header .ui-page-header__description{color:#526783}
+@media(max-width:640px){
+  .workspace-hero .workspace-hero-header .ui-page-header__title{font-size:32px}
+  .sql-hero .sql-page-header .ui-page-header__title{font-size:34px}
+  .workbench-page-header .ui-page-header__actions{width:100%}
+}
