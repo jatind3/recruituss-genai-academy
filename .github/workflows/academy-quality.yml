@@ -5,9 +5,11 @@ on:
     branches:
       - feature/academy-auth-admin
       - feature/recruituss-motion-system
+      - feature/ui-system-redesign
   pull_request:
     branches:
       - feature/academy-auth-admin
+      - feature/recruituss-gem-overhaul
 
 jobs:
   typecheck:
@@ -20,6 +22,11 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: TypeScript validation
         run: npm run typecheck
+      - name: Next.js production build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-build-placeholder
