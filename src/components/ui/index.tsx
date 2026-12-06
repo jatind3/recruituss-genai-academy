@@ -153,9 +153,11 @@ export function EmptyState({ title, description, icon, action, className }: Empt
 }
 
 
-export function Table({ className, children, ...props }: TableHTMLAttributes<HTMLTableElement>) {
+export interface TableProps extends TableHTMLAttributes<HTMLTableElement> { label?: string }
+
+export function Table({ className, children, label = "Scrollable data table", ...props }: TableProps) {
   return (
-    <div className="ui-table-wrap" role="region" aria-label="Data table" tabIndex={0}>
+    <div className="ui-table-wrap" role="region" aria-label={label} tabIndex={0}>
       <table className={cx("ui-table", className)} {...props}>{children}</table>
     </div>
   );
