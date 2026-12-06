@@ -1,5 +1,6 @@
 name: Apply UI patches to feature branch
 on:
+  workflow_dispatch:
   push:
     branches:
       - tmp/apply-ui-patches
