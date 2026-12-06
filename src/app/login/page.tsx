@@ -76,9 +76,9 @@ export default function LoginPage() {
       <Card as="section" className="relative w-full max-w-md">
         <Link href="/" className="mb-8 flex items-center gap-3">
           <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500"><BrainCircuit size={23}/></span>
-          <span><span className="block text-base font-bold">RecruitUSS</span><span className="block text-[10px] font-semibold uppercase tracking-[.2em] text-violet-300">GenAI Academy</span></span>
+          <span><span className="block text-base font-bold">RecruitUSS</span><span className="block text-[11px] font-semibold uppercase tracking-[.2em] text-violet-300">GenAI Academy</span></span>
         </Link>
-        <div className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-300">Your learning journey starts here</div>
+        <div className="text-[11px] font-bold uppercase tracking-[.2em] text-violet-300">Your learning journey starts here</div>
         <h1 className="mt-2 text-2xl font-semibold">{mode === "login" ? "Welcome back" : "Create your learner account"}</h1>
         <p className="mt-2 text-sm text-[#a99fbb]">{mode === "login" ? "Sign in to continue your academy journey." : "Register to access the RecruitUSS GenAI Academy."}</p>
 
@@ -94,7 +94,7 @@ export default function LoginPage() {
           </Button>
         </form>
         <p className="mt-6 text-center text-xs text-[#948aa5]">{mode==="login"?"New to the academy?":"Already registered?"} <button type="button" onClick={()=>{setMode(mode==="login"?"signup":"login");setError("");setMessage("");}} className="font-semibold text-violet-300 hover:text-violet-200">{mode==="login"?"Create an account":"Sign in"}</button></p>
-        <p className="mt-5 text-center text-[10px] leading-5 text-[#716780]">New registrations receive learner access by default. Administrator privileges are assigned separately and cannot be selected during sign-up.</p>
+        <p className="mt-5 text-center text-[11px] leading-5 text-[#716780]">New registrations receive learner access by default. Administrator privileges are assigned separately and cannot be selected during sign-up.</p>
       </Card>
     </main>
   );
