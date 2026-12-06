@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, useEffect, useMemo, useState } from "react";
+import { createElement, isValidElement, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { EmptyState as UIEmptyState, PageHeader } from "@/components/ui";
@@ -91,7 +91,7 @@ function SectionTitle({eyebrow,title,description}:{eyebrow:string;title:string;d
 }
 
 function EmptyState({icon,title,description,className}:{icon:LucideIcon|ReactNode;title:string;description:string;className?:string}) {
-  const iconNode=typeof icon==="function"?createElement(icon,{size:25}):icon;
+  const iconNode=isValidElement(icon)?icon:createElement(icon as LucideIcon,{size:25});
   return <UIEmptyState className={`glass rounded-2xl px-6 py-14 ${className||""}`} icon={iconNode} title={title} description={description}/>;
 }
 
