@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BrainCircuit, Loader2, LockKeyhole, Mail } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { Button } from "@/components/ui";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -88,9 +89,9 @@ export default function LoginPage() {
           {error && <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-xs text-red-200">{error}</p>}
           {message && <p role="status" className="rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3 text-xs text-emerald-200">{message}</p>}
           {callbackError && <p role="alert" className="text-xs text-red-200">Email confirmation failed. Please try signing in again.</p>}
-          <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-500 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-violet-400 disabled:opacity-60">
+          <Button type="submit" disabled={busy} size="lg" className="w-full">
             {busy && <Loader2 size={16} className="animate-spin"/>}{mode==="login"?"Sign in":"Create account"}
-          </button>
+          </Button>
         </form>
         <p className="mt-6 text-center text-xs text-[#948aa5]">{mode==="login"?"New to the academy?":"Already registered?"} <button onClick={()=>{setMode(mode==="login"?"signup":"login");setError("");setMessage("");}} className="font-semibold text-violet-300 hover:text-violet-200">{mode==="login"?"Create an account":"Sign in"}</button></p>
         <p className="mt-5 text-center text-[10px] leading-5 text-[#716780]">New registrations receive learner access by default. Administrator privileges are assigned separately and cannot be selected during sign-up.</p>
