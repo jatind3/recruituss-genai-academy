@@ -708,3 +708,12 @@ body{font-feature-settings:"ss01" on,"cv11" on}
 
 .academy-app .nexora-dashboard-entry button,.academy-app .nexora-dashboard-entry button.text-white{color:#fff!important}
 .academy-app .nexora-dashboard-entry button svg{color:#fff}
+
+/* Explicit escaped utility selectors: preserve the 11px minimum after Tailwind utilities. */
+.academy-app :is(.text-\[8px\],.text-\[9px\],.text-\[10px\]),
+.zone-login :is(.text-\[8px\],.text-\[9px\],.text-\[10px\]),
+.zone-sql :is(.text-\[8px\],.text-\[9px\],.text-\[10px\]),
+.zone-worlds :is(.text-\[8px\],.text-\[9px\],.text-\[10px\]) {
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+}
