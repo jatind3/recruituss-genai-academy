@@ -95,7 +95,7 @@ export default function LoginPage() {
         </form>
         <p className="mt-6 text-center text-xs text-[#948aa5]">{mode==="login"?"New to the academy?":"Already registered?"} <button type="button" onClick={()=>{setMode(mode==="login"?"signup":"login");setError("");setMessage("");}} className="font-semibold text-violet-300 hover:text-violet-200">{mode==="login"?"Create an account":"Sign in"}</button></p>
         <p className="mt-5 text-center text-[10px] leading-5 text-[#716780]">New registrations receive learner access by default. Administrator privileges are assigned separately and cannot be selected during sign-up.</p>
-      </section>
+      </Card>
     </main>
   );
 }
