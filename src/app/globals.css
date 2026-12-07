@@ -968,3 +968,38 @@ body{font-feature-settings:"ss01" on,"cv11" on}
 .sql-academy-redesign footer{border-color:#e1e7f0!important;color:#718096!important}
 .sql-academy-redesign button:focus-visible,.sql-academy-redesign a:focus-visible,.sql-academy-redesign select:focus-visible{outline:3px solid #8795d1!important;outline-offset:3px!important}
 @media(max-width:640px){.sql-academy-redesign .sql-hero{padding:22px!important}.sql-academy-redesign .lesson-arrive{padding:16px!important}.sql-academy-redesign .sql-code pre{font-size:12px;line-height:1.8}}
+
+/* Final lesson contrast pass: status rail, field badge, simulations and practical lab */
+.lesson-redesign .field-lab-badge{background:#e9eefb!important;border:1px solid #d7e0f1!important;color:#5369a9!important}
+.lesson-redesign .route-step-label{display:block;color:#53647c!important;font-weight:500}
+.lesson-redesign .route-step-label.is-done{color:#3f6f69!important;font-weight:600}
+.lesson-redesign .route-step-label.is-pending{color:#53647c!important;opacity:1!important}
+.lesson-redesign aside .lesson-side-card button{color:#53647c!important}
+.lesson-redesign aside .lesson-side-card button:hover{background:#f1f4fb!important}
+.lesson-redesign .experience-world .bg-slate-950{background:linear-gradient(135deg,#f0f3fb 0%,#edf6f5 100%)!important;border:1px solid #dfe7ef!important;color:#34445c!important}
+.lesson-redesign .experience-world .bg-slate-950 :is(.text-white,.text-slate-100,.text-slate-200,.text-slate-300,.text-slate-400){color:#53647c!important}
+.lesson-redesign .experience-world .bg-slate-950 :is(.text-violet-300,.text-violet-200){color:#6376b5!important}
+.lesson-redesign .experience-world .bg-slate-950 :is(.text-cyan-300,.text-cyan-200){color:#438b86!important}
+.lesson-redesign .experience-world .bg-slate-950 .bg-white\/10{background:#dfe8ed!important}
+.lesson-redesign .experience-world .bg-slate-950 .border-white\/15{border-color:#d5e0e9!important}
+.lesson-redesign .lesson-practical-lab{background:linear-gradient(135deg,#fff 0%,#f4f7fb 58%,#eff7f5 100%)!important;border:1px solid #dce7e8!important;color:#34445c!important;box-shadow:0 12px 32px rgba(47,66,100,.06)!important}
+.lesson-redesign .lesson-practical-lab h2,.lesson-redesign .lesson-practical-lab h3{color:#26364d!important}
+.lesson-redesign .lesson-practical-lab p{color:#596b82!important}
+.lesson-redesign .lesson-practical-lab .text-emerald-100,.lesson-redesign .lesson-practical-lab .text-emerald-200{color:#397d70!important}
+.lesson-redesign .lesson-practical-lab .text-rose-100,.lesson-redesign .lesson-practical-lab .text-rose-200{color:#a34f65!important}
+.lesson-redesign .lesson-practical-lab .text-emerald-50{color:#356f66!important}
+.lesson-redesign .lesson-practical-lab .text-emerald-800{color:#286b5e!important}
+.lesson-redesign .lesson-practical-lab .text-emerald-300{color:#559b8e!important}
+.lesson-redesign .lesson-practical-lab .text-\\[\\#b9c8bf\\],.lesson-redesign .lesson-practical-lab .text-\\[\\#aebcaf\\],.lesson-redesign .lesson-practical-lab .text-\\[\\#dbe6dd\\],.lesson-redesign .lesson-practical-lab .text-\\[\\#9eafa4\\],.lesson-redesign .lesson-practical-lab .text-\\[\\#c2d0c5\\],.lesson-redesign .lesson-practical-lab .text-\\[\\#8fa194\\]{color:#596b82!important}
+.lesson-redesign .lesson-practical-lab .bg-black\/20,.lesson-redesign .lesson-practical-lab .bg-black\/15{background:#f0f4f6!important}
+.lesson-redesign .lesson-practical-lab .bg-white\/\\[\\.025\\]{background:#fff!important}
+.lesson-redesign .lesson-practical-lab .border-white\/10,.lesson-redesign .lesson-practical-lab .border-white\/\\[\\.08\\]{border-color:#dfe7ec!important}
+.lesson-redesign .lesson-practical-lab .bg-emerald-300\/10{background:#e7f4f0!important}
+.lesson-redesign .lesson-practical-lab .bg-emerald-300\/\\[\\.07\\]{background:#eaf5f1!important}
+.lesson-redesign .lesson-practical-lab .bg-emerald-300\/\\[\\.035\\]{background:#edf6f2!important}
+.lesson-redesign .lesson-practical-lab .bg-rose-300\/\\[\\.07\\]{background:#fbefef!important}
+.lesson-redesign .lesson-practical-lab textarea{background:#fff!important;border:1px solid #d9e3e8!important;color:#34445c!important}
+.lesson-redesign .lesson-practical-lab textarea::placeholder{color:#8190a3!important}
+.lesson-redesign .lesson-practical-lab button:not(:disabled){transition:background-color .18s ease,border-color .18s ease}
+.lesson-redesign .lesson-practical-lab button:disabled{opacity:.65}
+.lesson-redesign .lesson-practical-lab button:focus-visible,.lesson-redesign .experience-world button:focus-visible{outline:3px solid #7d8bd0!important;outline-offset:3px!important}
