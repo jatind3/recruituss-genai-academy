@@ -903,3 +903,18 @@ body{font-feature-settings:"ss01" on,"cv11" on}
 .lesson-redesign .experience-world .text-slate-200,.lesson-redesign .experience-world .text-slate-300{color:#53657e!important}
 .lesson-redesign button:focus-visible,.lesson-redesign a:focus-visible{outline:3px solid #7d8bd0!important;outline-offset:3px!important}
 @media(max-width:640px){.lesson-redesign .workspace-hero{padding:18px!important}.lesson-redesign .workspace-hero .grid{gap:20px!important}.lesson-redesign .lesson-surface{padding:18px!important}.lesson-redesign aside{display:grid;grid-template-columns:1fr}}
+
+/* Replace remaining dark code/trace panels inside interactive learning scenes */
+.lesson-redesign .experience-world .bg-slate-950{background:linear-gradient(135deg,#f0f3fb 0%,#edf6f5 100%)!important;border:1px solid #dfe7ef!important;color:#34445c!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)!important}
+.lesson-redesign .experience-world .bg-slate-950 .text-white{color:#26364d!important}
+.lesson-redesign .experience-world .bg-slate-950 .text-slate-200,.lesson-redesign .experience-world .bg-slate-950 .text-slate-300{color:#53657e!important}
+.lesson-redesign .experience-world .bg-slate-950 .text-violet-300{color:#6577b6!important}
+.lesson-redesign .experience-world .bg-slate-950 .text-cyan-300{color:#4f8e89!important}
+.lesson-redesign .experience-world .bg-slate-950 p{color:#53657e!important}
+.lesson-redesign .experience-world .experience-frame{background:#fff!important;border-color:#e3e9f2!important;box-shadow:0 12px 32px rgba(35,55,88,.055)!important}
+.lesson-redesign .experience-world .experience-frame .text-violet-700{color:#6879b6!important}
+.lesson-redesign .experience-world .experience-frame .text-slate-600{color:#5d6e85!important}
+.lesson-redesign .experience-world .experience-frame .text-slate-900{color:#26364d!important}
+.lesson-redesign .experience-world .experience-frame .bg-violet-600{background:#687bbd!important}
+.lesson-redesign .experience-world .experience-frame .bg-violet-600:hover{background:#586cae!important}
+.lesson-redesign .experience-world .experience-frame button:disabled{opacity:.55;cursor:not-allowed}
