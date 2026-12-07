@@ -79,8 +79,8 @@ export default function LessonExperience({title,code,objective,content,minutes,c
   const challenge=challenges[code];
   const correct=Boolean(challenge)&&answer===challenge?.correct;
   const questionMode=questionModes[code.slice(-3)]||{label:"Teach-back checkpoint",hint:"Connect this lesson to a real engineering decision in your own words.",layout:"reflection"};
-  return <main className="lesson-shell min-h-screen overflow-hidden">
-    <div className="pointer-events-none fixed inset-0 -z-0 opacity-70" style={{background:"radial-gradient(ellipse at 70% 0%,rgba(124,58,237,.22),transparent 42%),radial-gradient(ellipse at 0% 60%,rgba(79,70,229,.10),transparent 38%)"}}/>
+  return <main className="lesson-shell lesson-redesign min-h-screen overflow-hidden">
+    <div className="pointer-events-none fixed inset-0 -z-0 opacity-70" style={{background:"radial-gradient(ellipse at 85% 0%,rgba(191,219,254,.45),transparent 42%),radial-gradient(ellipse at 0% 55%,rgba(221,214,254,.28),transparent 40%)"}}/>
     <div className="relative mx-auto max-w-6xl px-5 py-7 md:px-9">
       <WorkspaceHero variant="studio" moduleCode={code.slice(0,3)} eyebrow={code+" · FIELD TRAINING"} title={title} description={objective||"Explore the concept, inspect its engineering trade-offs and prove your understanding through a practical checkpoint."} tag={completed?"Lesson mastered · revisit any concept":"Learn the concept · complete the checkpoint · unlock practical work"} stats={[minutes+" min",completed?"Completed":"In progress",xp+" XP"]}/>
       <div className="mb-7 rounded-2xl border border-violet-200/20 bg-[#211b39]/90 p-4 text-violet-100 shadow-sm">
