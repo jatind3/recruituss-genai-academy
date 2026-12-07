@@ -918,3 +918,53 @@ body{font-feature-settings:"ss01" on,"cv11" on}
 .lesson-redesign .experience-world .experience-frame .bg-violet-600{background:#687bbd!important}
 .lesson-redesign .experience-world .experience-frame .bg-violet-600:hover{background:#586cae!important}
 .lesson-redesign .experience-world .experience-frame button:disabled{opacity:.55;cursor:not-allowed}
+
+/* SQL Academy: calm, high-contrast light learning theme */
+.sql-academy-redesign{background:#f4f7fb!important;color:#34445c!important}
+.sql-academy-redesign .sql-hero{background:linear-gradient(120deg,#fff 0%,#f1f3ff 58%,#edf7f6 100%)!important;border:1px solid #e1e7f0!important;box-shadow:0 16px 42px rgba(47,66,100,.07)!important;color:#26364d!important}
+.sql-academy-redesign .sql-hero .sql-page-header,.sql-academy-redesign .sql-hero h1,.sql-academy-redesign .sql-hero h2{color:#26364d!important}
+.sql-academy-redesign .sql-hero p{color:#586981!important}
+.sql-academy-redesign .sql-hero span{border-color:#dfe6f0!important;background:#fff!important;color:#60728a!important}
+.sql-academy-redesign a{transition:color .18s ease,border-color .18s ease,background-color .18s ease}
+.sql-academy-redesign a.text-violet-300,.sql-academy-redesign a.text-violet-200{color:#6578b8!important}
+.sql-academy-redesign a.text-cyan-100{background:#eaf7f6!important;border:1px solid #d6ebe8!important;color:#397e7b!important}
+.sql-academy-redesign a.text-slate-300{background:#fff!important;border:1px solid #e1e7f0!important;color:#5b6d85!important}
+.sql-academy-redesign [class*="bg-white/"],.sql-academy-redesign [class*="bg-white["]{background:#fff!important}
+.sql-academy-redesign [class*="border-white/"],.sql-academy-redesign [class*="border-white["]{border-color:#e1e7f0!important}
+.sql-academy-redesign [class*="bg-[#"],.sql-academy-redesign [class*="bg-black/"]{background:#fff!important}
+.sql-academy-redesign [class*="bg-gradient-to-"]{background:linear-gradient(120deg,#fff 0%,#f4f5ff 58%,#eff7f6 100%)!important}
+.sql-academy-redesign .text-white,.sql-academy-redesign .text-slate-100,.sql-academy-redesign .text-slate-200{color:#2f4059!important}
+.sql-academy-redesign .text-slate-300,.sql-academy-redesign .text-slate-400,.sql-academy-redesign .text-slate-500,.sql-academy-redesign .text-slate-600{color:#61728a!important}
+.sql-academy-redesign .text-violet-100,.sql-academy-redesign .text-violet-200,.sql-academy-redesign .text-violet-300{color:#6679b8!important}
+.sql-academy-redesign .text-cyan-100,.sql-academy-redesign .text-cyan-200,.sql-academy-redesign .text-cyan-300{color:#438b88!important}
+.sql-academy-redesign .text-emerald-200,.sql-academy-redesign .text-emerald-300{color:#43877a!important}
+.sql-academy-redesign .text-amber-200,.sql-academy-redesign .text-amber-300{color:#94723b!important}
+.sql-academy-redesign .text-fuchsia-200,.sql-academy-redesign .text-fuchsia-300{color:#8a6ca7!important}
+.sql-academy-redesign .text-rose-200,.sql-academy-redesign .text-rose-300{color:#a65d70!important}
+.sql-academy-redesign .text-2xl,.sql-academy-redesign .text-xl,.sql-academy-redesign .text-lg{color:#283951!important}
+.sql-academy-redesign aside section,.sql-academy-redesign aside section>button{background:#fff!important;border-color:#e1e7f0!important;color:#34445c!important}
+.sql-academy-redesign aside section>button:hover{background:#f5f6ff!important}
+.sql-academy-redesign aside section>button.bg-violet-500\/10{background:#f0f1ff!important}
+.sql-academy-redesign aside section .bg-violet-500\/20{background:#eef0ff!important;color:#566baa!important}
+.sql-academy-redesign aside section button.text-slate-400{color:#63738a!important}
+.sql-academy-redesign aside section button:hover{color:#5368a8!important}
+.sql-academy-redesign .lesson-arrive{background:linear-gradient(120deg,#f0f2ff 0%,#f7f8ff 56%,#edf7f6 100%)!important;border:1px solid #e1e7f0!important}
+.sql-academy-redesign .lesson-step{background:#fff!important;border:1px solid #e0e7f0!important;box-shadow:0 5px 16px rgba(47,66,100,.04)}
+.sql-academy-redesign .lesson-step .text-white{color:#2f4059!important}
+.sql-academy-redesign .lesson-step .text-slate-400{color:#63738a!important}
+.sql-academy-redesign .lesson-step .bg-white\/10{background:#e8edf4!important}
+.sql-academy-redesign .lesson-progress{background:linear-gradient(90deg,#82bdb7,#929ce0)!important}
+.sql-academy-redesign .sql-code{background:linear-gradient(135deg,#edf4f8,#eef3fb)!important;border:1px solid #dce6ee!important;box-shadow:0 8px 24px rgba(47,66,100,.05)}
+.sql-academy-redesign .sql-code>div{border-color:#dce5ee!important}
+.sql-academy-redesign .sql-code pre{background:transparent!important;color:#376f68!important}
+.sql-academy-redesign .sql-code code{color:#376f68!important}
+.sql-academy-redesign .sql-code span,.sql-academy-redesign .sql-code button{color:#527d79!important}
+.sql-academy-redesign button.bg-violet-500,.sql-academy-redesign button.bg-violet-600{background:#7182c4!important;color:#fff!important}
+.sql-academy-redesign button.bg-violet-500:hover,.sql-academy-redesign button.bg-violet-600:hover{background:#6274b5!important}
+.sql-academy-redesign button[class*="bg-violet-500/"],.sql-academy-redesign a[class*="bg-violet-500/"]{background:#eff0ff!important;color:#5c6fae!important}
+.sql-academy-redesign input,.sql-academy-redesign select,.sql-academy-redesign textarea{background:#fff!important;border-color:#dfe6ef!important;color:#34445c!important}
+.sql-academy-redesign option{background:#fff!important;color:#34445c!important}
+.sql-academy-redesign pre{background:#eef3f8!important;color:#376f68!important}
+.sql-academy-redesign footer{border-color:#e1e7f0!important;color:#718096!important}
+.sql-academy-redesign button:focus-visible,.sql-academy-redesign a:focus-visible,.sql-academy-redesign select:focus-visible{outline:3px solid #8795d1!important;outline-offset:3px!important}
+@media(max-width:640px){.sql-academy-redesign .sql-hero{padding:22px!important}.sql-academy-redesign .lesson-arrive{padding:16px!important}.sql-academy-redesign .sql-code pre{font-size:12px;line-height:1.8}}
