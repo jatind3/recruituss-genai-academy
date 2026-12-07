@@ -990,14 +990,14 @@ body{font-feature-settings:"ss01" on,"cv11" on}
 .lesson-redesign .lesson-practical-lab .text-emerald-50{color:#356f66!important}
 .lesson-redesign .lesson-practical-lab .text-emerald-800{color:#286b5e!important}
 .lesson-redesign .lesson-practical-lab .text-emerald-300{color:#559b8e!important}
-.lesson-redesign .lesson-practical-lab .text-\\[\\#b9c8bf\\],.lesson-redesign .lesson-practical-lab .text-\\[\\#aebcaf\\],.lesson-redesign .lesson-practical-lab .text-\\[\\#dbe6dd\\],.lesson-redesign .lesson-practical-lab .text-\\[\\#9eafa4\\],.lesson-redesign .lesson-practical-lab .text-\\[\\#c2d0c5\\],.lesson-redesign .lesson-practical-lab .text-\\[\\#8fa194\\]{color:#596b82!important}
-.lesson-redesign .lesson-practical-lab .bg-black\/20,.lesson-redesign .lesson-practical-lab .bg-black\/15{background:#f0f4f6!important}
-.lesson-redesign .lesson-practical-lab .bg-white\/\\[\\.025\\]{background:#fff!important}
-.lesson-redesign .lesson-practical-lab .border-white\/10,.lesson-redesign .lesson-practical-lab .border-white\/\\[\\.08\\]{border-color:#dfe7ec!important}
-.lesson-redesign .lesson-practical-lab .bg-emerald-300\/10{background:#e7f4f0!important}
-.lesson-redesign .lesson-practical-lab .bg-emerald-300\/\\[\\.07\\]{background:#eaf5f1!important}
-.lesson-redesign .lesson-practical-lab .bg-emerald-300\/\\[\\.035\\]{background:#edf6f2!important}
-.lesson-redesign .lesson-practical-lab .bg-rose-300\/\\[\\.07\\]{background:#fbefef!important}
+.lesson-redesign .lesson-practical-lab [class*="text-[#b9c8bf]"],.lesson-redesign .lesson-practical-lab [class*="text-[#aebcaf]"],.lesson-redesign .lesson-practical-lab [class*="text-[#dbe6dd]"],.lesson-redesign .lesson-practical-lab [class*="text-[#9eafa4]"],.lesson-redesign .lesson-practical-lab [class*="text-[#c2d0c5]"],.lesson-redesign .lesson-practical-lab [class*="text-[#8fa194]"]{color:#596b82!important}
+.lesson-redesign .lesson-practical-lab [class*="bg-black/20"],.lesson-redesign .lesson-practical-lab [class*="bg-black/15"]{background:#f0f4f6!important}\/20,.lesson-redesign .lesson-practical-lab .bg-black\/15{background:#f0f4f6!important}
+.lesson-redesign .lesson-practical-lab [class*="bg-white/[.025]"]{background:#fff!important}\/\\[\\.025\\]{background:#fff!important}
+.lesson-redesign .lesson-practical-lab [class*="border-white/10"],.lesson-redesign .lesson-practical-lab [class*="border-white/[.08]"]{border-color:#dfe7ec!important}\/10,.lesson-redesign .lesson-practical-lab .border-white\/\\[\\.08\\]{border-color:#dfe7ec!important}
+.lesson-redesign .lesson-practical-lab [class*="bg-emerald-300/10"]{background:#e7f4f0!important}\/10{background:#e7f4f0!important}
+.lesson-redesign .lesson-practical-lab [class*="bg-emerald-300/[.07]"]{background:#eaf5f1!important}\/\\[\\.07\\]{background:#eaf5f1!important}
+.lesson-redesign .lesson-practical-lab [class*="bg-emerald-300/[.035]"]{background:#edf6f2!important}\/\\[\\.035\\]{background:#edf6f2!important}
+.lesson-redesign .lesson-practical-lab [class*="bg-rose-300/[.07]"]{background:#fbefef!important}\/\\[\\.07\\]{background:#fbefef!important}
 .lesson-redesign .lesson-practical-lab textarea{background:#fff!important;border:1px solid #d9e3e8!important;color:#34445c!important}
 .lesson-redesign .lesson-practical-lab textarea::placeholder{color:#8190a3!important}
 .lesson-redesign .lesson-practical-lab button:not(:disabled){transition:background-color .18s ease,border-color .18s ease}
