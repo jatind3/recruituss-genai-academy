@@ -34,18 +34,18 @@ function LessonSectionExplorer({heading,body,index}:{heading:string;body:string;
   const kind=/history|evolution|timeline|era/.test(lower)?"timeline":/architecture|workflow|process|pipeline|steps/.test(lower)?"flow":/risk|challenge|limitation|failure|threat/.test(lower)?"risk":/code|implementation|example|syntax|query/.test(lower)?"terminal":"concept";
   const Icon=kind==="timeline"?GitBranch:kind==="flow"?Network:kind==="risk"?ShieldCheck:kind==="terminal"?TerminalSquare:Lightbulb;
   const label=kind==="timeline"?"Explore the timeline":kind==="flow"?"Trace the system flow":kind==="risk"?"Inspect the engineering trade-offs":kind==="terminal"?"Open the implementation notes":"Explore the concept";
-  return <div className="lesson-explorer mt-5 overflow-hidden rounded-2xl border border-violet-200/40 bg-gradient-to-br from-violet-50 via-white to-fuchsia-50 p-4 md:p-5">
-    <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-violet-700"><Icon size={14}/>{label}</div><span className="text-[9px] font-semibold text-slate-500">INTERACTIVE FIELD NOTES</span></div>
+  return <div className="lesson-explorer mt-5 overflow-hidden rounded-2xl border p-4 md:p-5" style={{background:"linear-gradient(135deg,#f5f3ff 0%,#ffffff 55%,#fdf4ff 100%)",borderColor:"#d8ccff",color:"#18233b"}}>
+    <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.16em]" style={{color:"#4933a5"}}><Icon size={14}/>{label}</div><span className="text-[9px] font-semibold" style={{color:"#596579"}}>INTERACTIVE FIELD NOTES</span></div>
     <div className={kind==="timeline"?"mt-5 flex gap-2 overflow-x-auto pb-2":kind==="flow"?"mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3":"mt-4 grid gap-2 sm:grid-cols-2"}>
-      {fragments.map((item,i)=><button type="button" key={i} onClick={()=>setSelected(i)} className={`lesson-choice group relative min-h-[76px] rounded-xl border p-3 text-left transition ${selected===i?"border-violet-500 bg-violet-100 shadow-md shadow-violet-200/60":"border-violet-100 bg-white/85 hover:border-violet-300"} `}>
-        <span className="flex items-center gap-2 text-[9px] font-black uppercase tracking-wider text-violet-600"><span className="grid h-5 w-5 place-items-center rounded-full bg-violet-600 text-white">{String(i+1).padStart(2,"0")}</span>{kind==="timeline"?"Milestone":kind==="flow"?"System step":kind==="risk"?"Trade-off":"Key idea"}</span>
-        <span className="mt-2 block text-[11px] leading-5 text-slate-700">{item.length>115?item.slice(0,112)+"…":item}</span>
+      {fragments.map((item,i)=><button type="button" key={i} onClick={()=>setSelected(i)} aria-pressed={selected===i} className="lesson-choice group relative min-h-[76px] rounded-xl border p-3 text-left transition" style={{borderColor:selected===i?"#7660d8":"#ddd6fe",background:selected===i?"#ede9fe":"#ffffff",color:"#26334b",boxShadow:selected===i?"0 5px 16px rgba(91,65,180,.12)":"none"}}>
+        <span className="flex items-center gap-2 text-[9px] font-black uppercase tracking-wider" style={{color:"#5140a5"}}><span className="grid h-5 w-5 place-items-center rounded-full text-white" style={{background:"#5946b8"}}>{String(i+1).padStart(2,"0")}</span>{kind==="timeline"?"Milestone":kind==="flow"?"System step":kind==="risk"?"Trade-off":"Key idea"}</span>
+        <span className="mt-2 block text-[11px] leading-5" style={{color:"#3e4b61"}}>{item.length>115?item.slice(0,112)+"…":item}</span>
         {selected===i&&<motion.span layoutId={`section-active-${index}`} className="absolute inset-x-3 bottom-0 h-1 rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-400"/>}
       </button>)}
     </div>
-    <AnimatePresence mode="wait"><motion.div key={selected} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-6}} transition={{duration:.22}} className="mt-3 rounded-xl border border-violet-200/60 bg-white/90 p-4">
-      <div className="text-[9px] font-bold uppercase tracking-[.16em] text-violet-600">Focus point {selected+1} of {fragments.length}</div>
-      <p className="mt-2 text-xs leading-6 text-slate-700">{fragments[selected]}</p>
+    <AnimatePresence mode="wait"><motion.div key={selected} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-6}} transition={{duration:.22}} className="mt-3 rounded-xl border p-4" style={{borderColor:"#ddd6fe",background:"#ffffff",color:"#26334b"}}>
+      <div className="text-[9px] font-bold uppercase tracking-[.16em]" style={{color:"#5140a5"}}>Focus point {selected+1} of {fragments.length}</div>
+      <p className="mt-2 text-xs leading-6" style={{color:"#344258"}}>{fragments[selected]}</p>
     </motion.div></AnimatePresence>
   </div>;
 }
