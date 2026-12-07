@@ -57,7 +57,8 @@ const labs:Record<string,{title:string;brief:string;tasks:Task[]}>={
 {title:"Production readiness",context:"A prototype works in a demo but has no monitoring, cost limits or fallback.",question:"What is the next engineering step?",options:O("Add evaluation, observability, security, cost controls and fallback before production","Open it to all users immediately","Remove logging","Treat the demo as proof of reliability"),answer:"a",why:"Production GenAI needs measurable quality, security, operational monitoring, cost governance and recovery paths."}]}
 };
 export default function PracticalLab({code,onSave}:{code:string;onSave:(payload:{score:number;total:number;answers:Record<number,string>;reflection:string})=>Promise<void>}){
- const lab=labs[code]||labs["M01-U01-S01"];
+ const lab=labs[code];
+ if(!lab) return <section className="lesson-practical-lab mt-8 rounded-3xl border border-[#dce7e8] bg-white p-6 shadow-sm md:p-8"><div className="text-[10px] font-bold uppercase tracking-[.18em] text-[#6478b8]">Practical lab in preparation</div><h2 className="mt-3 text-xl font-semibold text-[#26364d]">A dedicated lab is not published for this topic yet.</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-[#596b82]">We will add a topic-specific practical challenge, test cases and evaluation rubric before making this lab available. This avoids showing an unrelated exercise from another module.</p></section>;
  const [answers,setAnswers]=useState<Record<number,string>>({});
  const [submitted,setSubmitted]=useState(false);
  const [reflection,setReflection]=useState("");
